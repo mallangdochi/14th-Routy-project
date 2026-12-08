@@ -36,7 +36,6 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  line-height: 150%;
 }
 
 :root {
@@ -48,15 +47,101 @@
   --font-family: "Pretendard", sans-serif;
 
   /* Typography */
-  --font-title: 700 24px / normal var(--font-family);
-  --font-subtitle: 700 16px / normal var(--font-family);
-  --font-body: 500 14px / normal var(--font-family);
-  --font-minititle: 600 14px / normal var(--font-family);
-  --font-caption: 500 12px / normal var(--font-family);
+  --font-title: 700 24px/1.3 var(--font-family);
+  --font-subtitle: 700 16px/1.4 var(--font-family);
+  --font-body: 500 14px/1.6 var(--font-family);
+  --font-minititle: 600 14px/1.4 var(--font-family);
+  --font-caption: 500 12px/1.5 var(--font-family);
 
   /* Letter Spacing */
   --letter-spacing-title: 0.04em;
   --letter-spacing-default: 0;
+
+  /* Layout */
+  --page-padding: 16px;
+  --section-gap: 48px;
+
+  /* Icon */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    :root {
+      --font-title: 700 28px/1.3 var(--font-family);
+      --font-subtitle: 700 18px/1.4 var(--font-family);
+      --font-body: 500 15px/1.6 var(--font-family);
+      --font-minititle: 600 15px/1.4 var(--font-family);
+      --font-caption: 500 12px/1.5 var(--font-family);
+
+      --page-padding: 24px;
+      --section-gap: 64px;
+
+      --icon-sm: 16px;
+      --icon-md: 20px;
+      --icon-lg: 28px;
+    }
+  }
+
+  /* Desktop */
+  @media (min-width: 1200px) {
+    :root {
+      --font-title: 700 32px/1.3 var(--font-family);
+      --font-subtitle: 700 20px/1.4 var(--font-family);
+      --font-body: 500 16px/1.6 var(--font-family);
+      --font-minititle: 600 16px/1.4 var(--font-family);
+      --font-caption: 500 13px/1.5 var(--font-family);
+
+      --page-padding: 32px;
+      --section-gap: 80px;
+
+      --icon-sm: 18px;
+      --icon-md: 24px;
+      --icon-lg: 32px;
+    }
+  }
+}
+
+/* Typography Classes */
+
+.text-title {
+  font: var(--font-title);
+  letter-spacing: var(--letter-spacing-title);
+}
+
+.text-subtitle {
+  font: var(--font-subtitle);
+}
+
+.text-body {
+  font: var(--font-body);
+}
+
+.text-minititle {
+  font: var(--font-minititle);
+}
+
+.text-caption {
+  font: var(--font-caption);
+}
+
+.icon-sm {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  flex-shrink: 0;
+}
+
+.icon-md {
+  width: var(--icon-md);
+  height: var(--icon-md);
+  flex-shrink: 0;
+}
+
+.icon-lg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  flex-shrink: 0;
 }
 
 html {
