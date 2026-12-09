@@ -31,22 +31,29 @@ export const SidebarContainer = styled.aside({
   flexDirection: "column",
   width: "100%",
   minWidth: 0,
+  minHeight: 0,
   height: "100%",
+  boxSizing: "border-box",
   padding: "var(--sidebar-padding-y, 20px) var(--sidebar-padding-x, 16px)",
   backgroundColor: "#FFFFFF",
   overflowX: "hidden",
-  overflowY: "auto",
-  scrollbarWidth: "thin",
+  overflowY: "hidden",
+
+  "@media (max-height: 620px)": {
+    "& [data-sidebar-banner]": { display: "none" },
+  },
 
   '&[data-collapsed="true"]': {
     paddingInline: "var(--sidebar-collapsed-padding-x, 12px)",
+    paddingBlock: "var(--space-3, 12px)",
 
     "& [data-sidebar-header]": {
       height:
-        "calc(var(--sidebar-header-height, 72px) + var(--sidebar-collapsed-nav-size, 48px))",
+        "calc(var(--sidebar-header-height, 72px) + var(--space-12, 48px) + var(--space-2, 8px))",
       minHeight:
-        "calc(var(--sidebar-header-height, 72px) + var(--sidebar-collapsed-nav-size, 48px))",
-      paddingTop: "var(--sidebar-collapsed-nav-size, 48px)",
+        "calc(var(--sidebar-header-height, 72px) + var(--space-12, 48px) + var(--space-2, 8px))",
+      padding: "0 0 var(--sidebar-section-gap, 24px)",
+      alignItems: "flex-end",
       justifyContent: "center",
     },
     "& [data-sidebar-logo]": {
@@ -62,6 +69,9 @@ export const SidebarContainer = styled.aside({
         objectFit: "contain",
       },
     },
+    "& [data-profile-wrapper]": {
+      marginBottom: "var(--sidebar-section-gap, 24px)",
+    },
     "& [data-profile-button]": {
       width: "var(--sidebar-collapsed-nav-size, 48px)",
       height: "var(--sidebar-collapsed-nav-size, 48px)",
@@ -69,14 +79,16 @@ export const SidebarContainer = styled.aside({
       gap: 0,
       justifyContent: "center",
       marginInline: "auto",
+      borderRadius: "var(--radius-full, 9999px)",
+      backgroundColor: "transparent",
     },
     "& [data-profile-image]": {
-      width: "var(--sidebar-collapsed-avatar-size, 36px)",
-      height: "var(--sidebar-collapsed-avatar-size, 36px)",
+      width: "var(--sidebar-collapsed-nav-size, 48px)",
+      height: "var(--sidebar-collapsed-nav-size, 48px)",
+      borderRadius: "var(--radius-full, 9999px)",
+      objectFit: "cover",
     },
-    "& [data-profile-arrow]": {
-      display: "none",
-    },
+    "& [data-profile-arrow]": { display: "none" },
     "& [data-profile-name], & [data-menu-label], & [data-create-label], & [data-sidebar-banner]":
       {
         display: "none",
@@ -87,13 +99,16 @@ export const SidebarContainer = styled.aside({
       alignSelf: "center",
       padding: 0,
       gap: 0,
-      borderRadius: "var(--radius-full, 9999px)",
+      borderRadius: "var(--radius-lg, 12px)",
       marginBottom: "var(--sidebar-section-gap, 24px)",
       "& svg": {
         width: "var(--sidebar-collapsed-icon-size, 20px)",
         height: "var(--sidebar-collapsed-icon-size, 20px)",
         strokeWidth: 2,
       },
+    },
+    "& [data-guest-card]": {
+      marginBottom: "var(--sidebar-section-gap, 24px)",
     },
     "& [data-menu-button]": {
       width: "var(--sidebar-collapsed-nav-size, 48px)",
@@ -111,9 +126,7 @@ export const SidebarContainer = styled.aside({
         height: "var(--sidebar-collapsed-icon-size, 20px)",
       },
     },
-    "& [data-active-menu-rail]": {
-      display: "none",
-    },
+    "& [data-active-menu-rail]": { display: "none" },
     "& [data-active-menu-highlight]": {
       height: "var(--sidebar-collapsed-nav-size, 48px)",
     },
@@ -123,10 +136,36 @@ export const SidebarContainer = styled.aside({
       "--sidebar-nav-step":
         "calc(var(--sidebar-collapsed-nav-size, 48px) + var(--sidebar-collapsed-nav-gap, 8px))",
     },
+    "& [data-bottom-section]": {
+      flex: "0 0 auto",
+      marginTop: 0,
+      paddingTop: "var(--sidebar-collapsed-nav-gap, 8px)",
+    },
     "& [data-bottom-navigation]": {
       alignItems: "center",
       gap: "var(--sidebar-collapsed-nav-gap, 8px)",
+      marginTop: 0,
       marginBottom: 0,
+    },
+  },
+
+  "@media (max-height: 580px)": {
+    '&[data-collapsed="true"]': {
+      paddingBlock: "var(--space-2, 8px)",
+      "--sidebar-collapsed-nav-gap": "var(--space-1, 4px)",
+      "& [data-sidebar-header]": {
+        height: "96px",
+        minHeight: "96px",
+        paddingTop: "var(--space-12, 48px)",
+        paddingBottom: "var(--space-2, 8px)",
+      },
+      "& [data-profile-wrapper]": { marginBottom: "var(--space-2, 8px)" },
+      "& [data-create-button]": { marginBottom: "var(--space-2, 8px)" },
+      "& [data-guest-card]": { marginBottom: "var(--space-2, 8px)" },
+      "& [data-bottom-section]": {
+        marginTop: 0,
+        paddingTop: "var(--sidebar-collapsed-nav-gap, 8px)",
+      },
     },
   },
 });
@@ -289,9 +328,9 @@ export const MainNavigation = styled.nav({
   display: "flex",
   flexDirection: "column",
   width: "100%",
-  gap: "var(--sidebar-nav-gap, 4px)",
+  gap: "var(--sidebar-main-nav-gap, 4px)",
   "--sidebar-nav-step":
-    "calc(var(--sidebar-nav-height, 48px) + var(--sidebar-nav-gap, 4px))",
+    "calc(var(--sidebar-main-nav-height, 44px) + var(--sidebar-main-nav-gap, 4px))",
   isolation: "isolate",
 });
 
@@ -300,7 +339,7 @@ export const ActiveMenuHighlight = styled.span({
   top: 0,
   left: 0,
   width: "100%",
-  height: "var(--sidebar-nav-height, 48px)",
+  height: "var(--sidebar-main-nav-height, 44px)",
   borderRadius: "var(--radius-md, 8px)",
   backgroundColor: "#ECF8F5",
   zIndex: 0,
@@ -312,9 +351,9 @@ export const ActiveMenuHighlight = styled.span({
 export const ActiveMenuRail = styled.span({
   position: "absolute",
   top: "var(--space-1, 4px)",
-  left: "calc(-1 * var(--sidebar-padding-x, 16px))",
+  left: "calc(var(--sidebar-active-border-inset, 8px) - var(--sidebar-padding-x, 16px))",
   width: "var(--sidebar-active-border-width, 3px)",
-  height: "calc(var(--sidebar-nav-height, 48px) - 8px)",
+  height: "calc(var(--sidebar-main-nav-height, 44px) - 8px)",
   borderRadius: "var(--radius-sm, 4px)",
   backgroundColor: "#005259",
   zIndex: 2,
@@ -335,7 +374,7 @@ export const MenuButton = styled.button<MenuButtonProps>(
     display: "flex",
     alignItems: "center",
     width: "100%",
-    height: "var(--sidebar-nav-height, 48px)",
+    height: "var(--sidebar-main-nav-height, 44px)",
     padding: "0 var(--space-3, 12px)",
     gap: "var(--sidebar-icon-text-gap, 12px)",
     borderRadius: "var(--radius-md, 8px)",
@@ -365,10 +404,10 @@ export const MenuButton = styled.button<MenuButtonProps>(
       display: $sharedHighlight ? "none" : "block",
       content: '""',
       position: "absolute",
-      left: "calc(-1 * var(--sidebar-padding-x, 16px))",
+      left: "calc(var(--sidebar-active-border-inset, 8px) - var(--sidebar-padding-x, 16px))",
       top: "var(--space-1, 4px)",
       width: "var(--sidebar-active-border-width, 3px)",
-      height: "calc(var(--sidebar-nav-height, 48px) - 8px)",
+      height: "calc(var(--sidebar-main-nav-height, 44px) - 8px)",
       borderRadius: "var(--radius-sm, 4px)",
       backgroundColor: "#005259",
       clipPath: $active ? "inset(0 0 0 0)" : "inset(50% 0 50% 0)",
@@ -403,28 +442,36 @@ export const BottomSection = styled.div({
   flexDirection: "column",
   width: "100%",
   marginTop: "auto",
-  paddingTop: "var(--sidebar-section-gap, 24px)",
-  flexShrink: 0,
+  minHeight: 0,
+  flex: "0 1 auto",
 });
 
 export const BottomNavigation = styled.nav({
   display: "flex",
   flexDirection: "column",
   width: "100%",
-  gap: "var(--sidebar-nav-gap, 4px)",
-  marginBottom: "var(--space-5, 20px)",
+  gap: "var(--sidebar-main-nav-gap, 4px)",
+  marginBottom: "var(--space-3, 12px)",
+  flexShrink: 0,
 });
 
 export const BannerWrapper = styled.div({
   width: "100%",
-  aspectRatio: "1 / 1",
+  marginTop: 0,
+  height:
+    "calc(var(--sidebar-width, 256px) - var(--sidebar-padding-x, 16px) - var(--sidebar-padding-x, 16px))",
+  maxHeight:
+    "calc(var(--sidebar-width, 256px) - var(--sidebar-padding-x, 16px) - var(--sidebar-padding-x, 16px))",
+  minHeight: 0,
   overflow: "hidden",
-  borderRadius: "var(--sidebar-card-radius, 12px)",
+  borderRadius: "var(--sidebar-banner-radius, 20px)",
   backgroundColor: "#C7F2F1",
-  flexShrink: 0,
+  flex: "0 1 auto",
 });
 
 export const BannerImage = styled.img({
+  display: "block",
+  width: "100%",
   height: "100%",
   objectFit: "cover",
 });
