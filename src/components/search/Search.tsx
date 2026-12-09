@@ -3,6 +3,7 @@ import {
   useState,
   useEffect,
   useLayoutEffect,
+  useSyncExternalStore,
   useRef,
   type SubmitEvent,
 } from "react";
@@ -28,7 +29,8 @@ import MobileNav from "../mobileBanner/MobileFooter";
 import Breadcrumb from "../MainSidebar/mainHeader/Breadcrumb";
 import KakaoSavedPlaceModal from "../modal/saved-place/KakaoSavedPlaceModal";
 import { loadKakaoMaps } from "../../api/kakao/kakaoSdk";
-import { REGIONS } from "../../data/regions";
+import { REGIONS, type TravelRegion } from "../../data/regions";
+import Pagination from "../common/pagination/Pagination";
 import * as S from "./SearchStyle";
 import { useSavedPlaces } from "../../contexts/SavedPlacesContext";
 
@@ -63,10 +65,15 @@ type KakaoSearchPlace = {
   place_url?: string;
 };
 
+type KakaoPagination = {
+  totalCount: number;
+  hasNextPage: boolean;
+};
+
 type KakaoSearchClient = {
   keywordSearch: (
     query: string,
-    callback: (places: KakaoSearchPlace[], status: string) => void,
+    callback: (places: KakaoSearchPlace[], status: string, pagination: KakaoPagination) => void,
     options?: { category_group_code?: string; size?: number; page?: number },
   ) => void;
 };
@@ -76,10 +83,40 @@ type SearchTask = {
   group?: string;
 };
 
+const PAGE_SIZE = {
+  desktop: 16,
+  tablet: 10,
+  mobile: 6,
+} as const;
+
+function getPageSize() {
+  if (window.matchMedia("(min-width: 1024px)").matches) return PAGE_SIZE.desktop;
+  if (window.matchMedia("(min-width: 768px)").matches) return PAGE_SIZE.tablet;
+  return PAGE_SIZE.mobile;
+}
+
+function subscribePageSize(onChange: () => void) {
+  const queries = [
+    window.matchMedia("(min-width: 1024px)"),
+    window.matchMedia("(min-width: 768px)"),
+  ];
+
+  queries.forEach((query) => query.addEventListener("change", onChange));
+  return () => queries.forEach((query) => query.removeEventListener("change", onChange));
+}
+
+const getServerPageSize = () => PAGE_SIZE.desktop;
+const API_PAGE_SIZE = 15;
+const MAX_API_PAGES = 3;
+const SEARCH_CONCURRENCY = 4;
+
+type TaskResult = { places: KakaoSearchPlace[]; limited: boolean; incomplete: boolean };
+
 type SearchState = {
   results: SearchPlace[];
   loading: boolean;
   error: string;
+  notice?: string | undefined;
 };
 
 const EMPTY_SEARCH: SearchState = {
@@ -103,23 +140,37 @@ const REGION_ENDING = /(특별자치시|특별시|광역시|특별자치도|시|
 const INTENT_WORDS =
   /(관광명소|관광지|가볼만한곳|볼거리|명소|명물|맛집|음식점|식당|카페|숙소|호텔|펜션|여행)$/g;
 
-function getRegionLabel(value: string): string | null {
-  const key = NORMALIZE(value).replace(REGION_ENDING, "");
+function getRegionLabel(value: string): TravelRegion | null {
+  const key = NORMALIZE(value);
   if (!key) return null;
-  // '진주' → '진주시', '경남 진주' → '진주시' 등 주소에 표시되는 시·군 이름 확보
-  for (const region of REGIONS) {
-    const last = region.name.split(" ").at(-1) ?? "";
-    const candidates = [
-      last,
-      last.replace(REGION_ENDING, ""),
-      region.name,
-      ...(region.keywords ?? []),
-    ];
-    if (candidates.some((item) => NORMALIZE(item) === key)) {
-      return last;
-    }
-  }
-  return null;
+  const aliases = (region: TravelRegion) => [region.name, ...(region.keywords ?? [])];
+  const shorten = (text: string) =>
+    NORMALIZE(text.split(" ").map((word) => word.replace(REGION_ENDING, "")).join(" "));
+  return (
+    REGIONS.find((region) => aliases(region).some((alias) => NORMALIZE(alias) === key)) ??
+    REGIONS.find((region) => aliases(region).some((alias) => shorten(alias) === shorten(value))) ??
+    REGIONS.find((region) => {
+      const last = region.name.split(" ").at(-1) ?? "";
+      return shorten(last) === shorten(value);
+    }) ??
+    null
+  );
+}
+
+function matchesRegion(place: KakaoSearchPlace, region: TravelRegion): boolean {
+  const root = REGIONS.find((item) => item.id === region.id.split("-")[0]) ?? region;
+  const rootNames = [root.name, ...(root.keywords ?? [])]
+    .map((name) => NORMALIZE(name.replace(REGION_ENDING, "")))
+    .filter(Boolean);
+  return [place.address_name, place.road_address_name ?? ""].some((address) => {
+    const [first = "", ...rest] = address.split(/\s+/);
+    if (!rootNames.includes(NORMALIZE(first.replace(REGION_ENDING, "")))) return false;
+    if (root.id === region.id) return true;
+    const area = region.name.split(" ").at(-1) ?? "";
+    const short = NORMALIZE(area.replace(REGION_ENDING, ""));
+    return rest.some((word) => NORMALIZE(word.replace(REGION_ENDING, "")) === short)
+      || rest.some((word) => word.startsWith(area));
+  });
 }
 
 function getSearchPlan(rawKeyword: string, category: Category) {
@@ -157,7 +208,7 @@ function getSearchPlan(rawKeyword: string, category: Category) {
     };
   }
 
-  const regionWord = region.replace(REGION_ENDING, "");
+  const regionWord = region.name;
   const tourTasks: SearchTask[] = [
     { query: `${regionWord} 관광지`, group: "AT4" },
     { query: `${regionWord} 관광명소`, group: "AT4" },
@@ -174,7 +225,7 @@ function getSearchPlan(rawKeyword: string, category: Category) {
   const tasks =
     target === "전체"
       ? [
-          ...tourTasks.slice(0, 2),
+          ...tourTasks,
           ...categoryTasks.음식점,
           ...categoryTasks.카페,
           ...categoryTasks.숙소,
@@ -213,27 +264,84 @@ function toSavedPlace(
   };
 }
 
-function keywordSearch(
+function keywordSearchPage(
   client: KakaoSearchClient,
   task: SearchTask,
-): Promise<KakaoSearchPlace[]> {
+  page: number,
+): Promise<{ places: KakaoSearchPlace[]; hasNextPage: boolean; totalCount: number }> {
   return new Promise((resolve, reject) => {
     client.keywordSearch(
       task.query,
-      (places, status) => {
-        if (status === "OK") resolve(places);
-        else if (status === "ZERO_RESULT" || status === "RESULT_NOT_FOUND")
-          resolve([]);
-        else
+      (places, status, pagination) => {
+        if (status === "OK") {
+          resolve({
+            places,
+            hasNextPage: Boolean(pagination?.hasNextPage),
+            totalCount: pagination?.totalCount ?? places.length,
+          });
+        } else if (status === "ZERO_RESULT" || status === "RESULT_NOT_FOUND") {
+          resolve({ places: [], hasNextPage: false, totalCount: 0 });
+        } else {
           reject(new Error(`카카오 장소 검색 실패 (${status || "응답 없음"})`));
+        }
       },
       {
-        size: 15,
-        page: 1,
+        size: API_PAGE_SIZE,
+        page,
         ...(task.group ? { category_group_code: task.group } : {}),
       },
     );
   });
+}
+
+async function keywordSearch(
+  client: KakaoSearchClient,
+  task: SearchTask,
+  isActive: () => boolean,
+): Promise<TaskResult> {
+  const places: KakaoSearchPlace[] = [];
+  let totalCount = 0;
+  let hasNextPage = false;
+  let incomplete = false;
+
+  for (let page = 1; page <= MAX_API_PAGES && isActive(); page++) {
+    try {
+      const result = await keywordSearchPage(client, task, page);
+      places.push(...result.places);
+      totalCount = Math.max(totalCount, result.totalCount);
+      hasNextPage = result.hasNextPage;
+      if (!hasNextPage) break;
+    } catch (error) {
+      if (!places.length) throw error;
+      incomplete = true;
+      break;
+    }
+  }
+
+  return { places, limited: totalCount > places.length || hasNextPage, incomplete };
+}
+
+async function searchTasks(
+  tasks: SearchTask[],
+  createClient: () => KakaoSearchClient,
+  isActive: () => boolean,
+) {
+  const outcomes: PromiseSettledResult<TaskResult>[] = [];
+  let cursor = 0;
+
+  await Promise.all(Array.from({ length: Math.min(tasks.length, SEARCH_CONCURRENCY) }, async () => {
+    while (isActive() && cursor < tasks.length) {
+      const index = cursor++;
+      try {
+        const value = await keywordSearch(createClient(), tasks[index], isActive);
+        outcomes[index] = { status: "fulfilled", value };
+      } catch (reason) {
+        outcomes[index] = { status: "rejected", reason };
+      }
+    }
+  }));
+
+  return outcomes;
 }
 
 // 화면의 한글 카테고리를 저장 API의 값으로 변환합니다.
@@ -268,6 +376,7 @@ function toBookmarkInput(place: SearchPlace) {
 export default function Search() {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLElement>(null);
+  const [paginationElement, setPaginationElement] = useState<HTMLDivElement | null>(null);
   const [keyword, setKeyword] = useState("");
   const [submittedKeyword, setSubmittedKeyword] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<Category>("전체");
@@ -296,6 +405,7 @@ export default function Search() {
   >({});
 
   const [sort, setSort] = useState<SortOption>("추천순");
+  const [pagination, setPagination] = useState({ key: "", page: 1 });
   const [searchState, setSearchState] = useState<SearchState>(EMPTY_SEARCH);
 
   useLayoutEffect(() => {
@@ -329,6 +439,23 @@ export default function Search() {
     return searchState.results;
   }, [searchState.results, sort]);
 
+  const pageSize = useSyncExternalStore<number>(
+    subscribePageSize,
+    getPageSize,
+    getServerPageSize,
+  );
+  const paginationKey = JSON.stringify([submittedKeyword, selectedCategory, sort, pageSize]);
+  const page = Math.min(
+    pagination.key === paginationKey ? pagination.page : 1,
+    Math.max(1, Math.ceil(results.length / pageSize)),
+  );
+  const pageResults = results.slice((page - 1) * pageSize, page * pageSize);
+
+  const changePage = (nextPage: number) => {
+    setPagination({ key: paginationKey, page: nextPage });
+    scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  };
+
   // 사용자가 입력을 멈추면 자동으로 검색합니다. Enter를 누르면 즉시 검색합니다.
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -347,56 +474,65 @@ export default function Search() {
       try {
         // 팀원이 기존에 작성한 SDK 로더와 환경변수 사용. 키를 새로 발급하거나 수정하지 않습니다.
         const sdk = await loadKakaoMaps();
-        const client =
+        const createClient = () =>
           new sdk.services.Places() as unknown as KakaoSearchClient;
-        const outcomes = await Promise.allSettled(
-          tasks.map((task) => keywordSearch(client, task)),
-        );
+        const isActive = () => active;
         if (!active) return;
+        const baseOutcomes = await searchTasks(tasks, createClient, isActive);
+        if (!active) return;
+
+        // API 조회 한도에 도달한 광역 지역 검색만 하위 지역으로 세분화합니다.
+        const children = region
+          ? REGIONS.filter((item) => item.id.startsWith(region.id + "-"))
+          : [];
+        const extraTasks = new Map<string, SearchTask>();
+        baseOutcomes.forEach((outcome, index) => {
+          if (outcome.status !== "fulfilled" || !outcome.value.limited || !region) return;
+          for (const child of children) {
+            const task = tasks[index];
+            const query = task.query.replace(region.name, child.name);
+            extraTasks.set(`${task.group ?? ""}|${query}`, { ...task, query });
+          }
+        });
+        const extraOutcomes = await searchTasks([...extraTasks.values()], createClient, isActive);
+        if (!active) return;
+
+        const outcomes = [...baseOutcomes, ...extraOutcomes];
         const successful = outcomes.filter(
-          (result): result is PromiseFulfilledResult<KakaoSearchPlace[]> =>
-            result.status === "fulfilled",
+          (result): result is PromiseFulfilledResult<TaskResult> => result.status === "fulfilled",
         );
-        if (successful.length === 0) {
-          const firstError = outcomes.find(
-            (result) => result.status === "rejected",
-          );
-          const detail =
-            firstError?.status === "rejected" &&
-            firstError.reason instanceof Error
-              ? firstError.reason.message
-              : "응답을 받을 수 없습니다.";
-          throw new Error(
-            `${detail} 카카오맵 권한 및 localhost 등록을 확인해 주세요.`,
-          );
+        if (!successful.length) {
+          const firstError = outcomes.find((result) => result.status === "rejected");
+          throw new Error(firstError?.status === "rejected" && firstError.reason instanceof Error
+            ? firstError.reason.message
+            : "장소 검색 응답을 받을 수 없습니다.");
         }
 
         const unique = new Map<string, SearchPlace>();
         successful.forEach(({ value }) => {
-          value.forEach((item) => {
-            const addr = item.road_address_name || item.address_name || "";
-            if (region) {
-              const normalizedAddress = NORMALIZE(addr);
-              const fullRegion = NORMALIZE(region);
-              const shortRegion = NORMALIZE(region.replace(REGION_ENDING, ""));
-              if (
-                !normalizedAddress.includes(fullRegion) &&
-                !normalizedAddress.includes(shortRegion)
-              )
-                return;
-            }
-            if (!item.id || !item.place_name) return;
+          value.places.forEach((item) => {
+            if (!item.id || !item.place_name || (region && !matchesRegion(item, region))) return;
             const converted = toSavedPlace(item);
-            unique.set(converted.id, converted);
+            if (!unique.has(converted.id)) unique.set(converted.id, converted);
           });
         });
 
-        // 선택한 카테고리에 맞는 장소만 노출합니다.
         const values = [...unique.values()].filter(
-          (place) =>
-            selectedCategory === "전체" || place.category === selectedCategory,
+          (place) => selectedCategory === "전체" || place.category === selectedCategory,
         );
-        setSearchState({ results: values, loading: false, error: "" });
+        const incomplete = outcomes.some((outcome) => outcome.status === "rejected"
+          || outcome.value.incomplete);
+        const limited = successful.some(({ value }) => value.limited);
+        setSearchState({
+          results: values,
+          loading: false,
+          error: "",
+          notice: incomplete
+            ? "일부 검색 요청에 실패했어요. 조회된 장소만 표시합니다."
+            : limited
+              ? "카카오 검색 범위 제한으로 조회 가능한 장소를 표시합니다."
+              : undefined,
+        });
       } catch (reason) {
         if (!active) return;
         setSearchState({
@@ -434,10 +570,12 @@ export default function Search() {
   const handleSearch = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextKeyword = keyword.trim();
+    setPagination({ key: "", page: 1 });
     setSubmittedKeyword(nextKeyword);
   };
 
   const clearSearch = () => {
+    setPagination({ key: "", page: 1 });
     setKeyword("");
     setSubmittedKeyword("");
     setSearchState(EMPTY_SEARCH);
@@ -492,6 +630,7 @@ export default function Search() {
                 placeholder="여행지나 장소를 검색해보세요"
                 value={keyword}
                 onChange={(event) => {
+                  setPagination({ key: "", page: 1 });
                   setKeyword(event.target.value);
                   if (!event.target.value.trim()) clearSearch();
                 }}
@@ -518,7 +657,10 @@ export default function Search() {
                   type="button"
                   $active={selectedCategory === category}
                   aria-pressed={selectedCategory === category}
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => {
+                    setPagination({ key: "", page: 1 });
+                    setSelectedCategory(category);
+                  }}
                 >
                   {category}
                 </S.CategoryButton>
@@ -557,10 +699,17 @@ export default function Search() {
                       label="검색 결과 정렬"
                       value={sort}
                       options={SORT_OPTIONS}
-                      onChange={setSort}
+                      onChange={(value) => {
+                        setPagination({ key: "", page: 1 });
+                        setSort(value);
+                      }}
                     />
                   </S.SortArea>
                 </S.ResultsToolbar>
+
+                {searchState.notice && !searchState.loading && (
+                  <S.SearchNotice role="status">{searchState.notice}</S.SearchNotice>
+                )}
 
                 {bookmarksLoadError && (
                   <div role="alert">
@@ -596,107 +745,117 @@ export default function Search() {
                     </S.EmptyDescription>
                   </S.EmptyState>
                 ) : results.length ? (
-                  <S.ResultList>
-                    {results.map((place) => {
-                      const bookmarkPlace = toBookmarkInput(place);
-                      const isFavorite = isSaved(bookmarkPlace);
-                      const bookmarkPending = isPending(bookmarkPlace);
-                      const isAdded = Boolean(addedPlaces[place.id]);
+                  <>
+                    <S.ResultList>
+                      {pageResults.map((place) => {
+                        const bookmarkPlace = toBookmarkInput(place);
+                        const isFavorite = isSaved(bookmarkPlace);
+                        const bookmarkPending = isPending(bookmarkPlace);
+                        const isAdded = Boolean(addedPlaces[place.id]);
 
-                      return (
-                        <S.PlaceCard
-                          key={place.id}
-                          style={{ cursor: "pointer" }}
-                          onClick={(event) => {
-                            if (
-                              !(event.target as HTMLElement).closest("button,a")
-                            )
-                              openDetail(place);
-                          }}
-                        >
-                          <TourPlaceImage place={place} />
-
-                          <S.PlaceContent>
-                            <S.PlaceHeading>
-                              <S.PlaceName>
-                                <Link
-                                  to={detailUrl(place)}
-                                  state={{ place }}
-                                  style={{
-                                    color: "inherit",
-                                    textDecoration: "none",
-                                  }}
-                                >
-                                  {place.name}
-                                </Link>
-                              </S.PlaceName>
-                              <S.CategoryTag>{place.category}</S.CategoryTag>
-                            </S.PlaceHeading>
-
-                            <S.PlaceAddress>
-                              <MapPin size={14} color="#6478A5" />
-                              {place.address}
-                            </S.PlaceAddress>
-
-                            <S.PlaceDescription>
-                              {place.description}
-                            </S.PlaceDescription>
-                          </S.PlaceContent>
-
-                          <S.FavoriteButton
-                            type="button"
-                            aria-label={`${place.name} ${
-                              isFavorite ? "저장 취소" : "장소 저장"
-                            }`}
-                            aria-pressed={isFavorite}
-                            disabled={
-                              bookmarksLoading ||
-                              bookmarkPending ||
-                              Boolean(bookmarksLoadError)
-                            }
-                            aria-busy={bookmarkPending}
-                            title={
-                              bookmarksLoading
-                                ? "저장 목록을 불러오고 있어요."
-                                : bookmarksLoadError
-                                  ? "저장 목록을 다시 불러와 주세요."
-                                  : undefined
-                            }
+                        return (
+                          <S.PlaceCard
+                            key={place.id}
+                            style={{ cursor: "pointer" }}
                             onClick={(event) => {
-                              event.stopPropagation();
-                              void toggleFavorite(place);
+                              if (
+                                !(event.target as HTMLElement).closest("button,a")
+                              )
+                                openDetail(place);
                             }}
-                            $active={isFavorite}
                           >
-                            <Bookmark
-                              size={24}
-                              fill={isFavorite ? "currentColor" : "none"}
-                              strokeWidth={2}
-                            />
-                          </S.FavoriteButton>
+                            <TourPlaceImage place={place} />
 
-                          <S.CardActions>
-                            <S.MapButton
-                              type="button"
-                              onClick={() => setMapPlace(place)}
-                            >
-                              <MapIcon size={17} />
-                              지도 보기
-                            </S.MapButton>
+                            <S.PlaceContent>
+                              <S.PlaceHeading>
+                                <S.PlaceName>
+                                  <Link
+                                    to={detailUrl(place)}
+                                    state={{ place }}
+                                    style={{
+                                      color: "inherit",
+                                      textDecoration: "none",
+                                    }}
+                                  >
+                                    {place.name}
+                                  </Link>
+                                </S.PlaceName>
+                                <S.CategoryTag>{place.category}</S.CategoryTag>
+                              </S.PlaceHeading>
 
-                            <S.AddButton
+                              <S.PlaceAddress>
+                                <MapPin size={14} color="#6478A5" />
+                                {place.address}
+                              </S.PlaceAddress>
+
+                              <S.PlaceDescription>
+                                {place.description}
+                              </S.PlaceDescription>
+                            </S.PlaceContent>
+
+                            <S.FavoriteButton
                               type="button"
-                              $added={isAdded}
-                              onClick={() => setSelectedPlace(place)}
+                              aria-label={`${place.name} ${
+                                isFavorite ? "저장 취소" : "장소 저장"
+                              }`}
+                              aria-pressed={isFavorite}
+                              disabled={
+                                bookmarksLoading ||
+                                bookmarkPending ||
+                                Boolean(bookmarksLoadError)
+                              }
+                              aria-busy={bookmarkPending}
+                              title={
+                                bookmarksLoading
+                                  ? "저장 목록을 불러오고 있어요."
+                                  : bookmarksLoadError
+                                    ? "저장 목록을 다시 불러와 주세요."
+                                    : undefined
+                              }
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                void toggleFavorite(place);
+                              }}
+                              $active={isFavorite}
                             >
-                              <Plus size={17} />
-                              일정에 추가
-                            </S.AddButton>
-                          </S.CardActions>
-                        </S.PlaceCard>
-                      );
-                    })}
-                  </S.ResultList>
+                              <Bookmark
+                                size={24}
+                                fill={isFavorite ? "currentColor" : "none"}
+                                strokeWidth={2}
+                              />
+                            </S.FavoriteButton>
+
+                            <S.CardActions>
+                              <S.MapButton
+                                type="button"
+                                onClick={() => setMapPlace(place)}
+                              >
+                                <MapIcon size={17} />
+                                지도 보기
+                              </S.MapButton>
+
+                              <S.AddButton
+                                type="button"
+                                $added={isAdded}
+                                onClick={() => setSelectedPlace(place)}
+                              >
+                                <Plus size={17} />
+                                일정에 추가
+                              </S.AddButton>
+                            </S.CardActions>
+                          </S.PlaceCard>
+                        );
+                      })}
+                    </S.ResultList>
+                    <div ref={setPaginationElement} style={{ display: "contents" }}>
+                      <Pagination
+                        currentPage={page}
+                        totalItems={results.length}
+                        pageSize={pageSize}
+                        onPageChange={changePage}
+                      />
+                    </div>
+                  </>
                 ) : (
                   <S.EmptyState>
                     <S.EmptyIcon>
@@ -746,7 +905,9 @@ export default function Search() {
           />
         )}
       </S.Page>
-      {!mapPlace && !selectedPlace && <ScrollToTop scrollRef={scrollRef} />}
+      {!mapPlace && !selectedPlace && (
+        <ScrollToTop scrollRef={scrollRef} avoidElement={paginationElement} />
+      )}
     </Scrollbar>
   );
 }

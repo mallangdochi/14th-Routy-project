@@ -665,3 +665,9 @@ export const MobileNavArea = styled.div({
     zIndex: 50,
   },
 });
+
+export const SearchNotice = styled.p({
+  marginBottom: "var(--space-3, 12px)",
+  color: "#536B7C",
+  font: "var(--font-caption)",
+});

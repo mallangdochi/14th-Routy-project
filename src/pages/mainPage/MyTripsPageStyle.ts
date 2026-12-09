@@ -63,9 +63,9 @@ export const MyTripsPageStyle = styled.div(
       minWidth: 0,
       minHeight: 0,
       marginInline: "auto",
-      padding:
-        "var(--page-padding, 32px) var(--page-padding, 32px) var(--space-8, 32px)",
-      boxSizing: "border-box",
+      // padding:
+      // "var(--page-padding, 32px) var(--page-padding, 32px) var(--space-8, 32px)",
+      padding: "var(--page-padding, 32px) ",
     },
 
     "& .trips-breadcrumb": {
