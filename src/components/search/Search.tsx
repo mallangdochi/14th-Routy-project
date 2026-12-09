@@ -268,15 +268,12 @@ export default function Search() {
   const [keyword, setKeyword] = useState("");
   const [submittedKeyword, setSubmittedKeyword] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<Category>("전체");
-
   const categoryListRef = useRef<HTMLDivElement>(null);
-
   const categoryButtonRefs = useRef<
     Partial<Record<Category, HTMLButtonElement | null>>
   >({});
-
-  const [indicatorStyle, setIndicatorStyle] = useState({
-    x: 0,
+  const [categoryIndicator, setCategoryIndicator] = useState({
+    left: 0,
     width: 0,
   });
 
@@ -297,6 +294,28 @@ export default function Search() {
 
   const [sort, setSort] = useState<SortOption>("추천순");
   const [searchState, setSearchState] = useState<SearchState>(EMPTY_SEARCH);
+
+  useLayoutEffect(() => {
+    const list = categoryListRef.current;
+    const button = categoryButtonRefs.current[selectedCategory];
+    if (!list || !button) return;
+
+    const updatePosition = () => {
+      const left = button.offsetLeft;
+      const width = button.offsetWidth;
+      setCategoryIndicator((previous) =>
+        previous.left === left && previous.width === width
+          ? previous
+          : { left, width },
+      );
+    };
+
+    updatePosition();
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(list);
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [selectedCategory]);
 
   const results = useMemo(() => {
     if (sort === "이름순") {
@@ -442,41 +461,6 @@ export default function Search() {
     }));
   };
 
-  useLayoutEffect(() => {
-    const list = categoryListRef.current;
-    const button = categoryButtonRefs.current[selectedCategory];
-
-    if (!list || !button) return;
-
-    const updateIndicator = () => {
-      const listRect = list.getBoundingClientRect();
-      const buttonRect = button.getBoundingClientRect();
-
-      setIndicatorStyle({
-        x: buttonRect.left - listRect.left + list.scrollLeft,
-        width: buttonRect.width,
-      });
-    };
-
-    updateIndicator();
-
-    const observer = new ResizeObserver(updateIndicator);
-
-    observer.observe(list);
-    observer.observe(button);
-
-    window.addEventListener("resize", updateIndicator);
-    list.addEventListener("scroll", updateIndicator, {
-      passive: true,
-    });
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", updateIndicator);
-      list.removeEventListener("scroll", updateIndicator);
-    };
-  }, [selectedCategory]);
-
   return (
     <S.Page>
       <S.MobileHeaderArea>
@@ -535,13 +519,12 @@ export default function Search() {
                 {category}
               </S.CategoryButton>
             ))}
-
             <S.CategoryIndicator
               aria-hidden="true"
               style={{
-                width: `${indicatorStyle.width}px`,
-                transform: `translateX(${indicatorStyle.x}px)`,
-                opacity: indicatorStyle.width > 0 ? 1 : 0,
+                width: `${categoryIndicator.width}px`,
+                transform: `translateX(${categoryIndicator.left}px)`,
+                opacity: categoryIndicator.width > 0 ? 1 : 0,
               }}
             />
           </S.CategoryList>
