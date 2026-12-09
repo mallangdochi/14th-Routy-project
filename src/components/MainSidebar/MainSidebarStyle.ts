@@ -4,6 +4,7 @@ import { Link } from "react-router";
 
 export const MENU_SELECTION_DURATION_MS = 180;
 const menuSelectionTransition = `${MENU_SELECTION_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+const teal = "var(--color-primary)";
 
 export const SidebarShell = styled.div({
   position: "relative",
@@ -33,7 +34,6 @@ export const SidebarContainer = styled.aside({
   minWidth: 0,
   minHeight: 0,
   height: "100%",
-  boxSizing: "border-box",
   padding: "var(--sidebar-padding-y, 20px) var(--sidebar-padding-x, 16px)",
   backgroundColor: "#FFFFFF",
   overflowX: "hidden",
@@ -63,7 +63,6 @@ export const SidebarContainer = styled.aside({
       padding: 0,
       margin: 0,
       "& img": {
-        display: "block",
         width: "100%",
         height: "100%",
         objectFit: "contain",
@@ -191,7 +190,6 @@ export const LogoWrapper = styled(Link)({
   minWidth: 0,
 
   "& svg": {
-    display: "block",
     width: "100%",
     height: "100%",
     flexShrink: 0,
@@ -225,7 +223,7 @@ export const ProfileImage = styled.img({
 });
 
 export const ProfileName = styled.span({
-  color: "#183B40",
+  color: teal,
   font: "var(--font-minititle)",
   fontWeight: 700,
   whiteSpace: "nowrap",
@@ -243,7 +241,7 @@ export const ProfileArrow = styled.span<ProfileArrowProps>(({ $isOpen }) => ({
   alignItems: "center",
   justifyContent: "center",
   marginLeft: "auto",
-  color: "#172F32",
+  color: teal,
   transform: $isOpen ? "rotate(180deg)" : "rotate(0deg)",
   transition: "transform 0.2s ease",
 }));
@@ -272,7 +270,7 @@ export const DropdownItem = styled.button({
   padding: "9px 10px",
   gap: "12px",
   borderRadius: "8px",
-  color: "#172F32",
+  color: teal,
   fontSize: "16px",
   fontWeight: 500,
   textAlign: "left",
@@ -285,7 +283,7 @@ export const DropdownItem = styled.button({
 
   "&:hover": {
     backgroundColor: "#ECF8F5",
-    color: "#005259",
+    color: teal,
   },
 });
 
@@ -306,7 +304,7 @@ export const CreateTripButton = styled.button({
   gap: "var(--space-2, 8px)",
   marginBottom: "var(--space-3, 12px)",
   borderRadius: "var(--radius-md, 8px)",
-  backgroundColor: "#005259",
+  backgroundColor: teal,
   color: "#FFFFFF",
   font: "var(--font-button)",
   whiteSpace: "nowrap",
@@ -319,7 +317,7 @@ export const CreateTripButton = styled.button({
     flexShrink: 0,
   },
   "&:hover": {
-    backgroundColor: "#003E43",
+    backgroundColor: teal,
   },
 });
 
@@ -355,7 +353,7 @@ export const ActiveMenuRail = styled.span({
   width: "var(--sidebar-active-border-width, 3px)",
   height: "calc(var(--sidebar-main-nav-height, 44px) - 8px)",
   borderRadius: "var(--radius-sm, 4px)",
-  backgroundColor: "#005259",
+  backgroundColor: teal,
   zIndex: 2,
   pointerEvents: "none",
   willChange: "transform",
@@ -379,7 +377,7 @@ export const MenuButton = styled.button<MenuButtonProps>(
     gap: "var(--sidebar-icon-text-gap, 12px)",
     borderRadius: "var(--radius-md, 8px)",
 
-    color: $active ? "#005259" : "#333333",
+    color: $active ? teal : "#333333",
     font: "var(--font-nav)",
     fontWeight: $active ? 700 : undefined,
     textAlign: "left",
@@ -409,13 +407,13 @@ export const MenuButton = styled.button<MenuButtonProps>(
       width: "var(--sidebar-active-border-width, 3px)",
       height: "calc(var(--sidebar-main-nav-height, 44px) - 8px)",
       borderRadius: "var(--radius-sm, 4px)",
-      backgroundColor: "#005259",
+      backgroundColor: teal,
       clipPath: $active ? "inset(0 0 0 0)" : "inset(50% 0 50% 0)",
       transition: `clip-path ${menuSelectionTransition}`,
     },
 
     "&:hover": {
-      color: "#005259",
+      color: teal,
     },
   }),
 );
@@ -457,7 +455,6 @@ export const BottomNavigation = styled.nav({
 
 export const BannerWrapper = styled.div({
   width: "100%",
-  marginTop: 0,
   height:
     "calc(var(--sidebar-width, 256px) - var(--sidebar-padding-x, 16px) - var(--sidebar-padding-x, 16px))",
   maxHeight:
@@ -470,7 +467,6 @@ export const BannerWrapper = styled.div({
 });
 
 export const BannerImage = styled.img({
-  display: "block",
   width: "100%",
   height: "100%",
   objectFit: "cover",
@@ -513,7 +509,7 @@ export const CollapseButton = styled.button({
     inset: 0,
     zIndex: -1,
 
-    backgroundColor: "#00666b",
+    backgroundColor: teal,
     clipPath: "polygon(0 0, 100% 0, 100% 100%)",
     transition: "filter 0.2s ease",
     pointerEvents: "none",
@@ -553,7 +549,7 @@ export const Tooltip = styled.div({
   maxWidth: "calc(100vw - 16px)",
   padding: "8px 12px",
   borderRadius: "8px",
-  backgroundColor: "#005259",
+  backgroundColor: teal,
   color: "#FFFFFF",
   font: "var(--font-nav)",
   overflowWrap: "anywhere",
@@ -586,7 +582,7 @@ export const LogoutDialog = styled.div({
 });
 
 export const LogoutDialogTitle = styled.h2({
-  color: "#09184d",
+  color: teal,
   fontSize: 24,
   fontWeight: 700,
   lineHeight: 1.5,
@@ -622,15 +618,15 @@ const logoutButtonBase = {
 
 export const LogoutCancelButton = styled.button({
   ...logoutButtonBase,
-  border: "2px solid #005044",
-  backgroundColor: "#005044",
+  border: `2px solid ${teal}`,
+  backgroundColor: teal,
   color: "#ffffff",
   "&:hover": {
-    backgroundColor: "#006c5b",
-    borderColor: "#006c5b",
+    backgroundColor: teal,
+    borderColor: teal,
   },
   "&:focus-visible": {
-    outline: "2px solid #005044",
+    outline: `2px solid ${teal}`,
     outlineOffset: 3,
   },
 });
@@ -669,8 +665,7 @@ export const GuestCard = styled.div<GuestStyleProps>(({ $collapsed }) => ({
 
 export const GuestMessage = styled.p<GuestStyleProps>(({ $collapsed }) => ({
   display: $collapsed ? "none" : "block",
-  margin: 0,
-  color: "#0D3E41",
+  color: teal,
   font: "var(--font-minititle)",
   wordBreak: "keep-all",
   overflowWrap: "anywhere",
@@ -688,13 +683,11 @@ export const GuestLoginButton = styled.button<GuestStyleProps>(
     minWidth: 0,
     padding: $collapsed ? 0 : "0 var(--space-3, 12px)",
     gap: $collapsed ? 0 : "var(--space-2, 8px)",
-    border: 0,
     borderRadius: "var(--radius-md, 8px)",
-    backgroundColor: "#005259",
+    backgroundColor: teal,
     color: "#FFFFFF",
     font: "var(--font-button)",
     whiteSpace: "nowrap",
-    cursor: "pointer",
     flexShrink: 0,
     transition: "background-color 0.2s ease",
     "& svg": {
@@ -703,7 +696,7 @@ export const GuestLoginButton = styled.button<GuestStyleProps>(
       height: "var(--sidebar-collapsed-icon-size, 20px)",
       flexShrink: 0,
     },
-    "&:hover:not(:disabled)": { backgroundColor: "#003E43" },
+    "&:hover:not(:disabled)": { backgroundColor: teal },
     "&:focus-visible": {
       outline: "3px solid #527F79",
       outlineOffset: "3px",

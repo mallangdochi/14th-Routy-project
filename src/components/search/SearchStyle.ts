@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import { scrollbarStyle } from "../scrollbar/ScrollbarStyle";
 
 export const Page = styled.div({
   display: "flex",
@@ -53,24 +54,25 @@ export const SidebarArea = styled.aside({
   },
 });
 
-export const MainContent = styled.main({
-  display: "flex",
-  flexDirection: "column",
-  flex: "1 1 0",
-  width: "100%",
-  minWidth: 0,
-  minHeight: 0,
-  height: "100dvh",
-  overflowY: "auto",
-  overflowX: "hidden",
-  scrollbarGutter: "stable",
-  backgroundColor: "#FFFFFF",
-
-  "@media (max-width: 767px)": {
+export const MainContent = styled.main(
+  {
+    display: "flex",
+    flexDirection: "column",
+    flex: "1 1 0",
     width: "100%",
+    minWidth: 0,
+    minHeight: 0,
     height: "100dvh",
+    overflowX: "hidden",
+    backgroundColor: "#FFFFFF",
+
+    "@media (max-width: 767px)": {
+      width: "100%",
+      height: "100dvh",
+    },
   },
-});
+  scrollbarStyle,
+);
 
 export const Container = styled.div({
   display: "flex",

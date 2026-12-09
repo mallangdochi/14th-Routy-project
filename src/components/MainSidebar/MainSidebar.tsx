@@ -574,7 +574,7 @@ const MainSidebar = () => {
                 {user && !isCollapsed && (
                   <S.ProfileArrow data-profile-arrow="" $isOpen={isProfileOpen}>
                     <ChevronDown
-                      size={23}
+                      size={16}
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
@@ -595,7 +595,7 @@ const MainSidebar = () => {
               {...tooltipProps("새 여행 만들기")}
               onClick={handleCreateTrip}
             >
-              <Plus size={24} strokeWidth={2} />
+              <Plus size={20} strokeWidth={2} />
               <span data-create-label="">새 여행 만들기</span>
             </S.CreateTripButton>
           </>
