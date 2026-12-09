@@ -53,5 +53,22 @@ export const FloatingButton = styled("button", {
     bottom: "calc(80px + env(safe-area-inset-bottom))",
     width: 44,
     height: 44,
+    translate: "0 calc(-1 * var(--scroll-top-offset, 0px))",
+
+    "&[data-returning]": {
+      transition: [
+        "opacity 320ms ease",
+        "visibility 320ms ease",
+        "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "background-color 320ms ease",
+        "translate 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+      ].join(", "),
+    },
+
+    "@media (prefers-reduced-motion: reduce)": {
+      "&[data-returning]": {
+        transitionProperty: "opacity, visibility, transform, background-color",
+      },
+    },
   },
 }));
