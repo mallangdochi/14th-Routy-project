@@ -520,7 +520,7 @@ const MainSidebar = () => {
 
         {user ? (
           <>
-            <S.ProfileWrapper>
+            <S.ProfileWrapper data-profile-wrapper="">
               <S.ProfileButton
                 data-profile-button=""
                 ref={profileButtonRef}
@@ -600,7 +600,11 @@ const MainSidebar = () => {
             </S.CreateTripButton>
           </>
         ) : (
-          <S.GuestCard $collapsed={isCollapsed} aria-busy={loading}>
+          <S.GuestCard
+            data-guest-card=""
+            $collapsed={isCollapsed}
+            aria-busy={loading}
+          >
             <S.GuestMessage $collapsed={isCollapsed}>
               {loading ? (
                 "로그인 상태를 확인하고 있어요"
@@ -675,7 +679,7 @@ const MainSidebar = () => {
           })}
         </S.MainNavigation>
 
-        <S.BottomSection>
+        <S.BottomSection data-bottom-section="">
           {user && (
             <S.BottomNavigation data-bottom-navigation="">
               {BOTTOM_ITEMS.map((item) => {
