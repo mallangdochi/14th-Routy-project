@@ -70,10 +70,6 @@ const BOTTOM_ITEMS: MenuItem[] = [
 
 interface MenuIconProps {
   id: MenuId;
-}
-
-interface MenuIconProps {
-  id: MenuId;
   active: boolean;
 }
 
@@ -272,9 +268,7 @@ const MainSidebar = () => {
     (item) => item.id === displayedMenu,
   );
   const mainMenuMotionStyle: CSSProperties = {
-    transform: `translateY(${
-      Math.max(selectedMainIndex, 0) * (isCollapsed ? 64 : 40)
-    }px)`,
+    transform: `translateY(calc(${Math.max(selectedMainIndex, 0)} * var(--sidebar-nav-step)))`,
     opacity: selectedMainIndex >= 0 ? 1 : 0,
   };
 
@@ -648,11 +642,9 @@ const MainSidebar = () => {
 
         <S.MainNavigation data-main-navigation="">
           <S.ActiveMenuHighlight
+            data-active-menu-highlight=""
             aria-hidden="true"
-            style={{
-              ...mainMenuMotionStyle,
-              height: isCollapsed ? 52 : 35,
-            }}
+            style={mainMenuMotionStyle}
           />
           <S.ActiveMenuRail
             data-active-menu-rail=""
