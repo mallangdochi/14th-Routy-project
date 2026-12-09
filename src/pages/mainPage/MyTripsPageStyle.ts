@@ -1,14 +1,28 @@
 import styled from "@emotion/styled";
-import { menuAnimation } from "../../styles/animation";
 
-// PC에서 브라우저 110% 확대와 비슷한 밀도를 내도록 크기를 조정합니다.
-// 태블릿(1023px 이하)과 모바일(767px 이하)은 기존 값을 유지합니다.
 export const MyTripsPageStyle = styled.div({
+  "--trips-surface": "#ffffff",
+  "--trips-text-primary": "#172c3d",
+  "--trips-text-muted": "#75899c",
+  "--trips-text-secondary": "#718596",
+  "--trips-divider": "#e5ebef",
+  "--trips-soft-surface": "#f0f3f5",
+  "--trips-tabs-height": "52px",
+  "--trips-header-bottom-gap": "var(--space-8, 32px)",
+  "--trips-empty-image-size": "clamp(180px, 30dvh, 280px)",
+  "--trips-empty-max-width": "460px",
+  "--trips-card-min-height": "250px",
+  "--trips-mobile-create-min-height": "180px",
+  "--trips-mobile-header-offset": "80px",
+  "--trips-mobile-footer-offset": "84px",
+
   display: "flex",
   alignItems: "stretch",
   width: "100%",
   height: "100dvh",
-  backgroundColor: "#FEFBF5",
+  minHeight: 0,
+  overflow: "hidden",
+  backgroundColor: "var(--color-background, #fdfcf8)",
 
   "& .page-sidebar": {
     display: "flex",
@@ -22,10 +36,14 @@ export const MyTripsPageStyle = styled.div({
     flexDirection: "column",
     flex: "1 1 0",
     minWidth: 0,
-    minHeight: "100vh",
+    minHeight: 0,
+    overflowX: "hidden",
     overflowY: "auto",
-    scrollbarGutter: "stable",
-    backgroundColor: "#fff",
+    backgroundColor: "var(--trips-surface)",
+
+    '&[data-empty="true"]': {
+      overflowY: "hidden",
+    },
   },
 
   "& .page-mobile-header, & .page-mobile-footer": {
@@ -35,65 +53,88 @@ export const MyTripsPageStyle = styled.div({
   "& .trips-page-inner": {
     display: "flex",
     flexDirection: "column",
-    flex: 1,
+    flex: "1 1 auto",
     width: "100%",
-    maxWidth: "1430px",
-    margin: "0 auto",
-    padding: "32px 32px 0",
+    maxWidth: "var(--content-max-width, 1440px)",
+    minWidth: 0,
+    minHeight: 0,
+    marginInline: "auto",
+    padding:
+      "var(--page-padding, 32px) var(--page-padding, 32px) var(--space-8, 32px)",
+    boxSizing: "border-box",
+  },
+
+  "& .trips-breadcrumb": {
+    display: "flex",
+    alignItems: "center",
+    gap: "var(--space-2, 8px)",
+    marginBottom: "var(--space-6, 24px)",
+    color: "var(--trips-text-primary)",
+    font: "var(--font-nav)",
   },
 
   "& .trips-header": {
     display: "flex",
     flexDirection: "column",
-    gap: "8px",
-    marginBottom: "36px",
+    gap: "var(--space-3, 12px)",
+    marginBottom: "var(--trips-header-bottom-gap)",
   },
 
   "& .trips-header-top": {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: "18px",
+    gap: "var(--space-4, 16px)",
     width: "100%",
+    minWidth: 0,
   },
 
   "& .trips-header h1": {
-    color: "#172c3d",
-    fontSize: "32px",
-    fontWeight: 700,
-    letterSpacing: "-0.02em",
+    margin: 0,
+    color: "var(--trips-text-primary)",
+    font: "var(--font-title)",
+    letterSpacing: "var(--letter-spacing-title, 0.04em)",
   },
 
   "& .trips-header p": {
-    color: "#75899c",
-    fontSize: "18px",
-    fontWeight: 400,
-    letterSpacing: "-0.01em",
-    lineHeight: 1.6,
+    maxWidth: "660px",
+    margin: 0,
+    color: "var(--trips-text-muted)",
+    font: "var(--font-body)",
+    lineHeight: 1.7,
+    letterSpacing: "var(--letter-spacing-default, 0)",
+    overflowWrap: "break-word",
   },
 
   "& .schedule-button": {
-    display: "flex",
+    display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-
-    minWidth: "40px",
-    width: "40px",
-    height: "40px",
-    padding: 0,
     flexShrink: 0,
-
-    backgroundColor: "transparent",
-
-    color: "#005358",
-
-    border: "none",
+    minHeight: "44px",
+    minWidth: "44px",
+    padding: "0 var(--space-5, 20px)",
+    gap: "var(--space-2, 8px)",
+    border: 0,
+    borderRadius: "var(--radius-md, 8px)",
+    backgroundColor: "var(--color-primary, #0b444e)",
+    color: "#ffffff",
     boxShadow: "none",
+    font: "var(--font-button)",
+    whiteSpace: "nowrap",
+    cursor: "pointer",
+    transition: "background-color 0.2s ease, box-shadow 0.2s ease",
 
     "& svg": {
-      width: "24px",
-      height: "24px",
-      stroke: "#005358",
+      width: "var(--icon-md, 24px)",
+      height: "var(--icon-md, 24px)",
+      flexShrink: 0,
+      stroke: "currentColor",
+    },
+
+    "&:focus-visible": {
+      outline: "2px solid var(--color-primary, #0b444e)",
+      outlineOffset: "3px",
     },
   },
 
@@ -101,55 +142,47 @@ export const MyTripsPageStyle = styled.div({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: "17px",
-    borderBottom: "1px solid #e5ebef",
+    minHeight: "var(--trips-tabs-height)",
+    gap: "var(--space-4, 16px)",
+    minWidth: 0,
+    borderBottom: "1px solid var(--trips-divider)",
   },
 
   "& .trips-tabs": {
     display: "flex",
-    position: "relative",
-
-    "& .trips-tab-indicator": {
-      ...menuAnimation.indicator,
-      display: "block",
-      position: "absolute",
-      top: "auto",
-      bottom: "-1px",
-      left: 0,
-      width: "var(--indicator-width, 0px)",
-      height: 2,
-      borderRadius: 0,
-      backgroundColor: "#005358",
-      opacity: 1,
-      visibility: "visible",
-      zIndex: 1,
-      transform: "translateX(var(--indicator-left, 0px))",
-      pointerEvents: "none",
-    },
+    alignItems: "stretch",
+    flexShrink: 0,
+    gap: "var(--space-1, 4px)",
+    minWidth: 0,
 
     "& button": {
-      ...menuAnimation.button,
+      position: "relative",
       display: "inline-flex",
       alignItems: "center",
       justifyContent: "center",
-      gap: "8px",
-      minHeight: "50px",
-      padding: "0 27px",
+      gap: "var(--space-2, 8px)",
+      minHeight: "var(--trips-tabs-height)",
+      padding: "0 var(--space-4, 16px)",
       border: 0,
+      borderBottom: "3px solid transparent",
+      borderRadius: 0,
       backgroundColor: "transparent",
-      color: "#718596",
-      fontSize: "18px",
-      fontWeight: 600,
-      letterSpacing: "-0.01em",
+      color: "var(--trips-text-secondary)",
+      font: "var(--font-tab)",
+      letterSpacing: "var(--letter-spacing-default, 0)",
       whiteSpace: "nowrap",
-
-      "&:focus-visible": {
-        outline: "2px solid #527F79",
-        outlineOffset: "-4px",
-      },
+      cursor: "pointer",
+      boxSizing: "border-box",
+      transition: "color 0.2s ease, border-color 0.2s ease",
 
       "&.active": {
-        color: "#005358",
+        color: "var(--color-primary, #0b444e)",
+        borderBottomColor: "var(--color-primary, #0b444e)",
+      },
+
+      "&:focus-visible": {
+        outline: "2px solid var(--color-primary, #0b444e)",
+        outlineOffset: "-4px",
       },
     },
   },
@@ -158,71 +191,66 @@ export const MyTripsPageStyle = styled.div({
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    minWidth: "25px",
-    height: "25px",
-    padding: "0 6px",
-    borderRadius: "20px",
+    minWidth: "var(--space-6, 24px)",
+    height: "var(--space-6, 24px)",
+    padding: "0 var(--space-1, 4px)",
+    borderRadius: "var(--radius-full, 9999px)",
     backgroundColor: "#edf1f4",
     color: "#536b7c",
-    fontSize: "15px",
-    fontWeight: 600,
+    font: "var(--font-caption)",
   },
 
   "& .trips-controls": {
     display: "flex",
     alignItems: "center",
-    gap: "13px",
-    paddingBottom: "7px",
+    gap: "var(--space-3, 12px)",
+    marginLeft: "auto",
+    flexShrink: 0,
   },
 
   "& .view-switch": {
     display: "flex",
-    gap: "3px",
-    padding: "4px",
-    borderRadius: "9px",
-    backgroundColor: "#f0f3f5",
+    gap: "var(--space-1, 4px)",
+    padding: "var(--space-1, 4px)",
+    borderRadius: "var(--radius-md, 8px)",
+    backgroundColor: "var(--trips-soft-surface)",
 
     "& button": {
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      width: "40px",
-      height: "40px",
-      borderRadius: "7px",
+      width: "var(--space-10, 40px)",
+      height: "var(--space-10, 40px)",
+      borderRadius: "var(--radius-sm, 4px)",
       color: "#8293a0",
 
       "&.active": {
-        backgroundColor: "#fff",
-        color: "#005358",
-        boxShadow: "0 1px 5px rgba(0,0,0,0.07)",
+        backgroundColor: "var(--trips-surface)",
+        color: "var(--color-primary, #0b444e)",
+        boxShadow: "0 1px 5px rgba(0, 0, 0, 0.07)",
       },
     },
 
     "& svg": {
-      width: "21px",
-      height: "21px",
+      width: "var(--icon-md, 24px)",
+      height: "var(--icon-md, 24px)",
     },
-  },
-
-  "& .trips-breadcrumb": {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    marginBottom: "32px",
-    color: "#172c3d",
-    fontWeight: 600,
   },
 
   "& .trips-content-region": {
     display: "flex",
     flexDirection: "column",
+    alignItems: "stretch",
     justifyContent: "flex-start",
-    flex: 1,
+    flex: "1 1 auto",
     minWidth: 0,
-    padding: "32px 0",
+    minHeight: 0,
+    padding: "var(--space-6, 24px) 0 var(--space-8, 32px)",
 
-    "&.is-all": {
+    '&[data-empty="true"]': {
+      alignItems: "center",
       justifyContent: "center",
+      padding: "clamp(8px, 1.8dvh, 24px) 0",
     },
   },
 
@@ -230,12 +258,12 @@ export const MyTripsPageStyle = styled.div({
     display: "grid",
     gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
     alignItems: "stretch",
-    gap: "16px",
+    gap: "var(--space-6, 24px)",
 
     "&.view-list": {
       display: "flex",
       flexDirection: "column",
-      gap: "11px",
+      gap: "var(--space-3, 12px)",
     },
   },
 
@@ -244,18 +272,17 @@ export const MyTripsPageStyle = styled.div({
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    gap: "14px",
-    minHeight: "250px",
-    padding: "22px",
+    gap: "var(--space-3, 12px)",
+    minHeight: "var(--trips-card-min-height)",
+    padding: "var(--space-6, 24px)",
     border: "1px dashed #c9dce0",
-    borderRadius: "13px",
-    backgroundColor: "#fff",
-    color: "#005358",
+    borderRadius: "var(--radius-lg, 12px)",
+    backgroundColor: "var(--trips-surface)",
+    color: "var(--color-primary, #0b444e)",
+    cursor: "pointer",
 
     "& strong": {
-      fontSize: "18px",
-      fontWeight: 600,
-      letterSpacing: "-0.01em",
+      font: "var(--font-minititle)",
     },
   },
 
@@ -263,108 +290,155 @@ export const MyTripsPageStyle = styled.div({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    width: "46px",
-    height: "46px",
-    border: "2px solid #005358",
-    borderRadius: "50%",
+    width: "var(--space-12, 48px)",
+    height: "var(--space-12, 48px)",
+    border: "2px solid currentColor",
+    borderRadius: "var(--radius-full, 9999px)",
 
     "& svg": {
-      width: "28px",
-      height: "28px",
+      width: "var(--icon-lg, 32px)",
+      height: "var(--icon-lg, 32px)",
     },
   },
 
   "& .create-description": {
-    color: "#7b8d9a",
-    fontSize: "16px",
-    fontWeight: 600,
+    color: "var(--trips-text-muted)",
+    font: "var(--font-body)",
     textAlign: "center",
   },
 
   "& .view-list .create-trip-card": {
     flexDirection: "row",
-    minHeight: "99px",
+    minHeight: "100px",
+  },
+
+  "& .trips-empty-state": {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: "100%",
+    maxWidth: "var(--trips-empty-max-width)",
+    maxHeight: "100%",
+    minHeight: 0,
+    margin: "0 auto",
+    flexShrink: 1,
+    textAlign: "center",
+
+    "& > *": {
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      flex: "0 1 auto",
+      width: "100%",
+      maxWidth: "100%",
+      minHeight: 0,
+      height: "auto",
+      margin: "0 auto",
+      padding: 0,
+    },
+
+    "& img": {
+      display: "block",
+      width: "100%",
+      maxWidth: "var(--trips-empty-image-size)",
+      maxHeight: "min(var(--trips-empty-image-size), 36dvh)",
+      height: "auto",
+      objectFit: "contain",
+      marginInline: "auto",
+    },
+
+    "& h1, & h2, & h3": {
+      margin: "var(--space-4, 16px) 0 var(--space-2, 8px)",
+      color: "var(--trips-text-primary)",
+      font: "var(--font-subtitle)",
+    },
+
+    "& p": {
+      color: "var(--trips-text-muted)",
+      font: "var(--font-body)",
+      lineHeight: 1.6,
+    },
+
+    "& button, & a": {
+      maxWidth: "240px",
+    },
+  },
+
+  "& .trips-empty-state h1, & .trips-empty-state h2, & .trips-empty-state h3": {
+    marginTop: "clamp(8px, 1.6dvh, 16px)",
+  },
+
+  "& .trips-empty-state button, & .trips-empty-state a": {
+    maxHeight: "48px",
   },
 
   "& .trips-empty": {
-    padding: "77px 22px",
-    color: "#718596",
-    fontSize: "var(--page-font-size)",
+    padding: "var(--space-6, 24px)",
+    color: "var(--trips-text-secondary)",
+    font: "var(--font-body)",
     textAlign: "center",
   },
 
   "@media (hover: hover) and (pointer: fine)": {
     "& .schedule-button:hover": {
-      backgroundColor: "#00666b",
+      backgroundColor: "#08363d",
     },
 
     "& .trips-tabs button:hover": {
-      color: "#005358",
+      color: "var(--color-primary, #0b444e)",
     },
 
     "& .create-trip-card:hover": {
       backgroundColor: "#f4faf9",
-      borderColor: "#005358",
+      borderColor: "var(--color-primary, #0b444e)",
     },
   },
 
-  "@media (max-width: 1440px)": {
+  "@media (max-height: 720px)": {
+    "--trips-header-bottom-gap": "var(--space-4, 16px)",
+    "--trips-empty-image-size": "clamp(128px, 24dvh, 184px)",
+
+    "& .trips-page-inner": {
+      paddingTop: "var(--space-4, 16px)",
+      paddingBottom: "var(--space-4, 16px)",
+    },
+
+    "& .trips-breadcrumb": {
+      marginBottom: "var(--space-3, 12px)",
+    },
+
     "& .trips-header": {
-      gap: "10px",
-      marginBottom: "40px",
+      gap: "var(--space-2, 8px)",
     },
 
-    "& .trips-header h1": {
-      fontSize: "30px",
-    },
-
-    "& .trips-header p": {
-      fontSize: "16px",
-      fontWeight: 400,
-    },
-
-    "& .schedule-button": {
-      fontSize: "16px",
-    },
-
-    "& .trips-tabs": {
-      "& button": {
-        fontSize: "17px",
+    "& .trips-empty-state h1, & .trips-empty-state h2, & .trips-empty-state h3":
+      {
+        marginTop: "var(--space-2, 8px)",
+        marginBottom: "var(--space-1, 4px)",
       },
-    },
+  },
 
-    "& .trips-controls": {
-      display: "flex",
-      alignItems: "center",
-      gap: "13px",
-      paddingBottom: "7px",
+  "@media (max-height: 540px)": {
+    "& .page-content[data-empty='true']": {
+      overflowY: "auto",
     },
-
-    "& .create-description": {
-      fontWeight: 400,
+    "& .trips-content-region[data-empty='true']": {
+      minHeight: "260px",
     },
   },
-  "@media (max-width: 1023px)": {
-    "--page-font-size": "15px",
+
+  "@media (max-width: 1199px)": {
+    "--trips-header-bottom-gap": "var(--space-6, 24px)",
+    "--trips-empty-image-size": "clamp(152px, 28dvh, 240px)",
 
     "& .trips-toolbar": {
       flexWrap: "wrap",
     },
 
-    "& .trips-controls": {
-      marginLeft: "auto",
-    },
-
-    "& .trips-page-inner": {
-      padding: "24px 16px 0",
-    },
-
-    "& .trips-tabs": {
-      gap: "5px",
-
-      "& button": {
-        padding: "0 7px",
-      },
+    "& .trips-grid": {
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      gap: "var(--space-4, 16px)",
     },
   },
 
@@ -372,28 +446,20 @@ export const MyTripsPageStyle = styled.div({
     "& .trips-toolbar": {
       flexDirection: "column",
       alignItems: "stretch",
-      gap: "10px",
+      gap: "var(--space-2, 8px)",
       borderBottom: "none",
     },
 
     "& .trips-tabs": {
-      flexWrap: "nowrap",
-      alignItems: "stretch",
       gap: 0,
       width: "100%",
-      borderBottom: "1px solid #E2E6E9",
+      borderBottom: "1px solid var(--trips-divider)",
 
       "& button": {
         flex: "1 1 0",
         minWidth: 0,
-        minHeight: 44,
-        gap: 4,
-        padding: "10px 0",
-        fontWeight: 400,
-
-        "&.active": {
-          fontWeight: 700,
-        },
+        padding: "0 var(--space-1, 4px)",
+        gap: "var(--space-1, 4px)",
       },
     },
 
@@ -409,13 +475,14 @@ export const MyTripsPageStyle = styled.div({
     "& .trips-controls": {
       marginLeft: 0,
       justifyContent: "flex-end",
-      padding: "0 0 4px",
+      paddingBottom: "var(--space-1, 4px)",
     },
   },
 
-  // 모바일 //
   "@media (max-width: 767px)": {
-    "--page-font-size": "14px",
+    "--trips-empty-image-size": "clamp(120px, 24dvh, 190px)",
+    "--trips-header-bottom-gap": "var(--space-4, 16px)",
+
     flexDirection: "column",
 
     "& .trips-breadcrumb, & .page-sidebar": {
@@ -430,37 +497,42 @@ export const MyTripsPageStyle = styled.div({
       width: "100%",
       minHeight: 0,
     },
-    "& .view-switch": { display: "none" },
+
+    "& .page-content[data-empty='true']": {
+      overflowY: "auto",
+    },
+
+    "& .trips-content-region[data-empty='true']": {
+      minHeight: "clamp(230px, 43dvh, 380px)",
+    },
+
     "& .trips-page-inner": {
-      padding: "80px 24px calc(84px + env(safe-area-inset-bottom))",
+      padding:
+        "var(--trips-mobile-header-offset) var(--page-padding, 16px) calc(var(--trips-mobile-footer-offset) + env(safe-area-inset-bottom))",
     },
 
     "& .trips-header": {
-      gap: "8px",
-      marginBottom: "16px",
+      gap: "var(--space-2, 8px)",
     },
 
     "& .trips-header-top": {
-      gap: "10px",
-      minHeight: "40px",
+      gap: "var(--space-2, 8px)",
+      minHeight: "44px",
     },
 
     "& .trips-header h1": {
-      fontSize: "24px",
-      fontWeight: 700,
       whiteSpace: "nowrap",
     },
 
+    "& .description-desktop-break": {
+      display: "none",
+    },
+
     "& .schedule-button": {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      minWidth: "40px",
-      width: "40px",
-      height: "40px",
+      width: "44px",
+      height: "44px",
       padding: 0,
-      flexShrink: 0,
-      borderRadius: "10px",
+      borderRadius: "var(--radius-md, 8px)",
     },
 
     "& .schedule-button-label": {
@@ -469,35 +541,34 @@ export const MyTripsPageStyle = styled.div({
 
     "& .schedule-button-icon": {
       display: "block",
-      flexShrink: 0,
     },
 
     "& .trips-content-region": {
-      padding: "16px 0",
+      padding: "var(--space-4, 16px) 0",
     },
 
     "& .trips-grid": {
-      gridTemplateColumns: "repeat(1, minmax(0, 1fr))",
-      gap: "12px",
+      gridTemplateColumns: "minmax(0, 1fr)",
+      gap: "var(--space-3, 12px)",
 
       "&.view-list": {
-        gap: "12px",
+        gap: "var(--space-3, 12px)",
       },
     },
 
     "& .create-trip-card": {
-      minHeight: "180px",
-      gap: "9px",
-      padding: "12px",
+      minHeight: "var(--trips-mobile-create-min-height)",
+      padding: "var(--space-3, 12px)",
+      gap: "var(--space-2, 8px)",
     },
 
     "& .create-icon": {
-      width: "34px",
-      height: "34px",
+      width: "var(--space-8, 32px)",
+      height: "var(--space-8, 32px)",
 
       "& svg": {
-        width: "20px",
-        height: "20px",
+        width: "var(--icon-md, 20px)",
+        height: "var(--icon-md, 20px)",
       },
     },
 
@@ -505,30 +576,22 @@ export const MyTripsPageStyle = styled.div({
       flexWrap: "wrap",
     },
 
-    "& .trips-toolbar": {
-      gap: "8px",
-    },
-
-    "& .trips-tabs": {
-      "& button": {
-        minHeight: "48px",
-        padding: "0",
-      },
+    "& .view-switch": {
+      display: "none",
     },
 
     "& .trips-controls": {
       padding: 0,
-      minHeight: "32px",
+      minHeight: "var(--space-8, 32px)",
       justifyContent: "flex-end",
 
       "& button": {
-        fontSize: "12px",
-        fontWeight: 400,
+        font: "var(--font-caption)",
       },
 
       "& button svg": {
-        width: "16px",
-        height: "16px",
+        width: "var(--icon-sm, 16px)",
+        height: "var(--icon-sm, 16px)",
       },
     },
   },

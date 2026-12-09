@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Grid2X2, List, Plus, CalendarDays } from "lucide-react";
 import { useNavigate } from "react-router";
 
@@ -112,15 +112,14 @@ export default function MyTripsPage() {
     promise: Promise<SavedTrip[]>;
   } | null>(null);
 
-  const tabsRef = useRef<HTMLDivElement>(null);
-
   // 현재 계정과 현재 요청에 해당하는 결과만 사용합니다.
   const currentResult =
     userId && queryResult?.userId === userId && queryResult.attempt === attempt
       ? queryResult
       : null;
 
-  const isLoading = (authLoading && !userId) || (Boolean(userId) && currentResult === null);
+  const isLoading =
+    (authLoading && !userId) || (Boolean(userId) && currentResult === null);
   const loadError = currentResult?.error ?? "";
 
   useEffect(() => {
@@ -164,47 +163,6 @@ export default function MyTripsPage() {
       active = false;
     };
   }, [userId, attempt]);
-
-  useLayoutEffect(() => {
-    const container = tabsRef.current;
-    if (!container) return;
-
-    const updateIndicator = () => {
-      const selectedButton = container.querySelector<HTMLButtonElement>(
-        'button[aria-pressed="true"]',
-      );
-
-      if (!selectedButton) return;
-
-      container.style.setProperty(
-        "--indicator-left",
-        `${selectedButton.offsetLeft}px`,
-      );
-      container.style.setProperty(
-        "--indicator-top",
-        `${selectedButton.offsetTop}px`,
-      );
-      container.style.setProperty(
-        "--indicator-width",
-        `${selectedButton.offsetWidth}px`,
-      );
-      container.style.setProperty(
-        "--indicator-height",
-        `${selectedButton.offsetHeight}px`,
-      );
-    };
-
-    updateIndicator();
-
-    const observer = new ResizeObserver(updateIndicator);
-    observer.observe(container);
-
-    container.querySelectorAll("button").forEach((button) => {
-      observer.observe(button);
-    });
-
-    return () => observer.disconnect();
-  }, [filter, userId, isLoading]);
 
   const today = getTodayDate();
 
@@ -267,12 +225,19 @@ export default function MyTripsPage() {
 
       <main
         className="page-content"
+        data-empty={
+          !isLoading &&
+          Boolean(user) &&
+          !loadError &&
+          filteredTrips.length === 0
+            ? "true"
+            : "false"
+        }
         style={
           isLoading
             ? {
                 display: "grid",
                 placeItems: "center",
-                minHeight: "100dvh",
                 boxSizing: "border-box",
               }
             : undefined
@@ -310,20 +275,18 @@ export default function MyTripsPage() {
               </div>
 
               <p>
-                설레는 여행을 계획하고, <br />
-                특별한 추억을 만들어보세요.
+                다가올 여행을 계획하고, 진행 중인 일정을 한눈에 관리해 보세요.
+                <br className="description-desktop-break" />
+                다녀온 여행의 기록도 이곳에서 다시 확인할 수 있어요.
               </p>
             </header>
 
             <div className="trips-toolbar">
               <div
-                ref={tabsRef}
                 className="trips-tabs"
                 role="group"
                 aria-label="여행 상태 필터"
               >
-                <span className="trips-tab-indicator" aria-hidden="true" />
-
                 {filters.map((item) => (
                   <button
                     key={item.value}
@@ -379,6 +342,9 @@ export default function MyTripsPage() {
               className={`trips-content-region ${
                 filter === "ALL" ? "is-all" : ""
               }`}
+              data-empty={
+                !loadError && filteredTrips.length === 0 ? "true" : "false"
+              }
               aria-label="여행 목록"
               aria-busy={isLoading}
             >
@@ -394,7 +360,9 @@ export default function MyTripsPage() {
                   </button>
                 </div>
               ) : filteredTrips.length === 0 ? (
-                <EmptyTravel />
+                <div className="trips-empty-state">
+                  <EmptyTravel />
+                </div>
               ) : (
                 <div className={`trips-grid view-${view}`}>
                   {filteredTrips.map((trip) => (
