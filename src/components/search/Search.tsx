@@ -33,6 +33,8 @@ import * as S from "./SearchStyle";
 import { useSavedPlaces } from "../../contexts/SavedPlacesContext";
 
 import { type SavedPlace, type PlaceCategory } from "../../data/saved";
+import Scrollbar from "../scrollbar/Scrollbar";
+import ScrollToTop from "../common/scrollToTop/ScrollToTop";
 
 type Category = "전체" | PlaceCategory;
 type SortOption = "추천순" | "이름순";
@@ -265,6 +267,7 @@ function toBookmarkInput(place: SearchPlace) {
 
 export default function Search() {
   const navigate = useNavigate();
+  const scrollRef = useRef<HTMLElement>(null);
   const [keyword, setKeyword] = useState("");
   const [submittedKeyword, setSubmittedKeyword] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<Category>("전체");
@@ -462,283 +465,288 @@ export default function Search() {
   };
 
   return (
-    <S.Page>
-      <S.MobileHeaderArea>
-        <MobileHeader />
-      </S.MobileHeaderArea>
+    <Scrollbar>
+      <S.Page>
+        <S.MobileHeaderArea>
+          <MobileHeader />
+        </S.MobileHeaderArea>
 
-      <S.SidebarArea>
-        <MainSidebar />
-      </S.SidebarArea>
+        <S.SidebarArea>
+          <MainSidebar />
+        </S.SidebarArea>
 
-      <S.MainContent>
-        <S.Container>
-          <S.BreadcrumbArea>
-            <Breadcrumb />
-          </S.BreadcrumbArea>
+        <S.MainContent ref={scrollRef}>
+          <S.Container>
+            <S.BreadcrumbArea>
+              <Breadcrumb />
+            </S.BreadcrumbArea>
 
-          <S.PageTitle>여행지 검색</S.PageTitle>
+            <S.PageTitle>여행지 검색</S.PageTitle>
 
-          <S.SearchForm onSubmit={handleSearch} role="search">
-            <SearchIcon size={21} strokeWidth={2} aria-hidden="true" />
+            <S.SearchForm onSubmit={handleSearch} role="search">
+              <SearchIcon size={21} strokeWidth={2} aria-hidden="true" />
 
-            <S.SearchInput
-              type="search"
-              aria-label="여행지 검색"
-              placeholder="여행지나 장소를 검색해보세요"
-              value={keyword}
-              onChange={(event) => {
-                setKeyword(event.target.value);
-                if (!event.target.value.trim()) clearSearch();
-              }}
-            />
-
-            {keyword && (
-              <S.ClearButton
-                type="button"
-                onClick={clearSearch}
-                aria-label="검색어 지우기"
-              >
-                <X size={19} />
-              </S.ClearButton>
-            )}
-          </S.SearchForm>
-
-          <S.CategoryList ref={categoryListRef} aria-label="장소 카테고리">
-            {CATEGORIES.map((category) => (
-              <S.CategoryButton
-                key={category}
-                ref={(element) => {
-                  categoryButtonRefs.current[category] = element;
+              <S.SearchInput
+                type="search"
+                aria-label="여행지 검색"
+                placeholder="여행지나 장소를 검색해보세요"
+                value={keyword}
+                onChange={(event) => {
+                  setKeyword(event.target.value);
+                  if (!event.target.value.trim()) clearSearch();
                 }}
-                type="button"
-                $active={selectedCategory === category}
-                aria-pressed={selectedCategory === category}
-                onClick={() => setSelectedCategory(category)}
+              />
+
+              {keyword && (
+                <S.ClearButton
+                  type="button"
+                  onClick={clearSearch}
+                  aria-label="검색어 지우기"
+                >
+                  <X size={19} />
+                </S.ClearButton>
+              )}
+            </S.SearchForm>
+
+            <S.CategoryList ref={categoryListRef} aria-label="장소 카테고리">
+              {CATEGORIES.map((category) => (
+                <S.CategoryButton
+                  key={category}
+                  ref={(element) => {
+                    categoryButtonRefs.current[category] = element;
+                  }}
+                  type="button"
+                  $active={selectedCategory === category}
+                  aria-pressed={selectedCategory === category}
+                  onClick={() => setSelectedCategory(category)}
+                >
+                  {category}
+                </S.CategoryButton>
+              ))}
+              <S.CategoryIndicator
+                aria-hidden="true"
+                style={{
+                  width: `${categoryIndicator.width}px`,
+                  transform: `translateX(${categoryIndicator.left}px)`,
+                  opacity: categoryIndicator.width > 0 ? 1 : 0,
+                }}
+              />
+            </S.CategoryList>
+
+            {submittedKeyword ? (
+              <S.ResultsSection
+                aria-live="polite"
+                aria-busy={searchState.loading}
               >
-                {category}
-              </S.CategoryButton>
-            ))}
-            <S.CategoryIndicator
-              aria-hidden="true"
-              style={{
-                width: `${categoryIndicator.width}px`,
-                transform: `translateX(${categoryIndicator.left}px)`,
-                opacity: categoryIndicator.width > 0 ? 1 : 0,
-              }}
-            />
-          </S.CategoryList>
+                <S.ResultsToolbar>
+                  <S.ResultsCount>
+                    {searchState.loading ? (
+                      "장소를 검색하는 중이에요…"
+                    ) : searchState.error ? (
+                      "검색 연결을 확인해 주세요."
+                    ) : (
+                      <>
+                        총 <strong>{results.length}개</strong>의 장소를
+                        찾았어요.
+                      </>
+                    )}
+                  </S.ResultsCount>
 
-          {submittedKeyword ? (
-            <S.ResultsSection
-              aria-live="polite"
-              aria-busy={searchState.loading}
-            >
-              <S.ResultsToolbar>
-                <S.ResultsCount>
-                  {searchState.loading ? (
-                    "장소를 검색하는 중이에요…"
-                  ) : searchState.error ? (
-                    "검색 연결을 확인해 주세요."
-                  ) : (
-                    <>
-                      총 <strong>{results.length}개</strong>의 장소를 찾았어요.
-                    </>
-                  )}
-                </S.ResultsCount>
+                  <S.SortArea>
+                    <Dropdown<SortOption>
+                      label="검색 결과 정렬"
+                      value={sort}
+                      options={SORT_OPTIONS}
+                      onChange={setSort}
+                    />
+                  </S.SortArea>
+                </S.ResultsToolbar>
 
-                <S.SortArea>
-                  <Dropdown<SortOption>
-                    label="검색 결과 정렬"
-                    value={sort}
-                    options={SORT_OPTIONS}
-                    onChange={setSort}
-                  />
-                </S.SortArea>
-              </S.ResultsToolbar>
+                {bookmarksLoadError && (
+                  <div role="alert">
+                    <S.EmptyDescription>
+                      {bookmarksLoadError}
+                    </S.EmptyDescription>
+                    <S.MapButton
+                      type="button"
+                      disabled={bookmarksLoading}
+                      onClick={() => void reloadBookmarks()}
+                    >
+                      저장 목록 다시 불러오기
+                    </S.MapButton>
+                  </div>
+                )}
 
-              {bookmarksLoadError && (
-                <div role="alert">
-                  <S.EmptyDescription>{bookmarksLoadError}</S.EmptyDescription>
-                  <S.MapButton
-                    type="button"
-                    disabled={bookmarksLoading}
-                    onClick={() => void reloadBookmarks()}
-                  >
-                    저장 목록 다시 불러오기
-                  </S.MapButton>
-                </div>
-              )}
-
-              {bookmarkError && (
-                <S.EmptyDescription role="alert">
-                  {bookmarkError}
-                </S.EmptyDescription>
-              )}
-
-              {searchState.error ? (
-                <S.EmptyState role="alert">
-                  <S.EmptyTitle>장소 검색에 실패했어요</S.EmptyTitle>
-                  <S.EmptyDescription>{searchState.error}</S.EmptyDescription>
-                </S.EmptyState>
-              ) : searchState.loading ? (
-                <S.EmptyState role="status">
-                  <S.EmptyTitle>장소를 찾고 있어요</S.EmptyTitle>
-                  <S.EmptyDescription>
-                    카카오맵에서 실제 장소를 검색 중입니다.
+                {bookmarkError && (
+                  <S.EmptyDescription role="alert">
+                    {bookmarkError}
                   </S.EmptyDescription>
-                </S.EmptyState>
-              ) : results.length ? (
-                <S.ResultList>
-                  {results.map((place) => {
-                    const bookmarkPlace = toBookmarkInput(place);
-                    const isFavorite = isSaved(bookmarkPlace);
-                    const bookmarkPending = isPending(bookmarkPlace);
-                    const isAdded = Boolean(addedPlaces[place.id]);
+                )}
 
-                    return (
-                      <S.PlaceCard
-                        key={place.id}
-                        style={{ cursor: "pointer" }}
-                        onClick={(event) => {
-                          if (
-                            !(event.target as HTMLElement).closest("button,a")
-                          )
-                            openDetail(place);
-                        }}
-                      >
-                        <TourPlaceImage place={place} />
+                {searchState.error ? (
+                  <S.EmptyState role="alert">
+                    <S.EmptyTitle>장소 검색에 실패했어요</S.EmptyTitle>
+                    <S.EmptyDescription>{searchState.error}</S.EmptyDescription>
+                  </S.EmptyState>
+                ) : searchState.loading ? (
+                  <S.EmptyState role="status">
+                    <S.EmptyTitle>장소를 찾고 있어요</S.EmptyTitle>
+                    <S.EmptyDescription>
+                      카카오맵에서 실제 장소를 검색 중입니다.
+                    </S.EmptyDescription>
+                  </S.EmptyState>
+                ) : results.length ? (
+                  <S.ResultList>
+                    {results.map((place) => {
+                      const bookmarkPlace = toBookmarkInput(place);
+                      const isFavorite = isSaved(bookmarkPlace);
+                      const bookmarkPending = isPending(bookmarkPlace);
+                      const isAdded = Boolean(addedPlaces[place.id]);
 
-                        <S.PlaceContent>
-                          <S.PlaceHeading>
-                            <S.PlaceName>
-                              <Link
-                                to={detailUrl(place)}
-                                state={{ place }}
-                                style={{
-                                  color: "inherit",
-                                  textDecoration: "none",
-                                }}
-                              >
-                                {place.name}
-                              </Link>
-                            </S.PlaceName>
-                            <S.CategoryTag>{place.category}</S.CategoryTag>
-                          </S.PlaceHeading>
-
-                          <S.PlaceAddress>
-                            <MapPin size={14} color="#6478A5" />
-                            {place.address}
-                          </S.PlaceAddress>
-
-                          <S.PlaceDescription>
-                            {place.description}
-                          </S.PlaceDescription>
-                        </S.PlaceContent>
-
-                        <S.FavoriteButton
-                          type="button"
-                          aria-label={`${place.name} ${
-                            isFavorite ? "저장 취소" : "장소 저장"
-                          }`}
-                          aria-pressed={isFavorite}
-                          disabled={
-                            bookmarksLoading ||
-                            bookmarkPending ||
-                            Boolean(bookmarksLoadError)
-                          }
-                          aria-busy={bookmarkPending}
-                          title={
-                            bookmarksLoading
-                              ? "저장 목록을 불러오고 있어요."
-                              : bookmarksLoadError
-                                ? "저장 목록을 다시 불러와 주세요."
-                                : undefined
-                          }
+                      return (
+                        <S.PlaceCard
+                          key={place.id}
+                          style={{ cursor: "pointer" }}
                           onClick={(event) => {
-                            event.stopPropagation();
-                            void toggleFavorite(place);
+                            if (
+                              !(event.target as HTMLElement).closest("button,a")
+                            )
+                              openDetail(place);
                           }}
-                          $active={isFavorite}
                         >
-                          <Bookmark
-                            size={24}
-                            fill={isFavorite ? "currentColor" : "none"}
-                            strokeWidth={2}
-                          />
-                        </S.FavoriteButton>
+                          <TourPlaceImage place={place} />
 
-                        <S.CardActions>
-                          <S.MapButton
+                          <S.PlaceContent>
+                            <S.PlaceHeading>
+                              <S.PlaceName>
+                                <Link
+                                  to={detailUrl(place)}
+                                  state={{ place }}
+                                  style={{
+                                    color: "inherit",
+                                    textDecoration: "none",
+                                  }}
+                                >
+                                  {place.name}
+                                </Link>
+                              </S.PlaceName>
+                              <S.CategoryTag>{place.category}</S.CategoryTag>
+                            </S.PlaceHeading>
+
+                            <S.PlaceAddress>
+                              <MapPin size={14} color="#6478A5" />
+                              {place.address}
+                            </S.PlaceAddress>
+
+                            <S.PlaceDescription>
+                              {place.description}
+                            </S.PlaceDescription>
+                          </S.PlaceContent>
+
+                          <S.FavoriteButton
                             type="button"
-                            onClick={() => setMapPlace(place)}
+                            aria-label={`${place.name} ${
+                              isFavorite ? "저장 취소" : "장소 저장"
+                            }`}
+                            aria-pressed={isFavorite}
+                            disabled={
+                              bookmarksLoading ||
+                              bookmarkPending ||
+                              Boolean(bookmarksLoadError)
+                            }
+                            aria-busy={bookmarkPending}
+                            title={
+                              bookmarksLoading
+                                ? "저장 목록을 불러오고 있어요."
+                                : bookmarksLoadError
+                                  ? "저장 목록을 다시 불러와 주세요."
+                                  : undefined
+                            }
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void toggleFavorite(place);
+                            }}
+                            $active={isFavorite}
                           >
-                            <MapIcon size={17} />
-                            지도 보기
-                          </S.MapButton>
+                            <Bookmark
+                              size={24}
+                              fill={isFavorite ? "currentColor" : "none"}
+                              strokeWidth={2}
+                            />
+                          </S.FavoriteButton>
 
-                          <S.AddButton
-                            type="button"
-                            $added={isAdded}
-                            onClick={() => setSelectedPlace(place)}
-                          >
-                            <Plus size={17} />
-                            일정에 추가
-                          </S.AddButton>
-                        </S.CardActions>
-                      </S.PlaceCard>
-                    );
-                  })}
-                </S.ResultList>
-              ) : (
-                <S.EmptyState>
-                  <S.EmptyIcon>
-                    <S.MascotImage src={SearchMascot} alt="Routy 마스코트" />
-                  </S.EmptyIcon>
+                          <S.CardActions>
+                            <S.MapButton
+                              type="button"
+                              onClick={() => setMapPlace(place)}
+                            >
+                              <MapIcon size={17} />
+                              지도 보기
+                            </S.MapButton>
 
-                  <S.EmptyTitle>검색 결과가 없어요</S.EmptyTitle>
+                            <S.AddButton
+                              type="button"
+                              $added={isAdded}
+                              onClick={() => setSelectedPlace(place)}
+                            >
+                              <Plus size={17} />
+                              일정에 추가
+                            </S.AddButton>
+                          </S.CardActions>
+                        </S.PlaceCard>
+                      );
+                    })}
+                  </S.ResultList>
+                ) : (
+                  <S.EmptyState>
+                    <S.EmptyIcon>
+                      <S.MascotImage src={SearchMascot} alt="Routy 마스코트" />
+                    </S.EmptyIcon>
 
-                  <S.EmptyDescription>
-                    다른 검색어나 카테고리로 다시 검색해보세요.
-                  </S.EmptyDescription>
-                </S.EmptyState>
-              )}
-            </S.ResultsSection>
-          ) : (
-            <S.EmptyState aria-live="polite">
-              <S.EmptyIcon>
-                <S.MascotImage src={SearchMascot} alt="Routy 마스코트" />
-              </S.EmptyIcon>
+                    <S.EmptyTitle>검색 결과가 없어요</S.EmptyTitle>
 
-              <S.EmptyTitle>어디로 떠나고 싶으세요?</S.EmptyTitle>
+                    <S.EmptyDescription>
+                      다른 검색어나 카테고리로 다시 검색해보세요.
+                    </S.EmptyDescription>
+                  </S.EmptyState>
+                )}
+              </S.ResultsSection>
+            ) : (
+              <S.EmptyState aria-live="polite">
+                <S.EmptyIcon>
+                  <S.MascotImage src={SearchMascot} alt="Routy 마스코트" />
+                </S.EmptyIcon>
 
-              <S.EmptyDescription>
-                도시, 관광지, 음식점, 카페를 검색해보세요.
-              </S.EmptyDescription>
-            </S.EmptyState>
-          )}
-        </S.Container>
-      </S.MainContent>
+                <S.EmptyTitle>어디로 떠나고 싶으세요?</S.EmptyTitle>
 
-      <S.MobileNavArea>
-        <MobileNav />
-      </S.MobileNavArea>
+                <S.EmptyDescription>
+                  도시, 관광지, 음식점, 카페를 검색해보세요.
+                </S.EmptyDescription>
+              </S.EmptyState>
+            )}
+          </S.Container>
+        </S.MainContent>
+        <S.MobileNavArea>
+          <MobileNav />
+        </S.MobileNavArea>
 
-      {mapPlace && (
-        <KakaoSavedPlaceModal
-          place={mapPlace}
-          onClose={() => setMapPlace(null)}
-        />
-      )}
+        {mapPlace && (
+          <KakaoSavedPlaceModal
+            place={mapPlace}
+            onClose={() => setMapPlace(null)}
+          />
+        )}
 
-      {selectedPlace && (
-        <AddPlaceModal
-          open={true}
-          place={selectedPlace}
-          onClose={() => setSelectedPlace(null)}
-          onAdd={handleAddPlace}
-        />
-      )}
-    </S.Page>
+        {selectedPlace && (
+          <AddPlaceModal
+            open={true}
+            place={selectedPlace}
+            onClose={() => setSelectedPlace(null)}
+            onAdd={handleAddPlace}
+          />
+        )}
+      </S.Page>
+      {!mapPlace && !selectedPlace && <ScrollToTop scrollRef={scrollRef} />}
+    </Scrollbar>
   );
 }
