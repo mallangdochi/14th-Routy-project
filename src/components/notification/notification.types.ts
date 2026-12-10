@@ -1,4 +1,4 @@
-export type NotificationStatus = "pending" | "approved" | "rejected";
+export type NotificationStatus = "pending" | "approved" | "rejected" | "expired";
 export type NotificationTab = "all" | "pending" | "completed";
 export type NotificationKind = "invite" | "schedule_changed" | "trip_start";
 export type NotificationCategory = "all" | NotificationKind;

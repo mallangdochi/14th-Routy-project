@@ -17,7 +17,7 @@ export default function Pagination({
   ariaLabel = "페이지 선택",
 }: PaginationProps) {
   const totalPages = Math.ceil(Math.max(0, totalItems) / Math.max(1, pageSize));
-  if (totalPages <= 1) return null;
+  if (totalPages === 0) return null;
 
   const page = Math.min(totalPages, Math.max(1, currentPage));
   const first = Math.floor((page - 1) / 5) * 5 + 1;

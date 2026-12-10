@@ -21,7 +21,7 @@ import Dropdown from "../dropdown/Dropdown";
 import AddPlaceModal, {
   type AddPlaceResult,
 } from "../modal/addPlace/AddPlaceModal";
-import SearchMascot from "../../assets/SearchMascot.webp";
+import SearchMascot from "../../assets/z2.webp";
 import TourPlaceImage, { type SearchPlace } from "./TourPlaceImage";
 import MainSidebar from "../MainSidebar/MainSidebar";
 import MobileHeader from "../mobileBanner/MobileHeader";
@@ -73,7 +73,11 @@ type KakaoPagination = {
 type KakaoSearchClient = {
   keywordSearch: (
     query: string,
-    callback: (places: KakaoSearchPlace[], status: string, pagination: KakaoPagination) => void,
+    callback: (
+      places: KakaoSearchPlace[],
+      status: string,
+      pagination: KakaoPagination,
+    ) => void,
     options?: { category_group_code?: string; size?: number; page?: number },
   ) => void;
 };
@@ -81,6 +85,7 @@ type KakaoSearchClient = {
 type SearchTask = {
   query: string;
   group?: string;
+  regionId?: string;
 };
 
 const PAGE_SIZE = {
@@ -90,7 +95,8 @@ const PAGE_SIZE = {
 } as const;
 
 function getPageSize() {
-  if (window.matchMedia("(min-width: 1024px)").matches) return PAGE_SIZE.desktop;
+  if (window.matchMedia("(min-width: 1024px)").matches)
+    return PAGE_SIZE.desktop;
   if (window.matchMedia("(min-width: 768px)").matches) return PAGE_SIZE.tablet;
   return PAGE_SIZE.mobile;
 }
@@ -102,7 +108,8 @@ function subscribePageSize(onChange: () => void) {
   ];
 
   queries.forEach((query) => query.addEventListener("change", onChange));
-  return () => queries.forEach((query) => query.removeEventListener("change", onChange));
+  return () =>
+    queries.forEach((query) => query.removeEventListener("change", onChange));
 }
 
 const getServerPageSize = () => PAGE_SIZE.desktop;
@@ -110,7 +117,11 @@ const API_PAGE_SIZE = 15;
 const MAX_API_PAGES = 3;
 const SEARCH_CONCURRENCY = 4;
 
-type TaskResult = { places: KakaoSearchPlace[]; limited: boolean; incomplete: boolean };
+type TaskResult = {
+  places: KakaoSearchPlace[];
+  limited: boolean;
+  incomplete: boolean;
+};
 
 type SearchState = {
   results: SearchPlace[];
@@ -143,12 +154,24 @@ const INTENT_WORDS =
 function getRegionLabel(value: string): TravelRegion | null {
   const key = NORMALIZE(value);
   if (!key) return null;
-  const aliases = (region: TravelRegion) => [region.name, ...(region.keywords ?? [])];
+  const aliases = (region: TravelRegion) => [
+    region.name,
+    ...(region.keywords ?? []),
+  ];
   const shorten = (text: string) =>
-    NORMALIZE(text.split(" ").map((word) => word.replace(REGION_ENDING, "")).join(" "));
+    NORMALIZE(
+      text
+        .split(" ")
+        .map((word) => word.replace(REGION_ENDING, ""))
+        .join(" "),
+    );
   return (
-    REGIONS.find((region) => aliases(region).some((alias) => NORMALIZE(alias) === key)) ??
-    REGIONS.find((region) => aliases(region).some((alias) => shorten(alias) === shorten(value))) ??
+    REGIONS.find((region) =>
+      aliases(region).some((alias) => NORMALIZE(alias) === key),
+    ) ??
+    REGIONS.find((region) =>
+      aliases(region).some((alias) => shorten(alias) === shorten(value)),
+    ) ??
     REGIONS.find((region) => {
       const last = region.name.split(" ").at(-1) ?? "";
       return shorten(last) === shorten(value);
@@ -157,23 +180,95 @@ function getRegionLabel(value: string): TravelRegion | null {
   );
 }
 
+function getSearchRegions(region: TravelRegion): TravelRegion[] {
+  if (!region.memberRegionIds?.length) return [region];
+  return REGIONS.filter((item) => region.memberRegionIds?.includes(item.id));
+}
+
+function normalizeRegionPart(value: string) {
+  return NORMALIZE(value.replace(REGION_ENDING, ""));
+}
+
+function isCombinedAddressPrefix(value: string) {
+  return NORMALIZE(value) === "전남광주통합특별시";
+}
+
+function matchesCombinedAddress(
+  addressParts: string[],
+  region: TravelRegion,
+): boolean {
+  const rootId = region.id.split("-")[0];
+  const combined = REGIONS.find((item) => item.id === "jeonnamgwangju");
+  if (!combined?.memberRegionIds?.includes(rootId)) return false;
+
+  const root = REGIONS.find((item) => item.id === rootId);
+  const rootNames = root ? [root.name, ...(root.keywords ?? [])] : [];
+  const [first = "", second = ""] = addressParts;
+  const explicitRoot = rootNames.some(
+    (name) => normalizeRegionPart(name) === normalizeRegionPart(first),
+  );
+  if (explicitRoot && region.id === rootId) return true;
+
+  const district = explicitRoot ? second : first;
+  if (!district) return false;
+
+  const children = REGIONS.filter((item) =>
+    item.id.startsWith(rootId + "-"),
+  );
+  const matchedChild = children.find((child) => {
+    const name = child.name.split(" ").at(-1) ?? "";
+    return normalizeRegionPart(name) === normalizeRegionPart(district);
+  });
+
+  return Boolean(
+    matchedChild &&
+      (region.id === rootId || matchedChild.id === region.id),
+  );
+}
+
 function matchesRegion(place: KakaoSearchPlace, region: TravelRegion): boolean {
-  const root = REGIONS.find((item) => item.id === region.id.split("-")[0]) ?? region;
+  const addresses = [place.address_name, place.road_address_name ?? ""];
+  if (region.memberRegionIds?.length) {
+    if (
+      region.id === "jeonnamgwangju" &&
+      addresses.some((address) =>
+        isCombinedAddressPrefix(address.trim().split(/\s+/)[0] ?? ""),
+      )
+    ) {
+      return true;
+    }
+    return getSearchRegions(region).some((member) => matchesRegion(place, member));
+  }
+
+  const root =
+    REGIONS.find((item) => item.id === region.id.split("-")[0]) ?? region;
   const rootNames = [root.name, ...(root.keywords ?? [])]
-    .map((name) => NORMALIZE(name.replace(REGION_ENDING, "")))
+    .map(normalizeRegionPart)
     .filter(Boolean);
-  return [place.address_name, place.road_address_name ?? ""].some((address) => {
-    const [first = "", ...rest] = address.split(/\s+/);
-    if (!rootNames.includes(NORMALIZE(first.replace(REGION_ENDING, "")))) return false;
+
+  return addresses.some((address) => {
+    const [first = "", ...rest] = address.trim().split(/\s+/);
+
+    // 카카오 응답의 통합특별시 주소는 하위 시·군·구 기준으로 구분합니다.
+    if (isCombinedAddressPrefix(first)) {
+      return matchesCombinedAddress(rest, region);
+    }
+
+    if (!rootNames.includes(normalizeRegionPart(first))) return false;
     if (root.id === region.id) return true;
     const area = region.name.split(" ").at(-1) ?? "";
-    const short = NORMALIZE(area.replace(REGION_ENDING, ""));
-    return rest.some((word) => NORMALIZE(word.replace(REGION_ENDING, "")) === short)
-      || rest.some((word) => word.startsWith(area));
+    const short = normalizeRegionPart(area);
+    return (
+      rest.some((word) => normalizeRegionPart(word) === short) ||
+      rest.some((word) => word.startsWith(area))
+    );
   });
 }
 
-function getSearchPlan(rawKeyword: string, category: Category) {
+function getSearchPlan(
+  rawKeyword: string,
+  category: Category,
+): { region: TravelRegion | null; tasks: SearchTask[] } {
   const keyword = rawKeyword.trim().replace(/\s+/g, " ");
   const tailRemoved = keyword.replace(INTENT_WORDS, "").trim();
   const region = getRegionLabel(tailRemoved || keyword);
@@ -208,29 +303,32 @@ function getSearchPlan(rawKeyword: string, category: Category) {
     };
   }
 
-  const regionWord = region.name;
-  const tourTasks: SearchTask[] = [
-    { query: `${regionWord} 관광지`, group: "AT4" },
-    { query: `${regionWord} 관광명소`, group: "AT4" },
-    { query: `${regionWord} 박물관`, group: "CT1" },
-  ];
-  const categoryTasks: Record<PlaceCategory, SearchTask[]> = {
-    관광: tourTasks,
-    음식점: [{ query: `${regionWord} 맛집`, group: "FD6" }],
-    카페: [{ query: `${regionWord} 카페`, group: "CE7" }],
-    숙소: [{ query: `${regionWord} 숙소`, group: "AD5" }],
-  };
+  const tasks = getSearchRegions(region).flatMap((member) => {
+    const regionWord = member.name;
+    const tourTasks: SearchTask[] = [
+      { query: `${regionWord} 관광지`, group: "AT4" },
+      { query: `${regionWord} 관광명소`, group: "AT4" },
+      { query: `${regionWord} 박물관`, group: "CT1" },
+    ];
+    const categoryTasks: Record<PlaceCategory, SearchTask[]> = {
+      관광: tourTasks,
+      음식점: [{ query: `${regionWord} 맛집`, group: "FD6" }],
+      카페: [{ query: `${regionWord} 카페`, group: "CE7" }],
+      숙소: [{ query: `${regionWord} 숙소`, group: "AD5" }],
+    };
 
-  // 지역만 입력한 경우 다양한 종류의 장소를 함께 보여줍니다.
-  const tasks =
-    target === "전체"
-      ? [
-          ...tourTasks,
-          ...categoryTasks.음식점,
-          ...categoryTasks.카페,
-          ...categoryTasks.숙소,
-        ]
-      : categoryTasks[target];
+    // 지역만 입력한 경우 다양한 종류의 장소를 함께 보여줍니다.
+    const memberTasks =
+      target === "전체"
+        ? [
+            ...tourTasks,
+            ...categoryTasks.음식점,
+            ...categoryTasks.카페,
+            ...categoryTasks.숙소,
+          ]
+        : categoryTasks[target];
+    return memberTasks.map((task) => ({ ...task, regionId: member.id }));
+  });
 
   return { region, tasks };
 }
@@ -268,7 +366,11 @@ function keywordSearchPage(
   client: KakaoSearchClient,
   task: SearchTask,
   page: number,
-): Promise<{ places: KakaoSearchPlace[]; hasNextPage: boolean; totalCount: number }> {
+): Promise<{
+  places: KakaoSearchPlace[];
+  hasNextPage: boolean;
+  totalCount: number;
+}> {
   return new Promise((resolve, reject) => {
     client.keywordSearch(
       task.query,
@@ -318,7 +420,11 @@ async function keywordSearch(
     }
   }
 
-  return { places, limited: totalCount > places.length || hasNextPage, incomplete };
+  return {
+    places,
+    limited: totalCount > places.length || hasNextPage,
+    incomplete,
+  };
 }
 
 async function searchTasks(
@@ -329,17 +435,26 @@ async function searchTasks(
   const outcomes: PromiseSettledResult<TaskResult>[] = [];
   let cursor = 0;
 
-  await Promise.all(Array.from({ length: Math.min(tasks.length, SEARCH_CONCURRENCY) }, async () => {
-    while (isActive() && cursor < tasks.length) {
-      const index = cursor++;
-      try {
-        const value = await keywordSearch(createClient(), tasks[index], isActive);
-        outcomes[index] = { status: "fulfilled", value };
-      } catch (reason) {
-        outcomes[index] = { status: "rejected", reason };
-      }
-    }
-  }));
+  await Promise.all(
+    Array.from(
+      { length: Math.min(tasks.length, SEARCH_CONCURRENCY) },
+      async () => {
+        while (isActive() && cursor < tasks.length) {
+          const index = cursor++;
+          try {
+            const value = await keywordSearch(
+              createClient(),
+              tasks[index],
+              isActive,
+            );
+            outcomes[index] = { status: "fulfilled", value };
+          } catch (reason) {
+            outcomes[index] = { status: "rejected", reason };
+          }
+        }
+      },
+    ),
+  );
 
   return outcomes;
 }
@@ -376,7 +491,8 @@ function toBookmarkInput(place: SearchPlace) {
 export default function Search() {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLElement>(null);
-  const [paginationElement, setPaginationElement] = useState<HTMLDivElement | null>(null);
+  const [paginationElement, setPaginationElement] =
+    useState<HTMLDivElement | null>(null);
   const [keyword, setKeyword] = useState("");
   const [submittedKeyword, setSubmittedKeyword] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<Category>("전체");
@@ -444,7 +560,12 @@ export default function Search() {
     getPageSize,
     getServerPageSize,
   );
-  const paginationKey = JSON.stringify([submittedKeyword, selectedCategory, sort, pageSize]);
+  const paginationKey = JSON.stringify([
+    submittedKeyword,
+    selectedCategory,
+    sort,
+    pageSize,
+  ]);
   const page = Math.min(
     pagination.key === paginationKey ? pagination.page : 1,
     Math.max(1, Math.ceil(results.length / pageSize)),
@@ -481,47 +602,82 @@ export default function Search() {
         const baseOutcomes = await searchTasks(tasks, createClient, isActive);
         if (!active) return;
 
-        // API 조회 한도에 도달한 광역 지역 검색만 하위 지역으로 세분화합니다.
-        const children = region
-          ? REGIONS.filter((item) => item.id.startsWith(region.id + "-"))
-          : [];
+        // 통합 지역은 각 소속 지역별로 조회 한도와 결과를 확인합니다.
         const extraTasks = new Map<string, SearchTask>();
         baseOutcomes.forEach((outcome, index) => {
-          if (outcome.status !== "fulfilled" || !outcome.value.limited || !region) return;
+          if (outcome.status !== "fulfilled" || !region) return;
+
+          const task = tasks[index];
+          const taskRegion =
+            REGIONS.find((item) => item.id === task.regionId) ?? region;
+          const children = REGIONS.filter((item) =>
+            item.id.startsWith(taskRegion.id + "-"),
+          );
+          const needsRegionFallback =
+            (taskRegion.id === "gwangju" || taskRegion.id === "jeonnam") &&
+            !outcome.value.places.some(
+              (place) =>
+                Boolean(place.id && place.place_name) &&
+                matchesRegion(place, taskRegion),
+            );
+
+          if (!outcome.value.limited && !needsRegionFallback) return;
+
           for (const child of children) {
-            const task = tasks[index];
-            const query = task.query.replace(region.name, child.name);
-            extraTasks.set(`${task.group ?? ""}|${query}`, { ...task, query });
+            const query = task.query.replace(taskRegion.name, child.name);
+            extraTasks.set(`${task.group ?? ""}|${query}`, {
+              ...task,
+              query,
+              regionId: child.id,
+            });
           }
         });
-        const extraOutcomes = await searchTasks([...extraTasks.values()], createClient, isActive);
+        const extraOutcomes = await searchTasks(
+          [...extraTasks.values()],
+          createClient,
+          isActive,
+        );
         if (!active) return;
 
         const outcomes = [...baseOutcomes, ...extraOutcomes];
         const successful = outcomes.filter(
-          (result): result is PromiseFulfilledResult<TaskResult> => result.status === "fulfilled",
+          (result): result is PromiseFulfilledResult<TaskResult> =>
+            result.status === "fulfilled",
         );
         if (!successful.length) {
-          const firstError = outcomes.find((result) => result.status === "rejected");
-          throw new Error(firstError?.status === "rejected" && firstError.reason instanceof Error
-            ? firstError.reason.message
-            : "장소 검색 응답을 받을 수 없습니다.");
+          const firstError = outcomes.find(
+            (result) => result.status === "rejected",
+          );
+          throw new Error(
+            firstError?.status === "rejected" &&
+              firstError.reason instanceof Error
+              ? firstError.reason.message
+              : "장소 검색 응답을 받을 수 없습니다.",
+          );
         }
 
         const unique = new Map<string, SearchPlace>();
         successful.forEach(({ value }) => {
           value.places.forEach((item) => {
-            if (!item.id || !item.place_name || (region && !matchesRegion(item, region))) return;
+            if (
+              !item.id ||
+              !item.place_name ||
+              (region && !matchesRegion(item, region))
+            )
+              return;
             const converted = toSavedPlace(item);
             if (!unique.has(converted.id)) unique.set(converted.id, converted);
           });
         });
 
         const values = [...unique.values()].filter(
-          (place) => selectedCategory === "전체" || place.category === selectedCategory,
+          (place) =>
+            selectedCategory === "전체" || place.category === selectedCategory,
         );
-        const incomplete = outcomes.some((outcome) => outcome.status === "rejected"
-          || outcome.value.incomplete);
+        const incomplete = outcomes.some(
+          (outcome) =>
+            outcome.status === "rejected" || outcome.value.incomplete,
+        );
         const limited = successful.some(({ value }) => value.limited);
         setSearchState({
           results: values,
@@ -708,7 +864,9 @@ export default function Search() {
                 </S.ResultsToolbar>
 
                 {searchState.notice && !searchState.loading && (
-                  <S.SearchNotice role="status">{searchState.notice}</S.SearchNotice>
+                  <S.SearchNotice role="status">
+                    {searchState.notice}
+                  </S.SearchNotice>
                 )}
 
                 {bookmarksLoadError && (
@@ -759,7 +917,9 @@ export default function Search() {
                             style={{ cursor: "pointer" }}
                             onClick={(event) => {
                               if (
-                                !(event.target as HTMLElement).closest("button,a")
+                                !(event.target as HTMLElement).closest(
+                                  "button,a",
+                                )
                               )
                                 openDetail(place);
                             }}
@@ -847,7 +1007,10 @@ export default function Search() {
                         );
                       })}
                     </S.ResultList>
-                    <div ref={setPaginationElement} style={{ display: "contents" }}>
+                    <div
+                      ref={setPaginationElement}
+                      style={{ display: "contents" }}
+                    >
                       <Pagination
                         currentPage={page}
                         totalItems={results.length}

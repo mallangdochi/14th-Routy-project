@@ -24,7 +24,8 @@ import AddPlaceModal, {
   type AddPlaceResult,
 } from "../../components/modal/addPlace/AddPlaceModal";
 import KakaoPlaceDetailMap from "../../components/placeDetail/KakaoPlaceDetailMap";
-import SearchMascot from "../../assets/SearchMascot.webp";
+// import SearchMascot from "../../assets/SearchMascot.webp";
+import SearchMascot from "../../assets/z2.webp";
 import {
   findNearbyPlaces,
   findPlaceDetail,
@@ -377,7 +378,9 @@ export default function PlaceDetailPage() {
   const hasTourValue = (value: unknown): value is string =>
     typeof value === "string" &&
     Boolean(value.trim()) &&
-    !/^(?:[-?]|정보\s*없음|미등록|null|undefined|n\/a|[oxyn01○◯◎×✓✔]|true|false)$/i.test(value.trim());
+    !/^(?:[-?]|정보\s*없음|미등록|null|undefined|n\/a|[oxyn01○◯◎×✓✔]|true|false)$/i.test(
+      value.trim(),
+    );
   const introFacts = [
     {
       label: place?.category === "관광" ? "입장료" : "이용요금",

@@ -14,6 +14,8 @@ import type { NotificationItem } from "../../components/notification/notificatio
 import MainSidebar from "../../components/MainSidebar/MainSidebar";
 import MobileHeader from "../../components/mobileBanner/MobileHeader";
 import MobileNav from "../../components/mobileBanner/MobileFooter";
+import Scrollbar from "../../components/scrollbar/Scrollbar";
+import ScrollToTop from "../../components/common/scrollToTop/ScrollToTop";
 import Notification, {
   type NotificationProps,
 } from "../../components/notification/Notification";
@@ -222,9 +224,10 @@ export default function NotificationPage() {
         </S.DesktopNavigation>
       )}
 
-      <S.Main ref={mainRef}>
+      <S.Main as={Scrollbar} ref={mainRef} role="main">
         <Notification key={userId || "guest"} {...props} />
       </S.Main>
+      <ScrollToTop scrollRef={mainRef} />
     </S.Page>
   );
 }

@@ -17,7 +17,7 @@ export default function EmptySaved() {
         </div>
       </div>
       <Link to="/search" className="move-search">
-        <Search size={23} />
+        <Search size={16} />
         <span>여행지 검색하기</span>
       </Link>
     </EmptySavedStyle>

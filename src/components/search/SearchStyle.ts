@@ -277,7 +277,8 @@ export const EmptyState = styled.section({
   width: "100%",
   minWidth: 0,
   minHeight: 0,
-  padding: "var(--space-4, 16px) var(--space-2, 8px)",
+  // padding: "var(--space-4, 16px) var(--space-2, 8px)",
+  padding: "0 var(--space-2, 8px) var(--space-4, 16px)",
   textAlign: "center",
 });
 
@@ -286,7 +287,8 @@ export const EmptyIcon = styled.div({
   alignItems: "center",
   justifyContent: "center",
   flex: "0 1 auto",
-  width: "var(--search-empty-image-size)",
+  // width: "var(--search-empty-image-size)",
+  width: 255,
   maxWidth: "100%",
   aspectRatio: "1 / 1",
   marginBottom: "var(--space-4, 16px)",
