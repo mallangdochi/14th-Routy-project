@@ -47,6 +47,7 @@ export const SettingsPageHeader = styled.header({
   justifyContent: "space-between",
   gap: "var(--space-6, 24px)",
   marginBottom: "var(--space-2, 8px)",
+  paddingTop: "calc(var(--space-6, 24px) * 2)",
 
   [media.mobile]: {
     alignItems: "flex-start",

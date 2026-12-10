@@ -58,11 +58,12 @@ export const LogoArea = styled(Link)({
   display: "flex",
   alignItems: "center",
   alignSelf: "flex-start",
-  width: "100%",
-  height: "var(--sidebar-header-height, 72px)",
-  minHeight: "var(--sidebar-header-height, 72px)",
-  margin: 0,
-  padding: 0,
+  // width: "100%",
+  width: 110,
+  height: 40,
+  minHeight: 40,
+  // height: "var(--sidebar-header-height, 72px)",
+  // minHeight: "var(--sidebar-header-height, 72px)",
   flexShrink: 0,
   "&:focus-visible": {
     outline: "2px solid #FFFFFF",
@@ -87,7 +88,8 @@ export const UserSection = styled.div({
   alignItems: "center",
   gap: "var(--space-2, 8px)",
   width: "100%",
-  paddingTop: "var(--space-2, 8px)",
+  // paddingTop: "var(--space-2, 8px)",
+  paddingTop: 32,
   flexShrink: 0,
 });
 

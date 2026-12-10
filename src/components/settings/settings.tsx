@@ -9,7 +9,6 @@ import {
   Mail,
   MapPin,
   Megaphone,
-  Settings2,
 } from "lucide-react";
 import {
   browserPushChangedEvent,
@@ -65,6 +64,23 @@ export default function Settings({
     const stickyHeaderOffset = window.matchMedia("(max-width: 760px)").matches
       ? 84
       : 20;
+    const scrollContainer = section.closest<HTMLElement>("[data-mypage-scroll]");
+
+    if (scrollContainer) {
+      const targetTop =
+        section.getBoundingClientRect().top -
+        scrollContainer.getBoundingClientRect().top -
+        scrollContainer.clientTop +
+        scrollContainer.scrollTop -
+        20;
+
+      scrollContainer.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: "smooth",
+      });
+      return;
+    }
+
     const targetTop =
       section.getBoundingClientRect().top + window.scrollY - stickyHeaderOffset;
 
@@ -240,10 +256,6 @@ export default function Settings({
       <S.SettingsContent $hasChanges={hasChanges}>
         <S.SettingsPageHeader>
           <S.SettingsHeading>
-            <S.SettingsBreadcrumb>
-              <Settings2 aria-hidden="true" />
-              <span>설정</span>
-            </S.SettingsBreadcrumb>
             <S.SettingsPageTitle>설정</S.SettingsPageTitle>
             <S.SettingsPageDescription>
               나에게 맞는 이용 환경을 설정해요.

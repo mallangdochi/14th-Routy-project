@@ -17,6 +17,7 @@ import Settings, {
 } from "../../components/settings/settings";
 import Sidebar from "../../components/mysidebar/mysidebar";
 import Support from "../../components/support/support";
+import Scrollbar from "../../components/scrollbar/Scrollbar";
 import profileAvatar from "../../assets/profile.webp";
 import routyLogo from "../../assets/routy-logo.svg";
 import avatarP1 from "../../assets/profileAvatars/P1.webp";
@@ -1031,7 +1032,20 @@ export default function MyPage() {
         </S.SidebarShell>
       )}
 
-      <S.PageMain data-page={currentPage}>
+      <S.PageMain
+        as={Scrollbar}
+        role="main"
+        data-page={currentPage}
+        data-mypage-scroll
+        style={{
+          minHeight: 0,
+          minWidth: 0,
+          overflowY:
+            isLoggedIn && isMobileViewport && isMobileMenuOpen
+              ? "hidden"
+              : "auto",
+        }}
+      >
         <S.MainInner>
           {(isLoggedIn || currentPage === "support") &&
             currentPage !== "settings" && (
