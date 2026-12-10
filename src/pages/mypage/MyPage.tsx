@@ -977,7 +977,7 @@ export default function MyPage() {
   };
 
   return (
-    <S.PageLayout>
+    <S.PageLayout data-page={currentPage}>
       <S.MobileTopBar>
         <S.MobileTopBack
           type="button"
@@ -1031,18 +1031,12 @@ export default function MyPage() {
         </S.SidebarShell>
       )}
 
-      <S.PageMain>
+      <S.PageMain data-page={currentPage}>
         <S.MainInner>
           {(isLoggedIn || currentPage === "support") &&
             currentPage !== "settings" && (
               <S.PageHeader>
-                <S.PageTitle
-                  $green={
-                    currentPage === "profile" || currentPage === "support"
-                  }
-                >
-                  {title}
-                </S.PageTitle>
+                <S.PageTitle>{title}</S.PageTitle>
                 <S.PageDescription>{description}</S.PageDescription>
               </S.PageHeader>
             )}

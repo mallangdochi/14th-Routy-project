@@ -6,49 +6,48 @@ interface MenuButtonProps {
 }
 
 export const SidebarContainer = styled.aside({
-  width: "207px",
-  minWidth: "207px",
-  height: "100dvh",
-
   position: "sticky",
   top: 0,
   alignSelf: "flex-start",
-  flexShrink: 0,
-  overflowY: "auto",
-  zIndex: 10,
-  padding: "14.4px 14.4px 15.3px",
-
   display: "flex",
   flexDirection: "column",
+  flexShrink: 0,
+  width: "100%",
+  minWidth: 0,
+  height: "100dvh",
+  minHeight: 0,
+  padding: "var(--sidebar-padding-y, 20px) var(--sidebar-padding-x, 16px)",
+  backgroundColor: "#005044",
+  color: "#FFFFFF",
+  overflowX: "hidden",
+  overflowY: "auto",
+  scrollbarWidth: "none",
+  zIndex: 10,
 
-  background: "#005044",
-  color: "#ffffff",
+  "&::-webkit-scrollbar": {
+    display: "none",
+  },
 
   "& .guest-avatar": {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    width: 72,
-    height: 72,
+    width: "calc(var(--sidebar-avatar-size, 40px) * 2)",
+    height: "calc(var(--sidebar-avatar-size, 40px) * 2)",
     flexShrink: 0,
-    borderRadius: "50%",
+    borderRadius: "var(--radius-full, 9999px)",
     backgroundColor: "#E8F6F2",
     color: "#8FBDBB",
-
     "& svg": {
-      width: "39.6px",
-      height: "39.6px",
+      width: "var(--sidebar-icon-size, 20px)",
+      height: "var(--sidebar-icon-size, 20px)",
     },
   },
 
   "@media (max-width: 767px)": {
     position: "relative",
-    width: "100%",
-    minWidth: 0,
-    height: "100%",
-    minHeight: 0,
     alignSelf: "stretch",
-
+    height: "100%",
     '&[data-logged-in="false"]': {
       display: "none",
     },
@@ -56,25 +55,27 @@ export const SidebarContainer = styled.aside({
 });
 
 export const LogoArea = styled(Link)({
-  height: "40px",
-  paddingLeft: "5.4px",
   display: "flex",
   alignItems: "center",
   alignSelf: "flex-start",
+  width: "100%",
+  height: "var(--sidebar-header-height, 72px)",
+  minHeight: "var(--sidebar-header-height, 72px)",
+  margin: 0,
+  padding: 0,
   flexShrink: 0,
-  borderRadius: "3.6px",
-  margin: "18px 0",
-
   "&:focus-visible": {
-    outline: "2.7px solid #ffffff",
-    outlineOffset: "3.6px",
+    outline: "2px solid #FFFFFF",
+    outlineOffset: "var(--space-1, 4px)",
+    borderRadius: "var(--radius-sm, 4px)",
   },
 });
 
 export const Logo = styled.img({
-  width: "auto",
-  height: "100%",
   display: "block",
+  width: "var(--sidebar-logo-width, 120px)",
+  maxHeight: "var(--sidebar-logo-max-height, 44px)",
+  height: "auto",
   objectFit: "contain",
   flexShrink: 0,
   filter: "brightness(0) invert(1)",
@@ -84,121 +85,129 @@ export const UserSection = styled.div({
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
-  paddingTop: "15.3px",
+  gap: "var(--space-2, 8px)",
+  width: "100%",
+  paddingTop: "var(--space-2, 8px)",
   flexShrink: 0,
 });
 
 export const Avatar = styled.img({
-  width: "81px",
-  height: "81px",
-  borderRadius: "50%",
+  display: "block",
+  width: "calc(var(--sidebar-avatar-size, 40px) * 2)",
+  height: "calc(var(--sidebar-avatar-size, 40px) * 2)",
+  borderRadius: "var(--radius-full, 9999px)",
   objectFit: "cover",
+  flexShrink: 0,
 });
 
 export const UserName = styled.span({
-  marginTop: "16.2px",
-  color: "#ffffff",
-  fontSize: "18px",
+  maxWidth: "100%",
+  color: "#FFFFFF",
+  font: "var(--font-minititle)",
   fontWeight: 700,
-  lineHeight: "25.2px",
+  lineHeight: 1.4,
   textAlign: "center",
+  overflowWrap: "anywhere",
 });
 
 export const Navigation = styled.nav({
   display: "flex",
   flexDirection: "column",
-  gap: "4.5px",
-  marginTop: "25.2px",
+  width: "100%",
+  gap: "var(--sidebar-main-nav-gap, 4px)",
+  marginTop: "var(--sidebar-section-gap, 24px)",
   flexShrink: 0,
 });
 
 export const MenuButton = styled.button<MenuButtonProps>(({ $active }) => ({
-  width: "100%",
-  height: "43.2px",
-  padding: "0 14.4px",
-
   display: "flex",
   alignItems: "center",
-  gap: "11.7px",
+  width: "100%",
+  height: "var(--sidebar-main-nav-height, 44px)",
+  minHeight: "var(--sidebar-main-nav-height, 44px)",
+  padding: "0 var(--space-3, 12px)",
+  gap: "var(--sidebar-icon-text-gap, 12px)",
   flexShrink: 0,
-
-  borderRadius: "8.1px",
-  background: $active ? "#edf8f5" : "transparent",
-  color: $active ? "#005044" : "#ffffff",
-
-  fontSize: "14.4px",
+  border: 0,
+  borderRadius: "var(--radius-md, 8px)",
+  backgroundColor: $active ? "#ECF8F5" : "transparent",
+  color: $active ? "var(--color-primary, #0B444E)" : "#FFFFFF",
+  font: "var(--font-nav)",
   fontWeight: $active ? 700 : 500,
   textAlign: "left",
   whiteSpace: "nowrap",
-
-  transition: "background 0.2s, color 0.2s",
+  cursor: "pointer",
+  transition: "background-color 0.2s ease, color 0.2s ease",
 
   "& svg": {
-    width: "18px",
-    height: "18px",
+    width: "var(--sidebar-icon-size, 20px)",
+    height: "var(--sidebar-icon-size, 20px)",
     flexShrink: 0,
   },
 
   "&:hover": {
-    background: $active ? "#edf8f5" : "rgba(255, 255, 255, 0.1)",
+    backgroundColor: $active ? "#ECF8F5" : "rgba(255, 255, 255, 0.12)",
+  },
+
+  "&:focus-visible": {
+    outline: "2px solid #FFFFFF",
+    outlineOffset: "2px",
   },
 }));
 
 export const Footer = styled.div({
-  marginTop: "auto",
-  paddingTop: "25.2px",
   display: "flex",
   flexDirection: "column",
-  gap: "2.7px",
+  gap: "var(--sidebar-main-nav-gap, 4px)",
+  width: "100%",
+  marginTop: "auto",
+  paddingTop: "var(--sidebar-section-gap, 24px)",
   flexShrink: 0,
 
-  "@media (max-height: 520px)": {
-    marginTop: "25.2px",
-    paddingTop: 0,
+  "@media (max-height: 620px)": {
+    paddingTop: "var(--space-3, 12px)",
   },
 });
 
 export const Divider = styled.div({
   width: "100%",
-  height: "1.8px",
-  marginBottom: "12.6px",
-  background: "rgba(255, 255, 255, 0.35)",
+  height: "1px",
+  marginBottom: "var(--space-3, 12px)",
+  backgroundColor: "rgba(255, 255, 255, 0.35)",
   flexShrink: 0,
 });
 
 export const FooterButton = styled.button({
-  width: "100%",
-  minHeight: "43.2px",
-  padding: "0 14.4px",
-
   display: "flex",
   alignItems: "center",
-  gap: "11.7px",
+  width: "100%",
+  minHeight: "var(--sidebar-main-nav-height, 44px)",
+  padding: "0 var(--space-3, 12px)",
+  gap: "var(--sidebar-icon-text-gap, 12px)",
   flexShrink: 0,
-
-  borderRadius: "7.2px",
-  background: "transparent",
-  color: "#ffffff",
-
-  fontSize: "14.4px",
+  border: 0,
+  borderRadius: "var(--radius-md, 8px)",
+  backgroundColor: "transparent",
+  color: "#FFFFFF",
+  font: "var(--font-nav)",
   fontWeight: 500,
   textAlign: "left",
   whiteSpace: "nowrap",
-
-  transition: "background 0.2s",
+  cursor: "pointer",
+  transition: "background-color 0.2s ease",
 
   "& svg": {
-    width: "18.9px",
-    height: "18.9px",
+    width: "var(--sidebar-icon-size, 20px)",
+    height: "var(--sidebar-icon-size, 20px)",
     flexShrink: 0,
   },
 
-  "& svg.lucide-plane": {
-    width: "19.8px",
-    height: "19.8px",
+  "&:hover": {
+    backgroundColor: "rgba(255, 255, 255, 0.12)",
   },
 
-  "&:hover": {
-    background: "rgba(255, 255, 255, 0.1)",
+  "&:focus-visible": {
+    outline: "2px solid #FFFFFF",
+    outlineOffset: "2px",
   },
 });
