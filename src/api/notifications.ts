@@ -78,7 +78,7 @@ function normalizeNotification(value: unknown): NotificationItem {
     kind === "invite" &&
     (typeof requesterName !== "string" ||
       (permission !== "editor" && permission !== "viewer") ||
-      (status !== "pending" && status !== "approved" && status !== "rejected"))
+      (status !== "pending" && status !== "approved" && status !== "rejected" && status !== "expired"))
   ) {
     throw new Error("여행 초대 알림 응답을 확인하지 못했습니다.");
   }
@@ -105,7 +105,7 @@ function normalizeNotification(value: unknown): NotificationItem {
     // 일정 변경·여행 시작 알림의 실제 승인 상태를 뜻하지 않습니다.
     requesterName: typeof requesterName === "string" ? requesterName : "",
     permission: permission === "editor" ? "editor" : "viewer",
-    status: status === "pending" || status === "rejected" ? status : "approved",
+    status: status === "pending" || status === "rejected" || (kind === "invite" && status === "expired") ? status : "approved",
 
     readAt: isValidDate(readAt) ? readAt : null,
     decidedAt: isValidDate(decidedAt) ? decidedAt : null,

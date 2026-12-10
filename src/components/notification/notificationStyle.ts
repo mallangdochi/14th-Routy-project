@@ -199,11 +199,12 @@ export const Badge = styled.span({
   fontSize: 12,
   fontWeight: 600,
   whiteSpace: "nowrap",
-  '&[data-tone="rejected"]': { backgroundColor: "#EEF0F2", color: "#596D75" },
+  '&[data-tone="rejected"], &[data-tone="expired"]': { backgroundColor: "#EEF0F2", color: "#596D75" },
 });
 export const Detail = styled.div({
   gridColumn: "2 / -1",
   color: "#596D75",
+  '&[data-expired-invite]': { color: "#718596" },
   fontSize: 14,
   paddingTop: 2,
   p: { overflowWrap: "anywhere" },
@@ -497,6 +498,10 @@ export const UnreadDot = styled.span({
 });
 export const ChangeSummary = styled.div({
   gridColumn: "2 / -1",
+  justifySelf: "start",
+  width: "fit-content",
+  maxWidth: "100%",
+  boxSizing: "border-box",
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",

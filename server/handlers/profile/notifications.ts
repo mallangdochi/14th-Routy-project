@@ -100,7 +100,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         p_ids: input.ids,
       });
       if (error) throw operationError("FEED_MUTATION", error.code);
-      return res.status(200).json(data);
+      if (
+        data === false ||
+        (data !== null &&
+          typeof data === "object" &&
+          "success" in data &&
+          data.success === false)
+      )
+        throw operationError("FEED_MUTATION", "REJECTED");
+
+      return res.status(200).json({ success: true });
     }
     if (action === "subscribe") {
       const sub = input.subscription as
@@ -141,7 +150,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     console.error("Notification API failed", { action, code: detail });
     return res.status(500).json({
       code: detail,
-      message: `알림을 처리하지 못했습니다. [${detail}]`,
+      message:
+        action === "dismiss"
+          ? "알림을 삭제하지 못했습니다. 다시 시도해주세요."
+          : action === "restore"
+            ? "알림을 복원하지 못했습니다. 다시 시도해주세요."
+            : `알림을 처리하지 못했습니다. [${detail}]`,
     });
   }
 }

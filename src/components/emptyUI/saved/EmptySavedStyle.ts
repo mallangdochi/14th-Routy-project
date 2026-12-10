@@ -5,10 +5,12 @@ export const EmptySavedStyle = styled.main({
   flexDirection: "column",
   justifyContent: "center",
   alignItems: "center",
-  gap: 40,
+  gap: "var(--space-4, 16px)",
 
   "& .mascot-wrapper": {
-    width: 250,
+    width: " var(--search-empty-image-size)",
+    maxWidth: "100%",
+    aspectRatio: "1 / 1",
   },
   "& .info": {
     display: "flex",
@@ -16,13 +18,20 @@ export const EmptySavedStyle = styled.main({
     justifyContent: "center",
     alignItems: "center",
     "& h2": {
-      fontSize: 36,
-      color: "#0D3E41",
+      font: "var(--font-subtitle)",
+      letterSpacing: "var(--letter-spacing-default, 0)",
+      color: "var(--color-primary)",
     },
-    "& .desc": { display: "flex", gap: 5, alignItems: "center" },
+    "& .desc": {
+      display: "flex",
+      gap: "var(--space-4, 16px)",
+      alignItems: "center",
+    },
     "& p": {
-      color: "#69769B",
-      fontSize: 20,
+      color: "#75899C",
+      font: "var(--font-body)",
+      textAlign: "center",
+      overflowWrap: "anywhere",
     },
   },
   "& .move-search": {
@@ -31,47 +40,27 @@ export const EmptySavedStyle = styled.main({
     alignItems: "center",
     gap: 10,
 
+    height: 44,
+    width: 240,
+    maxWidth: "100%",
+
     padding: "10px 30px",
+
     borderRadius: 12,
 
-    backgroundColor: "#0D3E41",
+    backgroundColor: "var(--color-primary)",
     color: "#fff",
-    fontSize: 17,
+    font: "var(--font-button)",
 
     transition: "background-color 0.3s ease",
     "&:hover": {},
   },
-  "@media (max-width:1023px)": {
-    gap: 30,
 
-    "& .mascot-wrapper": {
-      width: 230,
-    },
-    "& .info": {
-      "& h2": { fontSize: 30 },
-      "& p": { fontSize: 18 },
-    },
-    "& .move-search": {
-      fontSize: 16,
-    },
-  },
-  "@media (max-width:767px)": {
-    gap: 25,
-
-    "& .mascot-wrapper": {
-      width: 200,
-    },
-    "& .info": {
-      "& h2": { fontSize: 24 },
-      "& .desc": { display: "flex", alignItems: "center" },
-    },
-  },
   "@media (max-width:390px)": {
     "& .info": {
       "& .desc": {
         flexDirection: "column",
         gap: 0,
-        // alignItems: "flex-start",
       },
     },
   },

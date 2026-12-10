@@ -70,10 +70,6 @@ const BOTTOM_ITEMS: MenuItem[] = [
 
 interface MenuIconProps {
   id: MenuId;
-}
-
-interface MenuIconProps {
-  id: MenuId;
   active: boolean;
 }
 
@@ -272,9 +268,7 @@ const MainSidebar = () => {
     (item) => item.id === displayedMenu,
   );
   const mainMenuMotionStyle: CSSProperties = {
-    transform: `translateY(${
-      Math.max(selectedMainIndex, 0) * (isCollapsed ? 64 : 40)
-    }px)`,
+    transform: `translateY(calc(${Math.max(selectedMainIndex, 0)} * var(--sidebar-nav-step)))`,
     opacity: selectedMainIndex >= 0 ? 1 : 0,
   };
 
@@ -526,7 +520,7 @@ const MainSidebar = () => {
 
         {user ? (
           <>
-            <S.ProfileWrapper>
+            <S.ProfileWrapper data-profile-wrapper="">
               <S.ProfileButton
                 data-profile-button=""
                 ref={profileButtonRef}
@@ -580,7 +574,7 @@ const MainSidebar = () => {
                 {user && !isCollapsed && (
                   <S.ProfileArrow data-profile-arrow="" $isOpen={isProfileOpen}>
                     <ChevronDown
-                      size={23}
+                      size={16}
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
@@ -601,12 +595,16 @@ const MainSidebar = () => {
               {...tooltipProps("새 여행 만들기")}
               onClick={handleCreateTrip}
             >
-              <Plus size={24} strokeWidth={2} />
+              <Plus size={20} strokeWidth={2} />
               <span data-create-label="">새 여행 만들기</span>
             </S.CreateTripButton>
           </>
         ) : (
-          <S.GuestCard $collapsed={isCollapsed} aria-busy={loading}>
+          <S.GuestCard
+            data-guest-card=""
+            $collapsed={isCollapsed}
+            aria-busy={loading}
+          >
             <S.GuestMessage $collapsed={isCollapsed}>
               {loading ? (
                 "로그인 상태를 확인하고 있어요"
@@ -648,11 +646,9 @@ const MainSidebar = () => {
 
         <S.MainNavigation data-main-navigation="">
           <S.ActiveMenuHighlight
+            data-active-menu-highlight=""
             aria-hidden="true"
-            style={{
-              ...mainMenuMotionStyle,
-              height: isCollapsed ? 52 : 35,
-            }}
+            style={mainMenuMotionStyle}
           />
           <S.ActiveMenuRail
             data-active-menu-rail=""
@@ -683,7 +679,7 @@ const MainSidebar = () => {
           })}
         </S.MainNavigation>
 
-        <S.BottomSection>
+        <S.BottomSection data-bottom-section="">
           {user && (
             <S.BottomNavigation data-bottom-navigation="">
               {BOTTOM_ITEMS.map((item) => {
