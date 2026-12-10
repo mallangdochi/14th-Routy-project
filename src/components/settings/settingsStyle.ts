@@ -1,10 +1,9 @@
 import styled from "@emotion/styled";
 
-const green = "#005044";
-const navy = "#09184d";
-const muted = "#60769e";
-const border = "#d6e3fa";
-const greenHover = "#006c5b";
+const green = "var(--color-primary, #0b444e)";
+const navy = "#172C40";
+const muted = "#75899C";
+const greenHover = "#0d5963";
 const greenSoft = "#edf8f5";
 
 const media = {
@@ -22,30 +21,23 @@ const centeredFlex = {
   justifyContent: "center",
 } as const;
 
-const pageHeadingTypography = {
-  fontSize: 48,
-  fontWeight: 800,
-  letterSpacing: "-0.05em",
-  lineHeight: 1.3,
-  [media.titleTablet]: { fontSize: 40 },
-  [media.mobile]: { fontSize: 30 },
-  [media.tablet]: { fontSize: 34 },
-} as const;
-
 export const SettingsContent = styled.div<{
   $hasChanges: boolean;
 }>(({ $hasChanges }) => ({
   display: "flex",
   flexDirection: "column",
-  gap: 20,
+  width: "100%",
+  maxWidth: "960px",
+  marginInline: "auto",
+  gap: "var(--space-4, 16px)",
   paddingBottom: $hasChanges ? 110 : 0,
 
   [media.mobile]: {
     paddingBottom: $hasChanges ? 116 : 0,
-    gap: 12,
+    gap: "var(--space-3, 12px)",
   },
   [media.tablet]: {
-    gap: 14,
+    gap: "var(--space-4, 16px)",
   },
 }));
 
@@ -53,8 +45,8 @@ export const SettingsPageHeader = styled.header({
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
-  gap: 24,
-  marginBottom: 14,
+  gap: "var(--space-6, 24px)",
+  marginBottom: "var(--space-2, 8px)",
 
   [media.mobile]: {
     alignItems: "flex-start",
@@ -71,79 +63,74 @@ export const SettingsHeading = styled.div({
   minWidth: 0,
 });
 
+export const SettingsBreadcrumb = styled.div({
+  display: "flex",
+  alignItems: "center",
+  gap: "var(--space-2, 8px)",
+  minHeight: "24px",
+  marginBottom: "var(--space-6, 24px)",
+  color: green,
+  font: "var(--font-nav)",
+
+  "& svg": {
+    width: "var(--icon-sm, 18px)",
+    height: "var(--icon-sm, 18px)",
+    flexShrink: 0,
+  },
+
+  "@media (max-width: 767px)": {
+    display: "none",
+  },
+});
+
 export const SettingsPageTitle = styled.h1({
+  margin: 0,
   color: navy,
-  ...pageHeadingTypography,
+  font: "var(--font-title)",
+  letterSpacing: "var(--letter-spacing-title, 0.04em)",
 });
 
 export const SettingsPageDescription = styled.p({
-  marginTop: 7,
+  marginTop: "var(--space-2, 8px)",
   color: muted,
-  fontSize: 24,
-  fontWeight: 500,
-
-  [media.mobile]: {
-    fontSize: 15,
-  },
-  [media.tablet]: {
-    fontSize: 18,
-  },
+  font: "var(--font-body)",
 });
 
 export const SettingsCard = styled.section({
   width: "100%",
-  padding: "20px 26px 24px",
-  border: `2px solid ${border}`,
-  borderRadius: 12,
-  backgroundColor: "#ffffff",
+  padding: "var(--mypage-card-padding, var(--space-6, 24px))",
+  border: "1px solid var(--mypage-card-border, #E1E6EB)",
+  borderRadius: "var(--mypage-card-radius, var(--radius-lg, 12px))",
+  backgroundColor: "#FFFFFF",
 
   [media.mobile]: {
-    padding: "14px 12px 16px",
-    borderWidth: 1,
-    borderRadius: 10,
+    padding: "var(--mypage-card-padding, var(--space-4, 16px))",
   },
   [media.tablet]: {
-    padding: "17px 20px 19px",
+    padding: "var(--mypage-card-padding, var(--space-5, 20px))",
   },
 });
 
 export const SettingsCardTitle = styled.h2({
-  marginBottom: 10,
+  marginBottom: "var(--mypage-card-gap, var(--space-4, 16px))",
   color: navy,
-  fontSize: 28,
-  fontWeight: 800,
-  letterSpacing: "-0.035em",
-
-  [media.mobile]: {
-    fontSize: 20,
-    marginBottom: 5,
-  },
-  [media.tablet]: {
-    fontSize: 22,
-    marginBottom: 7,
-  },
+  font: "var(--font-subtitle)",
 });
 
 export const SettingRow = styled.div({
   display: "flex",
   alignItems: "center",
-  gap: 20,
-  minHeight: 78,
-  padding: "10px 0",
+  gap: "var(--space-3, 12px)",
+  minHeight: "var(--mypage-row-height, 64px)",
+  padding: "var(--space-2, 8px) 0",
 
   [media.mobile]: {
-    gap: 9,
+    gap: "var(--space-2, 8px)",
     flexWrap: "nowrap",
-    minHeight: 60,
-    padding: "9px 0",
+    minHeight: "var(--mypage-row-height, 64px)",
   },
   [media.narrowMobile]: {
     flexWrap: "wrap",
-  },
-  [media.tablet]: {
-    minHeight: 62,
-    gap: 13,
-    padding: "8px 0",
   },
 });
 
@@ -167,14 +154,14 @@ export const TempDataRow = styled(SettingRow)({
 export const RowIcon = styled.span({
   ...centeredFlex,
   flexShrink: 0,
-  width: 40,
-  height: 40,
+  width: "32px",
+  height: "32px",
   color: green,
 
   "& svg": {
-    width: 32,
-    height: 32,
-    strokeWidth: 2,
+    width: "var(--icon-md, 24px)",
+    height: "var(--icon-md, 24px)",
+    strokeWidth: 1.8,
   },
 
   [media.mobile]: {
@@ -202,60 +189,41 @@ export const SettingText = styled.div({
 
 export const SettingName = styled.h3({
   color: navy,
-  fontSize: 20,
-  fontWeight: 700,
-  lineHeight: 1.4,
-
-  [media.mobile]: {
-    fontSize: 16,
-    lineHeight: 1.35,
-  },
-  [media.tablet]: {
-    fontSize: 16,
-  },
+  font: "var(--font-minititle)",
 });
 
 export const SettingDescription = styled.p({
-  marginTop: 3,
+  marginTop: "var(--space-1, 4px)",
   color: muted,
-  fontSize: 16,
-  lineHeight: 1.5,
-
-  [media.mobile]: {
-    fontSize: 13,
-    marginTop: 2,
-  },
-  [media.tablet]: {
-    fontSize: 13,
-  },
+  font: "var(--font-caption)",
 });
 
 export const SettingDivider = styled.div({
   height: 1,
-  backgroundColor: "#e0e8f2",
+  backgroundColor: "var(--mypage-divider, #E7EBE9)",
 });
 
 export const ToggleButton = styled.button<{ $checked: boolean }>(
   ({ $checked }) => ({
     position: "relative",
     flexShrink: 0,
-    width: 66,
-    height: 36,
-    borderRadius: 999,
+    width: "52px",
+    height: "30px",
+    borderRadius: "var(--radius-full, 9999px)",
     backgroundColor: $checked ? green : "#d6d7d9",
     transition: "background-color 0.2s",
 
     "&::after": {
       content: '""',
       position: "absolute",
-      top: 4,
-      left: 4,
-      width: 28,
-      height: 28,
+      top: "3px",
+      left: "3px",
+      width: "24px",
+      height: "24px",
       borderRadius: "50%",
       backgroundColor: "#ffffff",
       boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
-      transform: $checked ? "translateX(30px)" : "translateX(0)",
+      transform: $checked ? "translateX(22px)" : "translateX(0)",
       transition: "transform 0.2s",
     },
 
@@ -311,16 +279,8 @@ export const PermissionInfo = styled.div({
 });
 
 export const PermissionText = styled.p({
-  fontSize: 16,
+  font: "var(--font-caption)",
   fontWeight: 600,
-  lineHeight: 1.5,
-
-  [media.mobile]: {
-    fontSize: 12,
-  },
-  [media.tablet]: {
-    fontSize: 13,
-  },
 });
 
 export const PermissionStatus = styled.strong<{ $allowed: boolean }>(
@@ -333,14 +293,13 @@ export const PermissionStatus = styled.strong<{ $allowed: boolean }>(
 
 export const PermissionButton = styled.button({
   flexShrink: 0,
-  minWidth: 160,
-  minHeight: 46,
-  padding: "0 16px",
-  borderRadius: 8,
-  color: "#ffffff",
+  minWidth: "144px",
+  minHeight: "var(--mypage-control-height, 44px)",
+  padding: "0 var(--space-4, 16px)",
+  borderRadius: "var(--radius-md, 8px)",
+  color: "#FFFFFF",
   backgroundColor: green,
-  fontSize: 16,
-  fontWeight: 700,
+  font: "var(--font-button)",
 
   "&:hover:not(:disabled)": {
     backgroundColor: greenHover,
@@ -352,25 +311,24 @@ export const PermissionButton = styled.button({
 
   [media.mobile]: {
     minWidth: 112,
-    minHeight: 34,
-    fontSize: 12,
+    minHeight: "var(--mypage-control-height, 44px)",
+
     padding: "0 10px",
   },
   [media.tablet]: {
-    minHeight: 38,
+    minHeight: "var(--mypage-control-height, 44px)",
     minWidth: 125,
-    fontSize: 13,
   },
 });
 
 export const ChoiceGroup = styled.div({
   display: "flex",
   flexShrink: 0,
-  width: 286,
-  minHeight: 48,
+  width: "240px",
+  minHeight: "var(--mypage-control-height, 44px)",
   overflow: "hidden",
   border: "1px solid #d1daea",
-  borderRadius: 9,
+  borderRadius: "var(--radius-md, 8px)",
   backgroundColor: "#ffffff",
 
   [media.compactContent]: {
@@ -379,7 +337,7 @@ export const ChoiceGroup = styled.div({
 
   [media.mobile]: {
     width: 132,
-    minHeight: 37,
+    minHeight: "var(--mypage-control-height, 44px)",
     marginLeft: 0,
   },
   [media.narrowMobile]: {
@@ -388,7 +346,7 @@ export const ChoiceGroup = styled.div({
   },
   [media.tablet]: {
     width: 220,
-    minHeight: 42,
+    minHeight: "var(--mypage-control-height, 44px)",
   },
 });
 
@@ -400,8 +358,7 @@ export const ChoiceButton = styled.button<{ $selected: boolean }>(
     borderRadius: $selected ? 8 : 0,
     color: $selected ? "#ffffff" : navy,
     backgroundColor: $selected ? green : "transparent",
-    fontSize: 16,
-    fontWeight: 700,
+    font: "var(--font-button)",
     transition: "background-color 0.2s, color 0.2s",
 
     "&:hover": {
@@ -412,24 +369,19 @@ export const ChoiceButton = styled.button<{ $selected: boolean }>(
       outline: `2px solid ${green}`,
       outlineOffset: -3,
     },
-
-    [media.mobile]: {
-      fontSize: 13,
-    },
   }),
 );
 
 export const ClearDataButton = styled.button({
   flexShrink: 0,
-  minHeight: 48,
-  minWidth: 188,
-  padding: "0 16px",
-  border: `2px solid ${green}`,
-  borderRadius: 9,
+  minHeight: "var(--mypage-control-height, 44px)",
+  minWidth: "160px",
+  padding: "0 var(--space-4, 16px)",
+  border: `1px solid ${green}`,
+  borderRadius: "var(--radius-md, 8px)",
   color: green,
-  backgroundColor: "#ffffff",
-  fontSize: 17,
-  fontWeight: 700,
+  backgroundColor: "#FFFFFF",
+  font: "var(--font-button)",
 
   "&:hover": {
     backgroundColor: greenSoft,
@@ -438,30 +390,23 @@ export const ClearDataButton = styled.button({
   [media.dialogMobile]: {
     marginLeft: 0,
     minWidth: 116,
-    minHeight: 36,
+    minHeight: "var(--mypage-control-height, 44px)",
     padding: "0 8px",
-    fontSize: 15,
+
     borderWidth: 1,
-  },
-  [media.tablet]: {
-    fontSize: 16,
   },
 });
 
 export const Feedback = styled.p({
+  font: "var(--font-caption)",
   marginTop: 10,
   color: muted,
-  fontSize: 14,
-  lineHeight: 1.5,
-  [media.mobile]: {
-    fontSize: 11,
-  },
 });
 
 export const FloatingActionBar = styled.div<{ $visible: boolean }>(
   ({ $visible }) => ({
     position: "fixed",
-    left: 230,
+    left: "var(--sidebar-width, 256px)",
     right: 0,
     bottom: 24,
     zIndex: 100,
@@ -477,7 +422,7 @@ export const FloatingActionBar = styled.div<{ $visible: boolean }>(
       : "transform 400ms cubic-bezier(0.4, 0, 0.7, 1), opacity 340ms ease-in, visibility 0s linear 400ms",
 
     [media.tablet]: {
-      left: 200,
+      left: "var(--sidebar-width, 240px)",
     },
 
     [media.mobile]: {
@@ -515,10 +460,8 @@ export const FloatingActionPanel = styled.div<{ $visible: boolean }>(
 );
 
 export const FloatingActionText = styled.p({
+  font: "var(--font-body)",
   color: navy,
-  fontSize: 18,
-  fontWeight: 700,
-  lineHeight: 1.5,
 
   [media.dialogMobile]: {
     display: "none",
@@ -544,6 +487,7 @@ export const FloatingActionButtons = styled.div({
 });
 
 export const FloatingResetButton = styled.button({
+  font: "var(--font-button)",
   minWidth: 110,
   minHeight: 50,
   padding: "0 18px",
@@ -551,8 +495,6 @@ export const FloatingResetButton = styled.button({
   borderRadius: 8,
   color: navy,
   backgroundColor: "#ffffff",
-  fontSize: 17,
-  fontWeight: 700,
 
   "&:hover": {
     backgroundColor: greenSoft,
@@ -562,23 +504,20 @@ export const FloatingResetButton = styled.button({
     flex: 1,
     minWidth: 0,
     minHeight: 42,
-    fontSize: 15,
   },
   [media.tablet]: {
     minHeight: 42,
-    fontSize: 14,
   },
 });
 
 export const FloatingSaveButton = styled.button({
+  font: "var(--font-button)",
   minWidth: 150,
   minHeight: 50,
   padding: "0 20px",
   borderRadius: 8,
   color: "#ffffff",
   backgroundColor: green,
-  fontSize: 17,
-  fontWeight: 700,
 
   "&:hover": {
     backgroundColor: greenHover,
@@ -588,11 +527,9 @@ export const FloatingSaveButton = styled.button({
     flex: 1,
     minWidth: 0,
     minHeight: 42,
-    fontSize: 15,
   },
   [media.tablet]: {
     minHeight: 42,
-    fontSize: 14,
   },
 });
 
@@ -618,24 +555,18 @@ export const DialogBox = styled.div({
 });
 
 export const DialogTitle = styled.h2({
+  font: "var(--font-subtitle)",
   color: navy,
-  fontSize: 24,
-  fontWeight: 700,
+
   textAlign: "center",
-  [media.mobile]: {
-    fontSize: 20,
-  },
 });
 
 export const DialogDescription = styled.p({
+  font: "var(--font-body)",
   marginTop: 12,
   color: muted,
-  fontSize: 16,
-  lineHeight: 1.6,
+
   textAlign: "center",
-  [media.mobile]: {
-    fontSize: 14,
-  },
 });
 
 export const DialogActions = styled.div({
@@ -645,14 +576,13 @@ export const DialogActions = styled.div({
 });
 
 export const DialogCancelButton = styled.button({
+  font: "var(--font-button)",
   flex: 1,
   minHeight: 50,
   border: "1px solid #cbd7e8",
   borderRadius: 8,
   color: navy,
   backgroundColor: "#ffffff",
-  fontSize: 17,
-  fontWeight: 700,
 
   "&:hover": {
     backgroundColor: "#f5f8fa",
@@ -660,13 +590,12 @@ export const DialogCancelButton = styled.button({
 });
 
 export const DialogConfirmButton = styled.button({
+  font: "var(--font-button)",
   flex: 1,
   minHeight: 50,
   borderRadius: 8,
   color: "#ffffff",
   backgroundColor: green,
-  fontSize: 17,
-  fontWeight: 700,
 
   "&:hover": {
     backgroundColor: greenHover,

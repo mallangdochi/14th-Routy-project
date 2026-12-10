@@ -1,9 +1,8 @@
 import styled from "@emotion/styled";
 
-const green = "#005044";
-const navy = "#09184d";
-const muted = "#60769e";
-const border = "#d6e3fa";
+const green = "var(--color-primary, #0b444e)";
+const navy = "#172C40";
+const muted = "#75899C";
 const greenSoft = "#edf8f5";
 
 const media = {
@@ -26,10 +25,10 @@ export const SupportContent = styled.div({
 export const QuickCardGrid = styled.div({
   display: "grid",
   gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-  gap: 16,
+  gap: "var(--mypage-card-gap, var(--space-4, 16px))",
 
   [media.wideTablet]: {
-    gap: 12,
+    gap: "var(--mypage-card-gap, var(--space-4, 16px))",
   },
 
   [media.sectionTablet]: {
@@ -38,7 +37,7 @@ export const QuickCardGrid = styled.div({
 
   [media.mobile]: {
     gridTemplateColumns: "1fr",
-    gap: 10,
+    gap: "var(--mypage-card-gap, var(--space-4, 16px))",
   },
 });
 
@@ -48,10 +47,10 @@ export const QuickCard = styled.div({
   alignItems: "center",
   justifyContent: "center",
   minWidth: 0,
-  minHeight: 226,
-  padding: "24px 16px",
-  border: `2px solid ${border}`,
-  borderRadius: 13,
+  minHeight: 172,
+  padding: "var(--mypage-card-padding, var(--space-6, 24px))",
+  border: "1px solid var(--mypage-card-border, #E1E6EB)",
+  borderRadius: "var(--mypage-card-radius, var(--radius-lg, 12px))",
   backgroundColor: "#ffffff",
   textAlign: "center",
   transition:
@@ -69,7 +68,7 @@ export const QuickCard = styled.div({
 
   [media.wideTablet]: {
     minHeight: 200,
-    padding: "20px 12px",
+    padding: "var(--mypage-card-padding, var(--space-5, 20px))",
   },
 
   [media.mobile]: {
@@ -80,13 +79,12 @@ export const QuickCard = styled.div({
     rowGap: 2,
     justifyContent: "stretch",
     minHeight: 88,
-    padding: "16px 18px",
+    padding: "var(--mypage-card-padding, var(--space-4, 16px))",
     textAlign: "left",
-    borderWidth: 1,
   },
   [media.tablet]: {
     minHeight: 166,
-    padding: "16px 12px",
+    padding: "var(--mypage-card-padding, var(--space-5, 20px))",
   },
 });
 
@@ -108,54 +106,42 @@ export const QuickCardIcon = styled.span({
 });
 
 export const QuickCardTitle = styled.span({
+  font: "var(--font-subtitle)",
   display: "block",
   color: navy,
-  fontSize: 28,
-  fontWeight: 800,
-  lineHeight: 1.35,
+
   letterSpacing: "-0.03em",
 
-  [media.wideTablet]: {
-    fontSize: 23,
-  },
   [media.mobile]: {
     gridColumn: 2,
     gridRow: 1,
-    fontSize: 18,
+
     textAlign: "left",
-  },
-  [media.tablet]: {
-    fontSize: 20,
   },
 });
 
 export const QuickCardDescription = styled.span({
+  font: "var(--font-caption)",
   display: "block",
   marginTop: 10,
   color: muted,
-  fontSize: 18,
-  fontWeight: 500,
-  lineHeight: 1.5,
+
   wordBreak: "keep-all",
 
-  [media.wideTablet]: {
-    fontSize: 15,
-  },
   [media.mobile]: {
     gridColumn: 2,
     gridRow: 2,
     marginTop: 0,
-    fontSize: 12,
+
     textAlign: "left",
   },
   [media.tablet]: {
-    fontSize: 13,
     marginTop: 5,
   },
 });
 
 export const FaqSection = styled.section({
-  marginTop: 43,
+  marginTop: "var(--space-8, 32px)",
 
   [media.mobile]: {
     marginTop: 26,
@@ -166,31 +152,26 @@ export const FaqSection = styled.section({
 });
 
 export const FaqHeading = styled.h2({
+  font: "var(--font-subtitle)",
   marginBottom: 16,
   color: navy,
-  fontSize: 28,
-  fontWeight: 800,
+
   letterSpacing: "-0.035em",
 
   [media.mobile]: {
-    fontSize: 20,
     marginBottom: 12,
   },
   [media.tablet]: {
-    fontSize: 22,
     marginBottom: 10,
   },
 });
 
 export const FaqList = styled.div({
   overflow: "hidden",
-  border: `2px solid ${border}`,
-  borderRadius: 14,
+  border: "1px solid var(--mypage-card-border, #E1E6EB)",
+  borderRadius: "var(--mypage-card-radius, var(--radius-lg, 12px))",
   backgroundColor: "#ffffff",
-  [media.mobile]: {
-    borderWidth: 1,
-    borderRadius: 10,
-  },
+  [media.mobile]: {},
 });
 
 export const FaqItem = styled.div({
@@ -200,19 +181,20 @@ export const FaqItem = styled.div({
 });
 
 export const FaqQuestionButton = styled.button({
+  font: "var(--font-minititle)",
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
   gap: 20,
   width: "100%",
-  minHeight: 77,
-  padding: "17px 28px",
+  minHeight: "var(--mypage-row-height, 64px)",
+  padding:
+    "var(--space-4, 16px) var(--mypage-card-padding, var(--space-6, 24px))",
   color: navy,
   backgroundColor: "transparent",
-  fontSize: 21,
-  fontWeight: 700,
+
   textAlign: "left",
-  lineHeight: 1.5,
+
   wordBreak: "keep-all",
   transition: "background-color 160ms ease",
 
@@ -227,14 +209,16 @@ export const FaqQuestionButton = styled.button({
 
   [media.mobile]: {
     minHeight: 58,
-    padding: "13px 14px",
-    fontSize: 15,
+    padding:
+      "var(--space-3, 12px) var(--mypage-card-padding, var(--space-4, 16px))",
+
     gap: 10,
   },
   [media.tablet]: {
     minHeight: 60,
-    fontSize: 16,
-    padding: "12px 19px",
+
+    padding:
+      "var(--space-3, 12px) var(--mypage-card-padding, var(--space-5, 20px))",
   },
 });
 
@@ -267,23 +251,21 @@ export const FaqAnswerClip = styled.div({
 });
 
 export const FaqAnswer = styled.div({
-  margin: "0 28px",
-  padding: "20px 0 25px",
+  font: "var(--font-body)",
+  margin: "0 var(--mypage-card-padding, var(--space-6, 24px))",
+  padding: "var(--space-4, 16px) 0",
   borderTop: "1px solid #e0e8f2",
   backgroundColor: "transparent",
   color: muted,
-  fontSize: 18,
-  lineHeight: 1.65,
+
   wordBreak: "keep-all",
 
   [media.mobile]: {
-    margin: "0 14px",
-    padding: "12px 0 16px",
-    fontSize: 14,
+    margin: "0 var(--mypage-card-padding, var(--space-4, 16px))",
+    padding: "var(--space-4, 16px) 0",
   },
   [media.tablet]: {
-    fontSize: 14,
-    padding: "14px 0 18px",
-    margin: "0 19px",
+    padding: "var(--space-4, 16px) 0",
+    margin: "0 var(--mypage-card-padding, var(--space-5, 20px))",
   },
 });

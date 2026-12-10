@@ -9,6 +9,7 @@ import {
   Mail,
   MapPin,
   Megaphone,
+  Settings2,
 } from "lucide-react";
 import {
   browserPushChangedEvent,
@@ -239,6 +240,10 @@ export default function Settings({
       <S.SettingsContent $hasChanges={hasChanges}>
         <S.SettingsPageHeader>
           <S.SettingsHeading>
+            <S.SettingsBreadcrumb>
+              <Settings2 aria-hidden="true" />
+              <span>설정</span>
+            </S.SettingsBreadcrumb>
             <S.SettingsPageTitle>설정</S.SettingsPageTitle>
             <S.SettingsPageDescription>
               나에게 맞는 이용 환경을 설정해요.
