@@ -184,8 +184,10 @@ export const LogoWrapper = styled(Link)({
   display: "flex",
   alignItems: "center",
   justifyContent: "flex-start",
-  width: "var(--sidebar-logo-width, 120px)",
-  height: "var(--sidebar-logo-max-height, 44px)",
+  // width: "var(--sidebar-logo-width, 120px)",
+  width: 110,
+  height: 40,
+  // height: "var(--sidebar-logo-max-height, 44px)",
   flex: "0 0 auto",
   minWidth: 0,
 
