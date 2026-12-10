@@ -5,7 +5,7 @@ export const Navigation = styled.nav({
   alignItems: "center",
   justifyContent: "center",
   gap: "6px",
-  marginBlock: "24px 8px",
+  marginBlock: "48px 8px",
   width: "100%",
   minWidth: 0,
   flexWrap: "wrap",
@@ -16,42 +16,44 @@ export const Navigation = styled.nav({
   },
 });
 
-export const PageButton = styled.button<{ $active?: boolean }>(({ $active }) => ({
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  flexShrink: 0,
-  minWidth: "36px",
-  height: "36px",
-  paddingInline: "6px",
-  border: 0,
-  borderRadius: "8px",
-  backgroundColor: $active ? "var(--color-primary, #0B444E)" : "transparent",
-  color: $active ? "#FFFFFF" : "var(--color-primary, #0B444E)",
-  font: "var(--font-caption, inherit)",
-  fontWeight: $active ? 700 : 500,
-  cursor: "pointer",
-  transition: "background-color 160ms, color 160ms",
+export const PageButton = styled.button<{ $active?: boolean }>(
+  ({ $active }) => ({
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+    minWidth: "36px",
+    height: "36px",
+    paddingInline: "6px",
+    border: 0,
+    borderRadius: "8px",
+    backgroundColor: $active ? "var(--color-primary, #0B444E)" : "transparent",
+    color: $active ? "#FFFFFF" : "var(--color-primary, #0B444E)",
+    font: "var(--font-caption, inherit)",
+    fontWeight: $active ? 700 : 500,
+    cursor: "pointer",
+    transition: "background-color 160ms, color 160ms",
 
-  "&:disabled": {
-    opacity: 0.35,
-    cursor: "default",
-  },
-
-  "&:focus-visible": {
-    outline: "2px solid var(--color-primary, #0B444E)",
-    outlineOffset: "2px",
-  },
-
-  "@media (hover: hover) and (pointer: fine)": {
-    "&:hover:not(:disabled)": {
-      backgroundColor: $active ? "var(--color-primary, #0B444E)" : "#E7EFED",
+    "&:disabled": {
+      opacity: 0.35,
+      cursor: "default",
     },
-  },
 
-  "@media (max-width: 767px)": {
-    minWidth: "30px",
-    height: "34px",
-    paddingInline: "3px",
-  },
-}));
+    "&:focus-visible": {
+      outline: "2px solid var(--color-primary, #0B444E)",
+      outlineOffset: "2px",
+    },
+
+    "@media (hover: hover) and (pointer: fine)": {
+      "&:hover:not(:disabled)": {
+        backgroundColor: $active ? "var(--color-primary, #0B444E)" : "#E7EFED",
+      },
+    },
+
+    "@media (max-width: 767px)": {
+      minWidth: "30px",
+      height: "34px",
+      paddingInline: "3px",
+    },
+  }),
+);

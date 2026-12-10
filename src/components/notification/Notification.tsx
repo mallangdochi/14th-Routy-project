@@ -44,6 +44,7 @@ import {
   relativeTime,
   isInviteNotification,
   isPendingInvite,
+  isExpiredInvite,
 } from "./notification.utils";
 
 export type {
@@ -192,7 +193,7 @@ function SwipeRow({
           onClick={() => onDelete(item)}
         >
           <Trash2 size={20} />
-          <span>삭제</span>
+          {!isExpiredInvite(item) && <span>삭제</span>}
         </S.SwipeDelete>
       )}
       <S.Card
@@ -306,6 +307,7 @@ export default function Notification({
   const removeNotification = async (item: NotificationItem) => {
     if (!onDelete || deleteBusy.current || isPendingInvite(item)) return;
     deleteBusy.current = true;
+    setActionError("");
     try {
       await onDelete(item);
       deletedItems.current.set(item.id, item);
@@ -338,6 +340,7 @@ export default function Notification({
     if (!restored.length) return;
     if (!onRestore || deleteBusy.current) return;
     deleteBusy.current = true;
+    setActionError("");
     // 복원 요청 도중 토스트 만료로 실행취소 대상이 사라지지 않게 합니다.
     if (deleteTimer.current !== null) clearTimeout(deleteTimer.current);
     try {
@@ -353,6 +356,11 @@ export default function Notification({
           ? reason.message
           : "알림을 복원하지 못했습니다.",
       );
+      deleteTimer.current = setTimeout(() => {
+        undoRef.current = [];
+        setUndoIds([]);
+        deleteTimer.current = null;
+      }, 3000);
       return;
     } finally {
       deleteBusy.current = false;
@@ -572,6 +580,7 @@ export default function Notification({
               <S.List aria-label={`${selectedLabel} 목록`}>
                 {visible.map((item) => {
                   const pending = isPendingInvite(item);
+                  const expired = isExpiredInvite(item);
                   if (!isInviteNotification(item)) {
                     const start = item.kind === "trip_start";
                     const unread =
@@ -654,7 +663,7 @@ export default function Notification({
                       </SwipeRow>
                     );
                   }
-                  const time = pending
+                  const time = pending || expired
                     ? item.requestedAt
                     : (item.decidedAt ?? item.requestedAt);
                   const timeLabel = relativeTime(time, now);
@@ -677,13 +686,20 @@ export default function Notification({
                       <S.TripLine>
                         <strong>{item.tripName}</strong>
                         <S.Badge data-tone={item.status}>
-                          {pending
+                          {expired
+                            ? "권한 만료"
+                            : pending
                             ? `${item.permission === "editor" ? "편집" : "보기"} 권한 요청`
                             : item.status === "approved"
                               ? "승인 완료"
                               : "거절 완료"}
                         </S.Badge>
                       </S.TripLine>
+                      {expired && (
+                        <S.Detail data-expired-invite="">
+                          <p>권한이 만료되어 초대할 수 없습니다.</p>
+                        </S.Detail>
+                      )}
                       {pending && (
                         <>
                           <S.Detail>

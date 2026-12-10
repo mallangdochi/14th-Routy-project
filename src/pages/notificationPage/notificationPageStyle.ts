@@ -275,27 +275,68 @@ export const Main = styled.main({
     },
 
   "& li > div[data-deletable] > time": {
-    marginRight: "calc(40px + var(--space-2, 8px))",
+    marginRight: 0,
     font: "var(--font-caption)",
   },
 
   "& li > div[data-deletable] > button[data-desktop-delete]": {
     position: "absolute",
-    top: "var(--space-4, 16px)",
+    top: "auto",
     right: "var(--space-4, 16px)",
-    bottom: "auto",
+    bottom: "20px",
     left: "auto",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     width: "40px",
     height: "40px",
+    borderRadius: "var(--radius-md, 8px)",
     padding: 0,
     opacity: 1,
     visibility: "visible",
     pointerEvents: "auto",
     transform: "none",
     zIndex: 3,
+  },
+
+  "@media (min-width: 768px)": {
+    "& li > div[data-deletable='true']:has(> [data-expired-invite]) > div:has(> strong)": {
+      gridColumn: "2 / -1",
+    },
+    "& li > div[data-deletable='true']:has(> [data-expired-invite]) > [data-expired-invite]": {
+      gridColumn: 2,
+      gridRow: 3,
+    },
+    "& li > div[data-deletable='true']:has(> [data-expired-invite]) > button[data-desktop-delete]": {
+      gridRow: 3,
+      alignSelf: "end",
+    },
+    "& li > div[data-deletable='true'] > div:has(> button[data-primary='true'])": {
+      paddingRight: "calc(40px + var(--space-2, 8px))",
+      boxSizing: "border-box",
+    },
+
+    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > div:first-of-type": {
+      gridRow: "1 / span 2",
+    },
+
+    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > div:has(> strong)": {
+      gridColumn: "2",
+    },
+
+    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > button[data-desktop-delete]": {
+      position: "static",
+      gridColumn: 3,
+      gridRow: 2,
+      justifySelf: "end",
+      alignSelf: "end",
+    },
+  },
+
+  "@media (min-width: 768px) and (max-width: 1023px)": {
+    "& li > div[data-deletable] > button[data-desktop-delete]": {
+      bottom: "18px",
+    },
   },
 
   "@media (max-width: 767px)": {

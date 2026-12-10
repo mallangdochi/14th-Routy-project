@@ -5,9 +5,12 @@ import { createSupabaseServer } from "../../supabase.js";
 if (process.env.NODE_ENV !== "production") config({ path: ".env.local" });
 
 function isDateList(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every(date =>
-    typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
-  ) && new Set(value).size === value.length;
+  return Array.isArray(value) && value.length > 0 && value.every(date => {
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith("0000-"))
+      return false;
+    const time = Date.parse(`${date}T00:00:00Z`);
+    return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === date;
+  }) && new Set(value).size === value.length;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -39,27 +42,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({ message: "날짜를 확인해주세요." });
     if (action === "replace" && (!Number.isSafeInteger(input.version) || input.version < 0))
       return res.status(400).json({ message: "일정 버전을 확인해주세요. 새로고침 후 다시 시도해주세요." });
-    if (action === "replace" && (input.dates != null || input.expectedDates != null)) {
-      if (!isDateList(input.dates) || !isDateList(input.expectedDates))
-        return res.status(400).json({ message: "여행 날짜 정보를 확인해주세요." });
-      const next = [...input.dates].sort();
-      const previous = [...input.expectedDates].sort();
-      if (next.length !== previous.length || next.some((date, index) => date !== previous[index]))
-        return res.status(400).json({ message: "현재 일정 저장은 여행 날짜 변경을 지원하지 않습니다. 날짜 변경을 취소한 뒤 저장해주세요." });
-    }
+    const hasDates = action === "replace" && (input.dates != null || input.expectedDates != null);
+    if (hasDates && (!isDateList(input.dates) || !isDateList(input.expectedDates)))
+      return res.status(400).json({ message: "여행 날짜 정보를 확인해주세요." });
     const db = createSupabaseServer(req, res);
     const { data: { user }, error: authError } = await db.auth.getUser();
     if (authError || !user) return res.status(401).json({ message: "로그인이 필요합니다." });
-    // 현재 DB에 존재하는 5개 매개변수의 함수를 사용합니다.
-    const { data, error } = await db.rpc("routy_schedule", {
-      p_trip_id: input.tripId,
-      p_action: action,
-      p_date: action === "append" ? input.date : null,
-      p_places: req.method === "POST" ? input.places : [],
-      p_expected_version: action === "replace" ? input.version : null,
-    });
+    const { data, error } = hasDates
+      ? await db.rpc("routy_schedule_with_days", {
+          p_trip_id: input.tripId,
+          p_places: input.places,
+          p_expected_version: input.version,
+          p_dates: [...input.dates].sort(),
+          p_expected_dates: [...input.expectedDates].sort(),
+        })
+      : await db.rpc("routy_schedule", {
+          p_trip_id: input.tripId,
+          p_action: action,
+          p_date: action === "append" ? input.date : null,
+          p_places: req.method === "POST" ? input.places : [],
+          p_expected_version: action === "replace" ? input.version : null,
+        });
     if (error) {
-      const status = error.code === "42501" ? 403 : error.code === "40001" ? 409 : 400;
+      const status = error.code === "42501" ? 403 : (error.code === "40001" || error.message.includes("TRIP_DATES_CONFLICT")) ? 409 : 400;
       return res.status(status).json({ message: error.message });
     }
     return res.status(200).json(data);

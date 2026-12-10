@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Link, useNavigate } from "react-router";
 import * as C from "./SavedStyle";
 import {
@@ -6,15 +13,18 @@ import {
   Map,
   MapPin,
   Plus,
-  Search as SearchIcon,
+  // Search as SearchIcon,
 } from "lucide-react";
 
 import Breadcrumb from "../../components/MainSidebar/mainHeader/Breadcrumb";
 import MainSidebar from "../../components/MainSidebar/MainSidebar";
 import MobileHeader from "../../components/mobileBanner/MobileHeader";
 import MobileNav from "../../components/mobileBanner/MobileFooter";
-import EmptySaved from "../../components/emptyUI/saved/EmptySaved";
+// import EmptySaved from "../../components/emptyUI/saved/EmptySaved";
 import Dropdown from "../../components/dropdown/Dropdown";
+import Pagination from "../../components/common/pagination/Pagination";
+import Scrollbar from "../../components/scrollbar/Scrollbar";
+import ScrollToTop from "../../components/common/scrollToTop/ScrollToTop";
 import AddPlaceModal from "../../components/modal/addPlace/AddPlaceModal";
 import type { AddPlaceTarget } from "../../components/modal/addPlace/AddPlaceModal";
 import KakaoSavedPlaceModal from "../../components/modal/saved-place/KakaoSavedPlaceModal";
@@ -25,10 +35,38 @@ import { useSavedPlaces } from "../../contexts/SavedPlacesContext";
 // mockSavedPlaces는 가져오지 않음.
 import type { SavedPlace } from "../../data/saved";
 
-import SearchMascot from "../../assets/SearchMascot.webp";
+// import SearchMascot from "../../assets/SearchMascot.webp";
+import SearchMascot from "../../assets/z2.webp";
 import { PageInner, SavedPageStyle } from "./SavedStyle";
+import Loader from "../../components/loader/Loader";
+import EmptySaved from "../../components/emptyUI/saved/EmptySaved";
 
 type SortOrder = "newest" | "oldest" | "name";
+
+const PAGE_SIZE = {
+  desktop: 16,
+  tablet: 10,
+  mobile: 6,
+} as const;
+
+function getPageSize() {
+  if (window.matchMedia("(min-width: 1024px)").matches) return PAGE_SIZE.desktop;
+  if (window.matchMedia("(min-width: 768px)").matches) return PAGE_SIZE.tablet;
+  return PAGE_SIZE.mobile;
+}
+
+function subscribePageSize(onChange: () => void) {
+  const queries = [
+    window.matchMedia("(min-width: 1024px)"),
+    window.matchMedia("(min-width: 768px)"),
+  ];
+
+  queries.forEach((query) => query.addEventListener("change", onChange));
+  return () =>
+    queries.forEach((query) => query.removeEventListener("change", onChange));
+}
+
+const getServerPageSize = () => PAGE_SIZE.desktop;
 
 type ApiCategory =
   | "attraction"
@@ -298,23 +336,23 @@ function detailState(place: ServerSavedPlace) {
   };
 }
 
-function SavedEmptyContent({ onSearch }: { onSearch: () => void }) {
-  return (
-    <div className="saved-empty-layout">
-      <div className="saved-empty-illustration" aria-hidden="true">
-        <EmptySaved />
-      </div>
-      <h2 className="saved-empty-title">아직 저장한 장소가 없어요</h2>
-      <p className="saved-empty-description">
-        마음에 드는 장소의 북마크를 눌러 저장해보세요.
-      </p>
-      <button type="button" className="saved-empty-search" onClick={onSearch}>
-        <SearchIcon aria-hidden="true" />
-        여행지 검색하기
-      </button>
-    </div>
-  );
-}
+// function SavedEmptyContent({ onSearch }: { onSearch: () => void }) {
+//   return (
+//     <div className="saved-empty-layout">
+//       <div className="saved-empty-illustration" aria-hidden="true">
+//         <EmptySaved />
+//       </div>
+//       <h2 className="saved-empty-title">아직 저장한 장소가 없어요</h2>
+//       <p className="saved-empty-description">
+//         마음에 드는 장소의 북마크를 눌러 저장해보세요.
+//       </p>
+//       <button type="button" className="saved-empty-search" onClick={onSearch}>
+//         <SearchIcon aria-hidden="true" />
+//         여행지 검색하기
+//       </button>
+//     </div>
+//   );
+// }
 
 export default function SavedPage() {
   const navigate = useNavigate();
@@ -333,6 +371,15 @@ export default function SavedPage() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const filtersRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [paginationElement, setPaginationElement] =
+    useState<HTMLDivElement | null>(null);
+  const [pagination, setPagination] = useState({ key: "", page: 1 });
+  const pageSize = useSyncExternalStore<number>(
+    subscribePageSize,
+    getPageSize,
+    getServerPageSize,
+  );
 
   useLayoutEffect(() => {
     const container = filtersRef.current;
@@ -387,6 +434,24 @@ export default function SavedPage() {
       });
   }, [savedPlaces, selectedCategory, sortOrder]);
 
+  const paginationKey = JSON.stringify([selectedCategory, sortOrder, pageSize]);
+  const totalPages = Math.max(1, Math.ceil(filteredPlaces.length / pageSize));
+  const page = Math.min(
+    pagination.key === paginationKey ? pagination.page : 1,
+    totalPages,
+  );
+  const pagePlaces = filteredPlaces.slice((page - 1) * pageSize, page * pageSize);
+
+  const changePage = (nextPage: number) => {
+    setPagination({ key: paginationKey, page: nextPage });
+    const container = scrollRef.current;
+    if (container && container.scrollHeight > container.clientHeight) {
+      container.scrollTo({ top: 0, behavior: "auto" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  };
+
   const handleRemoveSaved = async (place: ServerSavedPlace): Promise<void> => {
     if (isLoading || loadError || isPending(place)) return;
 
@@ -438,7 +503,7 @@ export default function SavedPage() {
         <MobileHeader />
       </div>
 
-      <main className="page-content">
+      <Scrollbar className="page-content" role="main" ref={scrollRef}>
         <PageInner>
           <header className="page-header">
             <div className="trips-breadcrumb" aria-label="현재 위치">
@@ -464,7 +529,12 @@ export default function SavedPage() {
                   type="button"
                   $active={selectedCategory === category}
                   aria-pressed={selectedCategory === category}
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => {
+                    if (category !== selectedCategory) {
+                      setPagination({ key: "", page: 1 });
+                      setSelectedCategory(category);
+                    }
+                  }}
                 >
                   {category}
                 </C.SavedCategoryButton>
@@ -483,7 +553,8 @@ export default function SavedPage() {
               <C.SavedCount role="status">
                 {isLoading ? (
                   "저장한 장소를 불러오고 있어요."
-                ) : loadError ? (
+                ) : // <Loader />
+                loadError ? (
                   "저장 목록을 확인해 주세요."
                 ) : (
                   <>
@@ -498,7 +569,12 @@ export default function SavedPage() {
                   label="장소 정렬"
                   value={sortOrder}
                   options={sortOptions}
-                  onChange={setSortOrder}
+                  onChange={(value) => {
+                    if (value !== sortOrder) {
+                      setPagination({ key: "", page: 1 });
+                      setSortOrder(value);
+                    }
+                  }}
                 />
               </C.SavedSortArea>
             </C.SavedToolbar>
@@ -507,7 +583,8 @@ export default function SavedPage() {
 
             {isLoading ? (
               <div className="saved-empty" role="status">
-                <p>저장한 장소를 불러오고 있어요.</p>
+                {/* <p>저장한 장소를 불러오고 있어요.</p> */}
+                <Loader />
               </div>
             ) : loadError ? (
               <div className="saved-empty" role="alert">
@@ -523,114 +600,130 @@ export default function SavedPage() {
               </div>
             ) : savedPlaces.length === 0 ? (
               <div className="saved-empty">
-                <SavedEmptyContent onSearch={() => navigate("/search")} />
+                <EmptySaved />
+                {/* <SavedEmptyContent onSearch={() => navigate("/search")} /> */}
               </div>
             ) : filteredPlaces.length === 0 ? (
               <div
                 className="saved-empty"
                 aria-label={`저장한 ${selectedCategory} 장소 없음`}
               >
-                <SavedEmptyContent onSearch={() => navigate("/search")} />
+                <EmptySaved />
+                {/* <SavedEmptyContent onSearch={() => navigate("/search")} /> */}
               </div>
             ) : (
-              <C.SavedList as="ul">
-                {filteredPlaces.map((place) => {
-                  const pending = isPending(place);
-                  const pagePlaceId = getPagePlaceId(place);
+              <>
+                <C.SavedList as="ul">
+                  {pagePlaces.map((place) => {
+                    const pending = isPending(place);
+                    const pagePlaceId = getPagePlaceId(place);
 
-                  return (
-                    <li key={getPlaceKey(place)}>
-                      <C.PlaceCard
-                        aria-labelledby={pagePlaceId}
-                        style={{ cursor: "pointer" }}
-                        onClick={(event) => {
-                          if (
-                            !(event.target as HTMLElement).closest("button,a")
-                          ) {
-                            navigate(detailUrl(place), {
-                              state: detailState(place),
-                            });
-                          }
-                        }}
-                      >
-                        <SavedPlacePhoto place={place} />
-                        <C.PlaceContent>
-                          <C.PlaceHeading>
-                            <C.PlaceName id={pagePlaceId}>
-                              <Link
-                                to={detailUrl(place)}
-                                state={detailState(place)}
-                              >
-                                {place.name}
-                              </Link>
-                            </C.PlaceName>
-                            <C.CategoryTag>
-                              {categoryLabels[place.category]}
-                            </C.CategoryTag>
-                          </C.PlaceHeading>
-                          <C.PlaceAddress>
-                            <MapPin
-                              size={14}
-                              color="#6478A5"
+                    return (
+                      <li key={getPlaceKey(place)}>
+                        <C.PlaceCard
+                          aria-labelledby={pagePlaceId}
+                          style={{ cursor: "pointer" }}
+                          onClick={(event) => {
+                            if (
+                              !(event.target as HTMLElement).closest("button,a")
+                            ) {
+                              navigate(detailUrl(place), {
+                                state: detailState(place),
+                              });
+                            }
+                          }}
+                        >
+                          <SavedPlacePhoto place={place} />
+                          <C.PlaceContent>
+                            <C.PlaceHeading>
+                              <C.PlaceName id={pagePlaceId}>
+                                <Link
+                                  to={detailUrl(place)}
+                                  state={detailState(place)}
+                                >
+                                  {place.name}
+                                </Link>
+                              </C.PlaceName>
+                              <C.CategoryTag>
+                                {categoryLabels[place.category]}
+                              </C.CategoryTag>
+                            </C.PlaceHeading>
+                            <C.PlaceAddress>
+                              <MapPin
+                                size={14}
+                                color="#6478A5"
+                                aria-hidden="true"
+                              />
+                              {place.address}
+                            </C.PlaceAddress>
+                            <C.PlaceDescription>
+                              {place.description}
+                            </C.PlaceDescription>
+                          </C.PlaceContent>
+                          <C.FavoriteButton
+                            type="button"
+                            $active={true}
+                            aria-label={
+                              pending
+                                ? `${place.name} 저장 해제 중`
+                                : `${place.name} 저장 해제`
+                            }
+                            aria-pressed={true}
+                            aria-busy={pending}
+                            disabled={pending}
+                            onClick={() => void handleRemoveSaved(place)}
+                          >
+                            <Bookmark
+                              size={24}
+                              fill="currentColor"
                               aria-hidden="true"
                             />
-                            {place.address}
-                          </C.PlaceAddress>
-                          <C.PlaceDescription>
-                            {place.description}
-                          </C.PlaceDescription>
-                        </C.PlaceContent>
-                        <C.FavoriteButton
-                          type="button"
-                          $active={true}
-                          aria-label={
-                            pending
-                              ? `${place.name} 저장 해제 중`
-                              : `${place.name} 저장 해제`
-                          }
-                          aria-pressed={true}
-                          aria-busy={pending}
-                          disabled={pending}
-                          onClick={() => void handleRemoveSaved(place)}
-                        >
-                          <Bookmark
-                            size={24}
-                            fill="currentColor"
-                            aria-hidden="true"
-                          />
-                        </C.FavoriteButton>
-                        <C.CardActions>
-                          <C.MapButton
-                            type="button"
-                            aria-label={`${place.name} 지도 보기`}
-                            onClick={() => handleOpenMap(place)}
-                          >
-                            <Map size={17} aria-hidden="true" />
-                            지도 보기
-                          </C.MapButton>
-                          <C.AddButton
-                            type="button"
-                            $added={false}
-                            aria-label={`${place.name} 일정에 추가`}
-                            onClick={() => handleOpenAddPlace(place)}
-                          >
-                            <Plus size={17} aria-hidden="true" />
-                            일정에 추가
-                          </C.AddButton>
-                        </C.CardActions>
-                      </C.PlaceCard>
-                    </li>
-                  );
-                })}
-              </C.SavedList>
+                          </C.FavoriteButton>
+                          <C.CardActions>
+                            <C.MapButton
+                              type="button"
+                              aria-label={`${place.name} 지도 보기`}
+                              onClick={() => handleOpenMap(place)}
+                            >
+                              <Map size={17} aria-hidden="true" />
+                              지도 보기
+                            </C.MapButton>
+                            <C.AddButton
+                              type="button"
+                              $added={false}
+                              aria-label={`${place.name} 일정에 추가`}
+                              onClick={() => handleOpenAddPlace(place)}
+                            >
+                              <Plus size={17} aria-hidden="true" />
+                              일정에 추가
+                            </C.AddButton>
+                          </C.CardActions>
+                        </C.PlaceCard>
+                      </li>
+                    );
+                  })}
+                </C.SavedList>
+                <div ref={setPaginationElement} style={{ display: "contents" }}>
+                  <Pagination
+                    currentPage={page}
+                    totalItems={filteredPlaces.length}
+                    pageSize={pageSize}
+                    onPageChange={changePage}
+                  />
+                </div>
+              </>
             )}
           </section>
         </PageInner>
-      </main>
+      </Scrollbar>
 
       <div className="page-mobile-footer">
         <MobileNav />
       </div>
+
+      {!mapPlace && !targetPlace && (
+        <ScrollToTop scrollRef={scrollRef} avoidElement={paginationElement} />
+      )}
 
       {mapPlace && (
         <KakaoSavedPlaceModal

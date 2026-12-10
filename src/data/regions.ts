@@ -5,6 +5,7 @@ export interface TravelRegion {
   latitude?: number;
   longitude?: number;
   keywords?: string[];
+  memberRegionIds?: string[];
 }
 
 const regionGroups = [
@@ -36,8 +37,8 @@ const regionGroups = [
   },
   {
     id: "gwangju",
-    name: "광주",
-    keywords: ["광주", "전남광주"],
+    name: "광주광역시",
+    keywords: ["광주", "광주광역시"],
     areas: "동구 서구 남구 북구 광산구",
   },
   {
@@ -95,8 +96,8 @@ const regionGroups = [
   },
   {
     id: "jeonnam",
-    name: "전남",
-    keywords: ["전남", "전라남도", "전남광주"],
+    name: "전라남도",
+    keywords: ["전남", "전라남도", "전남권"],
     areas:
       "목포시 여수시 순천시 나주시 광양시 담양군 곡성군 구례군 고흥군 보성군 화순군 장흥군 강진군 해남군 영암군 무안군 함평군 영광군 장성군 완도군 진도군 신안군",
   },
@@ -122,20 +123,29 @@ const regionGroups = [
   },
 ];
 
-export const REGIONS: TravelRegion[] = regionGroups.flatMap((group) => [
+export const REGIONS: TravelRegion[] = [
+  ...regionGroups.flatMap((group) => [
+    {
+      id: group.id,
+      name: group.name,
+      country: "대한민국",
+      keywords: group.keywords,
+    },
+    ...group.areas.split(" ").map((area) => ({
+      id: `${group.id}-${area}`,
+      name: `${group.name} ${area}`,
+      country: "대한민국",
+      keywords: group.keywords.map((keyword) => `${keyword} ${area}`),
+    })),
+  ]),
   {
-    id: group.id,
-    name: group.name,
+    id: "jeonnamgwangju",
+    name: "전남광주",
     country: "대한민국",
-    keywords: group.keywords,
+    keywords: ["전남광주", "전남 광주", "전남광주통합특별시"],
+    memberRegionIds: ["jeonnam", "gwangju"],
   },
-  ...group.areas.split(" ").map((area) => ({
-    id: `${group.id}-${area}`,
-    name: `${group.name} ${area}`,
-    country: "대한민국",
-    keywords: group.keywords.map((keyword) => `${keyword} ${area}`),
-  })),
-]);
+];
 
 const normalize = (text: string) => text.replace(/\s+/g, "").toLowerCase();
 
