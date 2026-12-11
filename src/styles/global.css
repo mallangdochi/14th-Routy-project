@@ -32,7 +32,8 @@
 
 :root {
   /* Color */
-  --color-background: #fdfcf8;
+  /* --color-background: #fdfcf8; */
+  --color-background: #fff;
   --color-primary: #0b444e;
 
   /* Typography */

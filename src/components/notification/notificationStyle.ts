@@ -199,12 +199,15 @@ export const Badge = styled.span({
   fontSize: 12,
   fontWeight: 600,
   whiteSpace: "nowrap",
-  '&[data-tone="rejected"], &[data-tone="expired"]': { backgroundColor: "#EEF0F2", color: "#596D75" },
+  '&[data-tone="rejected"], &[data-tone="expired"]': {
+    backgroundColor: "#EEF0F2",
+    color: "#596D75",
+  },
 });
 export const Detail = styled.div({
   gridColumn: "2 / -1",
   color: "#596D75",
-  '&[data-expired-invite]': { color: "#718596" },
+  "&[data-expired-invite]": { color: "#718596" },
   fontSize: 14,
   paddingTop: 2,
   p: { overflowWrap: "anywhere" },
@@ -350,10 +353,18 @@ export const SwipeDelete = styled.button({
   "&:focus-visible": { outline: "2px solid #0D3E41", outlineOffset: -5 },
 });
 export const DesktopDelete = styled.button({
+  // position: "absolute",
+  // right: 16,
+  // // top: "50%",
+  // // transform: "translateY(-50%)",
+  // bottom: 16,
   position: "absolute",
+  top: "auto",
   right: 16,
-  top: "50%",
-  transform: "translateY(-50%)",
+  bottom: 16,
+  left: "auto",
+  transform: "none",
+
   width: 40,
   height: 40,
   borderRadius: "50%",
