@@ -203,6 +203,7 @@ export const MyTripsPageStyle = styled.div(
         bottom: 0,
         width: 0,
         height: "3px",
+        borderRadius: "4px 4px 0 0",
         backgroundColor: "var(--color-primary, #0b444e)",
         pointerEvents: "none",
         zIndex: 1,
