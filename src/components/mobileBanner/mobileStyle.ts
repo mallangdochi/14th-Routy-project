@@ -138,6 +138,89 @@ export const NavStyle = styled.nav({
     minHeight: 44,
   },
 
+  // 일정 편집 메뉴 (MobileUpdate 전용)
+  '&[aria-label="일정 편집 메뉴"]': {
+    padding: "10px 12px",
+    "& > ul": {
+      justifyContent: "space-between",
+      columnGap: 0,
+      "& > li": { flex: "1 1 0", minWidth: 0 },
+    },
+    "& button": {
+      appearance: "none",
+      border: 0,
+      padding: 0,
+      margin: 0,
+      backgroundColor: "transparent",
+      color: "#0D3E41",
+      fontFamily: "inherit",
+      cursor: "pointer",
+    },
+    "& button:disabled": {
+      color: "#B8C4C6",
+      cursor: "default",
+    },
+    "& .delete-action:not(:disabled)": { color: "#CB5C54" },
+    "& button:not(.new-trip-link)": { gap: 4 },
+    "& > ul button": {
+      borderRadius: "999px",
+      "&:focus-visible": { borderRadius: "999px" },
+    },
+    '& > ul button[aria-pressed="true"], & > ul button[aria-expanded="true"], & > ul button:not(.new-trip-link):not(:disabled):active': {
+      backgroundColor: "#E1F2EF",
+      color: "#0D3E41",
+      borderRadius: "999px",
+    },
+    "& .nav-icon": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      height: 24,
+    },
+    "& .mobile-move-menu": {
+      position: "absolute",
+      bottom: "calc(100% + 12px)",
+      left: 0,
+      right: 0,
+      display: "flex",
+      flexDirection: "column",
+      gap: 8,
+      padding: 16,
+      backgroundColor: "#FFFFFF",
+      border: "1px solid #E2E6E9",
+      borderRadius: 16,
+      boxShadow: "0 6px 24px rgba(13,62,65,.16)",
+      maxHeight: "min(50dvh, 360px)",
+      overflowY: "auto",
+      color: "#0D3E41",
+      "& small": { color: "#718596", fontSize: 12 },
+    },
+    "& .mobile-move-heading": {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      "& button": {
+        width: 44,
+        height: 44,
+        display: "grid",
+        placeItems: "center",
+      },
+    },
+    "& button.mobile-move-option": {
+      backgroundColor: "#F2FAF9",
+      minHeight: 44,
+      padding: "10px 12px",
+      borderRadius: 8,
+      textAlign: "left",
+      fontWeight: 600,
+    },
+    "& button.mobile-move-cancel": {
+      minHeight: 44,
+      border: "1px solid #D6E2E4",
+      borderRadius: 8,
+    },
+  },
+
   "& .guest-saved-button": {
     display: "flex",
     flexDirection: "column",
@@ -389,5 +472,36 @@ export const MobileProfile = styled.div({
   "& .login-lock": {
     top: -2,
     right: -2,
+  },
+});
+
+// 일정 편집 전용 버튼
+export const UpdateButton = styled.button({
+  display: "flex",
+  flexDirection: "column",
+  justifyContent: "center",
+  alignItems: "center",
+
+  gap: 4,
+  width: "100%",
+  minWidth: 0,
+  minHeight: 44,
+  flexShrink: 0,
+
+  appearance: "none",
+  border: 0,
+  padding: 0,
+  backgroundColor: "transparent",
+  borderRadius: "999px",
+  color: "var(--color-primary)",
+  fontFamily: "inherit",
+  cursor: "pointer",
+
+  transition:
+    "background-color 0.15s ease, color 0.15s ease, font-weight 0.15s ease",
+
+  "&:active": {
+    color: "#014D52",
+    fontWeight: 600,
   },
 });

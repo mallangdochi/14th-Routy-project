@@ -124,6 +124,7 @@ import {
 import ShareModal from "../../components/modal/share/ShareModal";
 import MobileHeader from "../../components/mobileBanner/MobileHeader";
 import MobileNav from "../../components/mobileBanner/MobileFooter";
+import MobileUpdate from "../../components/mobileBanner/MobileUpdate";
 import Breadcrumb from "../../components/MainSidebar/mainHeader/Breadcrumb";
 import TripChecklist from "../../components/checklist/TripChecklist";
 import TravelBudgetTab from "../../components/travelBudget/TravelBudgetTab";
@@ -364,6 +365,40 @@ type Day = {
   weekday: string;
   image: string;
 };
+
+// 이동 경로 조회로 자동 계산되는 후속 시작시간은 편집 여부에 포함하지 않습니다.
+function scheduleEditSignature(days: Day[], stopsByDay: Record<number, Stop[]>) {
+  return JSON.stringify(
+    days.map((day) => [
+      day.isoDate,
+      (stopsByDay[day.id] ?? []).map((stop, index) => ({
+        id: stop.id,
+        title: stop.title,
+        time: index === 0 ? stop.time : undefined,
+        description: stop.description,
+        address: stop.address,
+        category: stop.category,
+        image: stop.image,
+        placeId: stop.placeId,
+        stayDurationMinutes: stop.stayDurationMinutes ?? 60,
+        transport: stop.transport?.trim() || "",
+        lat: stop.lat,
+        lng: stop.lng,
+        externalId: stop.externalId,
+        sourcePlaceId: stop.sourcePlaceId,
+      })),
+    ]),
+  );
+}
+
+const SCHEDULE_MOBILE_QUERY = "(max-width: 767px)";
+const getScheduleMobileViewport = () =>
+  typeof window !== "undefined" && window.matchMedia(SCHEDULE_MOBILE_QUERY).matches;
+function subscribeScheduleMobileViewport(onChange: () => void) {
+  const media = window.matchMedia(SCHEDULE_MOBILE_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
 
 type Tab = "schedule" | "map" | "budget" | "checklist";
 type Filter = "전체" | Category;
@@ -635,6 +670,7 @@ function StopTransportDropdown({
       </button>
       {present && (
         <S.StopTransportOptions
+          data-sheet-transport-options
           id={id}
           data-open={open}
           inert={!open}
@@ -689,6 +725,7 @@ type StopCardProps = {
   stop: Stop;
   index: number;
   isEditMode: boolean;
+  mobileEditMode: boolean;
   selected: boolean;
   previewOffset: number;
   defaultTransport: string;
@@ -714,10 +751,77 @@ type StopCardProps = {
   onHandlePointerUp: (event: React.PointerEvent<HTMLButtonElement>) => void;
 };
 
+// 입력 중 빈 문자열을 허용합니다. PC는 입력 종료 시, 모바일은 입력 중에도 체류 시간을 반영합니다.
+function StopDurationInput({
+  value,
+  max,
+  label,
+  liveCommit = false,
+  onCommit,
+  onConfirm,
+}: {
+  value: number;
+  max?: number;
+  label: string;
+  liveCommit?: boolean;
+  onCommit: (value: number) => void;
+  onConfirm: () => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const focusValueRef = useRef(value);
+  const commit = (raw: string) => {
+    if (raw.trim() === "") {
+      if (liveCommit && value !== focusValueRef.current) onCommit(focusValueRef.current);
+      return;
+    }
+    const number = Number(raw);
+    if (!Number.isFinite(number)) return;
+    const next = Math.min(max ?? Infinity, Math.max(0, Math.floor(number)));
+    if (next !== value) onCommit(next);
+  };
+
+  return (
+    <input
+      type="number"
+      min={0}
+      max={max}
+      step={1}
+      inputMode="numeric"
+      enterKeyHint="done"
+      aria-label={label}
+      value={draft ?? String(value)}
+      onFocus={() => {
+        focusValueRef.current = value;
+        setDraft("");
+      }}
+      onChange={(event) => {
+        const raw = event.currentTarget.value;
+        setDraft(raw);
+        // 모바일에서는 입력 중에도 실제 변경사항을 감지하여 저장 버튼을 활성화합니다.
+        if (liveCommit) commit(raw);
+      }}
+      onBlur={(event) => {
+        const raw = event.currentTarget.value;
+        setDraft(null);
+        commit(raw);
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        // blur에서 입력값을 먼저 반영한 후 아코디언을 닫습니다.
+        event.currentTarget.blur();
+        onConfirm();
+      }}
+    />
+  );
+}
+
 function ScheduleStopCard({
   stop,
   index,
   isEditMode,
+  mobileEditMode,
   selected,
   previewOffset,
   defaultTransport,
@@ -740,6 +844,14 @@ function ScheduleStopCard({
   onHandlePointerUp,
 }: StopCardProps) {
   const infoId = useId();
+  const expandTriggerRef = useRef<HTMLButtonElement>(null);
+  const confirmEditor = () => {
+    if (!expanded) return;
+    onToggleExpanded();
+    if (!mobileEditMode) {
+      expandTriggerRef.current?.focus({ preventScroll: true });
+    }
+  };
   const [infoRetry, setInfoRetry] = useState(0);
   const placeInfoRequest = React.useMemo(
     () => ({
@@ -813,9 +925,9 @@ function ScheduleStopCard({
   }
   useEffect(() => {
     if (expanded || !editorPresent) return;
-    const timer = window.setTimeout(() => setEditorPresent(false), 240);
+    const timer = window.setTimeout(() => setEditorPresent(false), mobileEditMode ? 320 : 240);
     return () => window.clearTimeout(timer);
-  }, [expanded, editorPresent]);
+  }, [expanded, editorPresent, mobileEditMode]);
   const transport = resolveScheduleTransport(
     stop.transport,
     defaultTransport,
@@ -851,6 +963,92 @@ function ScheduleStopCard({
           : leg.error === "장소 좌표 확인 필요"
             ? leg.error
             : "경로 조회 실패";
+  const editorFields = isEditMode && (expanded || editorPresent) ? (
+    <>
+      {index === 0 && (
+        <S.StopEditorRow>
+          <span>일정 시작 시간</span>
+          <S.StopTimePickerField>
+            <TimePicker
+              label=""
+              value={stop.time}
+              placement="bottom"
+              onChange={(value) => onUpdate({ time: value })}
+            />
+          </S.StopTimePickerField>
+        </S.StopEditorRow>
+      )}
+      <S.StopEditorRow>
+        <span>예정 체류 시간</span>
+        <div>
+          <S.StopDurationFields>
+            <StopDurationInput
+              label="예정 체류 시간 (시간)"
+              liveCommit={mobileEditMode}
+              value={Math.floor((stop.stayDurationMinutes ?? 60) / 60)}
+              onCommit={(hours) =>
+                onUpdate({
+                  stayDurationMinutes:
+                    hours * 60 + ((stop.stayDurationMinutes ?? 60) % 60),
+                })
+              }
+              onConfirm={confirmEditor}
+            />
+            <span>시간</span>
+            <StopDurationInput
+              max={59}
+              label="예정 체류 시간 (분)"
+              liveCommit={mobileEditMode}
+              value={(stop.stayDurationMinutes ?? 60) % 60}
+              onCommit={(minutes) =>
+                onUpdate({
+                  stayDurationMinutes:
+                    Math.floor((stop.stayDurationMinutes ?? 60) / 60) * 60 +
+                    minutes,
+                })
+              }
+              onConfirm={confirmEditor}
+            />
+            <span>분</span>
+          </S.StopDurationFields>
+        </div>
+      </S.StopEditorRow>
+      <S.StopEditorRow>
+        <span>이용 예정 교통</span>
+        <S.StopTransportField>
+          <StopTransportDropdown
+            value={stop.transport ?? ""}
+            defaultTransport={defaultTransport}
+            onChange={(value) =>
+              onUpdate({ transport: value || undefined })
+            }
+          />
+          {leg && (
+            <S.StopTransportNotice role="status" aria-live="polite">
+              {transport === "대중교통(혼합)" ? (
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 2,
+                    flex: "0 0 auto",
+                  }}
+                >
+                  <BusFront size={18} aria-hidden="true" />
+                  <TramFront size={18} aria-hidden="true" />
+                </span>
+              ) : (
+                <TransportIcon size={18} aria-hidden="true" />
+              )}
+              <span>
+                {transport || "여행 기본 교통"} · {travelTimeLabel}
+              </span>
+            </S.StopTransportNotice>
+          )}
+        </S.StopTransportField>
+      </S.StopEditorRow>
+    </>
+  ) : null;
   return (
     <S.StopRow
       data-stop-row
@@ -861,7 +1059,7 @@ function ScheduleStopCard({
         transform: `translateY(${previewOffset}px)`,
         paddingBottom: leg && !showWalkingSuggestion ? 40 : undefined,
       }}
-      data-editor-present={isEditMode && editorPresent}
+      data-editor-present={isEditMode && !mobileEditMode && editorPresent}
       data-stop-id={stop.id}
       data-edit-mode={isEditMode}
       $isDragging={draggingId === stop.id}
@@ -907,17 +1105,18 @@ function ScheduleStopCard({
         data-info-open={!isEditMode && expanded}
         data-stop-card
         data-edit-mode={isEditMode}
-        data-expanded={isEditMode && editorPresent}
+        data-expanded={isEditMode && !mobileEditMode && editorPresent}
       >
-        {
+        {!mobileEditMode && (
           <S.StopExpandTrigger
+            ref={expandTriggerRef}
             type="button"
             aria-label={`${stop.title} ${isEditMode ? "일정 편집" : "장소 정보"} ${expanded ? "접기" : "펼치기"}`}
             aria-expanded={expanded}
             aria-controls={isEditMode ? `stop-editor-${stop.id}` : infoId}
             onClick={onToggleExpanded}
           />
-        }
+        )}
         <S.StopTime data-stop-time>
           <span>{stop.time}</span>
           <S.MobileStopCategory $category={stop.category}>
@@ -960,118 +1159,31 @@ function ScheduleStopCard({
             </span>
           </small>
         </S.StopDetails>
-        {isEditMode && editorPresent && (
+        {isEditMode && (mobileEditMode ? (
+          <ScheduleBottomSheet
+            open={expanded}
+            title={`${stop.title} 일정 수정`}
+            onClose={confirmEditor}
+          >
+            {editorFields}
+          </ScheduleBottomSheet>
+        ) : editorPresent && (
           <S.StopEditor
             data-open={expanded}
             inert={!expanded}
             aria-hidden={!expanded}
             onAnimationEnd={(event) => {
-              if (event.target === event.currentTarget && !expanded)
+              if (event.target === event.currentTarget && !expanded) {
                 setEditorPresent(false);
+              }
             }}
             id={`stop-editor-${stop.id}`}
             role="region"
             aria-label={`${stop.title} 일정 편집`}
           >
-            {index === 0 && (
-              <S.StopEditorRow>
-                <span>일정 시작 시간</span>
-                <S.StopTimePickerField>
-                  <TimePicker
-                    label=""
-                    value={stop.time}
-                    placement="bottom"
-                    onChange={(value) => onUpdate({ time: value })}
-                  />
-                </S.StopTimePickerField>
-              </S.StopEditorRow>
-            )}
-            <S.StopEditorRow>
-              <span>예정 체류 시간</span>
-              <div>
-                <S.StopDurationFields>
-                  <input
-                    type="number"
-                    min={0}
-                    step={1}
-                    aria-label="예정 체류 시간 (시간)"
-                    value={Math.floor((stop.stayDurationMinutes ?? 60) / 60)}
-                    onChange={(event) => {
-                      const hours = Math.max(
-                        0,
-                        Math.floor(Number(event.currentTarget.value) || 0),
-                      );
-                      onUpdate({
-                        stayDurationMinutes:
-                          hours * 60 + ((stop.stayDurationMinutes ?? 60) % 60),
-                      });
-                    }}
-                  />
-                  <span>시간</span>
-                  <input
-                    type="number"
-                    min={0}
-                    max={59}
-                    step={1}
-                    aria-label="예정 체류 시간 (분)"
-                    value={(stop.stayDurationMinutes ?? 60) % 60}
-                    onChange={(event) => {
-                      const minutes = Math.min(
-                        59,
-                        Math.max(
-                          0,
-                          Math.floor(Number(event.currentTarget.value) || 0),
-                        ),
-                      );
-                      onUpdate({
-                        stayDurationMinutes:
-                          Math.floor((stop.stayDurationMinutes ?? 60) / 60) *
-                            60 +
-                          minutes,
-                      });
-                    }}
-                  />
-                  <span>분</span>
-                </S.StopDurationFields>
-                {/* <small>입력하지 않으면 1시간으로 설정돼요.</small> */}
-              </div>
-            </S.StopEditorRow>
-            <S.StopEditorRow>
-              <span>이용 예정 교통</span>
-              <S.StopTransportField>
-                <StopTransportDropdown
-                  value={stop.transport ?? ""}
-                  defaultTransport={defaultTransport}
-                  onChange={(value) =>
-                    onUpdate({ transport: value || undefined })
-                  }
-                />
-                {leg && (
-                  <S.StopTransportNotice role="status" aria-live="polite">
-                    {transport === "대중교통(혼합)" ? (
-                      <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 2,
-                          flex: "0 0 auto",
-                        }}
-                      >
-                        <BusFront size={18} aria-hidden="true" />
-                        <TramFront size={18} aria-hidden="true" />
-                      </span>
-                    ) : (
-                      <TransportIcon size={18} aria-hidden="true" />
-                    )}
-                    <span>
-                      {transport || "여행 기본 교통"} · {travelTimeLabel}
-                    </span>
-                  </S.StopTransportNotice>
-                )}
-              </S.StopTransportField>
-            </S.StopEditorRow>
+            {editorFields}
           </S.StopEditor>
-        )}
+        ))}
         {!isEditMode && (
           <S.StopInformationCollapse
             data-open={expanded}
@@ -1805,6 +1917,20 @@ function ScheduleContent({
   const [scheduleError, setScheduleError] = useState("");
   const [editModeRequested, setIsEditMode] = useState(false);
   const isEditMode = canEditTrip && editModeRequested;
+  const isMobileViewport = React.useSyncExternalStore(
+    subscribeScheduleMobileViewport,
+    getScheduleMobileViewport,
+    () => false,
+  );
+  const mobileEditMode = isMobileViewport && isEditMode;
+  const [mobileMoveOpen, setMobileMoveOpen] = useState(false);
+  const [savedScheduleSignature, setSavedScheduleSignature] = useState(
+    () => scheduleEditSignature(days, stopsByDay),
+  );
+  const hasScheduleChanges =
+    isEditMode &&
+    scheduleEditSignature(days, stopsByDay) !== savedScheduleSignature;
+
   const [expandedStopId, setExpandedStopId] = useState<number | null>(null);
   const [selectedStopIds, setSelectedStopIds] = useState<number[]>([]);
   const [stopDeleteIds, setStopDeleteIds] = useState<number[] | null>(null);
@@ -1812,6 +1938,10 @@ function ScheduleContent({
   const [editMapFitVersion, setEditMapFitVersion] = useState(0);
   const editAllSnapshotRef = useRef<Record<number, Stop[]> | null>(null);
   const toggleStopSelection = (id: number) => {
+    if (mobileEditMode) {
+      setExpandedStopId(null);
+      setMobileMoveOpen(false);
+    }
     setSelectedStopIds((previous) =>
       previous.includes(id)
         ? previous.filter((value) => value !== id)
@@ -2001,6 +2131,10 @@ function ScheduleContent({
   const someStopsSelected = selectedStopCount > 0 && !allStopsSelected;
   const handleSelectAllStops = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!canEditTrip || !isEditMode) return;
+    if (mobileEditMode) {
+      setExpandedStopId(null);
+      setMobileMoveOpen(false);
+    }
     setSelectedStopIds(
       event.currentTarget.checked ? stops.map((stop) => stop.id) : [],
     );
@@ -2060,6 +2194,7 @@ function ScheduleContent({
 
   const handleCancelEdit = () => {
     if (scheduleSaveLock.current) return;
+    setMobileMoveOpen(false);
     setEditingStop(null);
     setIsPlaceModalOpen(false);
     setIsStopDeleteOpen(false);
@@ -2086,6 +2221,7 @@ function ScheduleContent({
 
   const toggleEditMode = () => {
     if (!canEditTrip) return;
+    setMobileMoveOpen(false);
     setExpandedStopId(null);
     setSelectedStopIds([]);
 
@@ -2106,6 +2242,7 @@ function ScheduleContent({
 
   const handleSave = async () => {
     if (!canEditTrip || !isEditMode || scheduleSaveLock.current) return;
+    setMobileMoveOpen(false);
     scheduleSaveLock.current = true;
     setScheduleSaving(true);
     setScheduleError("");
@@ -2134,6 +2271,7 @@ function ScheduleContent({
       );
       savedStopsRef.current = persisted;
       savedDaysRef.current = days;
+      setSavedScheduleSignature(scheduleEditSignature(days, persisted));
       setStopsByDay(persisted);
       window.dispatchEvent(new Event("routy:schedule-saved"));
 
@@ -2811,6 +2949,14 @@ function ScheduleContent({
                     $active={activeDayId === day.id}
                     onClick={() => {
                       if (day.id === activeDayId) return;
+                      if (mobileEditMode) {
+                        setExpandedStopId(null);
+                        setSelectedStopIds([]);
+                        setMobileMoveOpen(false);
+                        setActiveDayId(day.id);
+                        resetDrag();
+                        return;
+                      }
                       handleCancelEdit();
                       // Resolve by date after restoring the persisted day list.
                       setActiveDayId(
@@ -2922,67 +3068,24 @@ function ScheduleContent({
                       )}
                     </S.DesktopEditAction>
                   )}
-
                   {canEditTrip && (stops.length > 0 || isEditMode) && (
                     <S.MobileEditAction>
                       {isEditMode ? (
-                        <S.BatchActions>
-                          <S.BatchMoveDropdown>
-                            <Dropdown<string>
-                              label="이동"
-                              value=""
-                              trigger={null}
-                              disabled={
-                                selectedStopIds.length === 0 || days.length < 2
-                              }
-                              options={days
-                                .filter((day) => day.id !== activeDayId)
-                                .map((day) => ({
-                                  value: String(day.id),
-                                  label: `Day ${day.id} · ${day.date}`,
-                                }))}
-                              onChange={(value) =>
-                                moveSelectedStops(Number(value))
-                              }
-                            />
-                          </S.BatchMoveDropdown>
-                          <S.BatchButton
-                            type="button"
-                            $danger
-                            disabled={selectedStopIds.length === 0}
-                            onClick={deleteSelectedStops}
-                          >
-                            삭제
-                          </S.BatchButton>
-                          <S.CancelEditButton
-                            type="button"
-                            onClick={handleCancelEdit}
-                          >
-                            취소
-                          </S.CancelEditButton>
-                          <S.BatchButton
-                            className="add-place-action"
-                            type="button"
-                            onClick={openPlaceModal}
-                          >
-                            <Plus size={16} />
-                            <S.AddPlaceButtonLabel>
-                              <span className="desktop-label">
-                                장소 추가하기
-                              </span>
-                              <span className="compact-label">새 장소</span>
-                            </S.AddPlaceButtonLabel>
-                          </S.BatchButton>
-                        </S.BatchActions>
+                        <S.CancelEditButton
+                          type="button"
+                          data-cancel-edit="true"
+                          onClick={handleCancelEdit}
+                        >
+                          취소
+                        </S.CancelEditButton>
                       ) : (
                         <S.EditModeButton
                           type="button"
                           $active={false}
-                          disabled={!canEditTrip}
                           onClick={toggleEditMode}
                         >
                           <Pencil size={15} />
-                          편집하기
+                          편집
                         </S.EditModeButton>
                       )}
                     </S.MobileEditAction>
@@ -3023,7 +3126,7 @@ function ScheduleContent({
                           ? "가고 싶은 곳을 담아 오늘의 여행을 시작해요."
                           : "여행 멤버가 일정을 추가하면 여기에서 확인할 수 있어요."}
                       </S.Description>
-                      {canEditTrip && (
+                      {canEditTrip && !mobileEditMode && (
                         <S.AddButton type="button" onClick={openPlaceModal}>
                           <Plus size={22} aria-hidden="true" />
                           장소 추가
@@ -3037,6 +3140,7 @@ function ScheduleContent({
                       stop={stop}
                       index={index}
                       isEditMode={isEditMode}
+                      mobileEditMode={mobileEditMode}
                       previewOffset={getDragPreviewOffset(index)}
                       defaultTransport={modalDefaultTransport}
                       leg={routeLegs[index]}
@@ -3276,8 +3380,68 @@ function ScheduleContent({
       )}
 
       <S.MobileNavArea>
-        <MobileNav />
+        {mobileEditMode ? (
+          <MobileUpdate
+            selectedMode={mobileMoveOpen ? "move" : expandedStopId !== null ? "edit" : isStopDeleteOpen ? "delete" : null}
+            editDisabled={selectedStopCount !== 1}
+            moveDisabled={selectedStopCount === 0 || days.length < 2}
+            deleteDisabled={selectedStopCount === 0}
+            saveDisabled={!hasScheduleChanges}
+            busy={scheduleSaving}
+            onEdit={() => {
+              if (selectedStopCount !== 1) return;
+              setMobileMoveOpen(false);
+              const id = selectedStopIds[0];
+              setExpandedStopId((previous) => previous === id ? null : id);
+            }}
+            onMove={() => {
+              setExpandedStopId(null);
+              setMobileMoveOpen((previous) => !previous);
+            }}
+            onDelete={() => {
+              setExpandedStopId(null);
+              setMobileMoveOpen(false);
+              deleteSelectedStops();
+            }}
+            onAdd={() => {
+              setExpandedStopId(null);
+              setMobileMoveOpen(false);
+              openPlaceModal();
+            }}
+            onSave={() => {
+              if (hasScheduleChanges) void handleSave();
+            }}
+          />
+        ) : (
+          <MobileNav />
+        )}
       </S.MobileNavArea>
+
+      {mobileEditMode && (
+        <ScheduleBottomSheet
+          id="mobile-schedule-move-menu"
+          open={mobileMoveOpen}
+          title="이동할 날짜 선택"
+          onClose={() => setMobileMoveOpen(false)}
+        >
+          <p className="schedule-sheet-caption">선택한 일정 {selectedStopCount}개</p>
+          <div className="schedule-sheet-options">
+            {days.filter((day) => day.id !== activeDayId).map((day) => (
+              <button
+                className="schedule-sheet-option"
+                key={day.id}
+                type="button"
+                onClick={() => {
+                  moveSelectedStops(day.id);
+                  setMobileMoveOpen(false);
+                }}
+              >
+                Day {day.id} · {day.date}
+              </button>
+            ))}
+          </div>
+        </ScheduleBottomSheet>
+      )}
 
       {canEditTrip && editingStop && (
         <S.EditOverlay onClick={() => setEditingStop(null)}>
@@ -4105,6 +4269,83 @@ function ScheduleEditRouteMap({
         )}
       </MapViewport>
     </S.EditMapRoot>
+  );
+}
+
+function ScheduleBottomSheet({
+  id,
+  open,
+  title,
+  onClose,
+  children,
+}: {
+  id?: string;
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const [present, setPresent] = useState(open);
+  if (open && !present) setPresent(true);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!present || !dialog) return;
+
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
+  }, [present]);
+
+  useEffect(() => {
+    if (open || !present) return;
+    const timer = window.setTimeout(() => setPresent(false), 300);
+    return () => window.clearTimeout(timer);
+  }, [open, present]);
+
+  if (!present) return null;
+
+  return createPortal(
+    <S.ScheduleBottomSheetDialog
+      id={id}
+      ref={dialogRef}
+      data-open={open}
+      inert={!open}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (event.target === event.currentTarget &&
+            event.clientY < event.currentTarget.getBoundingClientRect().top) {
+          onClose();
+        }
+      }}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && !open) setPresent(false);
+      }}
+    >
+      <header className="schedule-sheet-heading">
+        <h2 id={titleId}>{title}</h2>
+        <button type="button" aria-label="닫기" onClick={onClose}>
+          <X size={22} aria-hidden="true" />
+        </button>
+      </header>
+      <div className="schedule-sheet-content">{children}</div>
+    </S.ScheduleBottomSheetDialog>,
+    document.body,
   );
 }
 

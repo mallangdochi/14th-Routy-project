@@ -62,7 +62,6 @@ export const Container = styled.div({
 
   "&[data-checklist=true]": {
     maxWidth: "none",
-    boxSizing: "border-box",
   },
 
   "& > header": {
@@ -269,7 +268,6 @@ export const TripTitleRow = styled.div({
 });
 
 export const TripTitle = styled.h1({
-  margin: 0,
   fontSize: "22px",
   fontWeight: 800,
   lineHeight: 1.3,
@@ -291,13 +289,10 @@ export const TripTitle = styled.h1({
 export const IconButton = styled.button({
   ...CENTERED_FLEX,
   padding: "4px",
-  border: "none",
-  backgroundColor: "transparent",
   color: "#222222",
 });
 
 export const TripDate = styled.p({
-  margin: 0,
   fontSize: "16px",
   color: "#444444",
 
@@ -369,7 +364,6 @@ export const MemberAdd = styled.button({
   width: "36px",
   height: "36px",
   marginLeft: "4px",
-  border: "none",
   borderRadius: "50%",
   backgroundColor: "#E7F4F3",
   color: "#075E61",
@@ -416,9 +410,6 @@ export const HeaderActions = styled.div({
       width: "28px",
       minWidth: "28px",
       minHeight: "28px",
-      padding: 0,
-      border: "none",
-      // backgroundColor: "transparent",
     },
 
     "& > button svg": {
@@ -441,7 +432,6 @@ export const PrimaryButton = styled.button({
   minWidth: 40,
   minHeight: "38px",
   padding: "0 16px",
-  border: "none",
   borderRadius: "7px",
   backgroundColor: "#004E52",
   color: "#FFFFFF",
@@ -557,9 +547,6 @@ export const MainTab = styled.button<{
 
   gap: "10px",
   height: "48px",
-
-  border: "none",
-  backgroundColor: "transparent",
 
   color: $active ? "#004F53" : "#30383A",
   fontSize: "16px",
@@ -838,16 +825,20 @@ export const ScheduleHeadingLeft = styled.div({
   },
 
   "@media (max-width: 767px)": {
-    gap: "5px",
-    flexWrap: "wrap",
+    flex: "1 1 0",
+    flexDirection: "column",
+    flexWrap: "nowrap",
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
+    gap: "6px",
     minWidth: 0,
 
-    h2: {
-      fontSize: "17px",
-    },
-
-    "& > span": {
-      fontSize: "11px",
+    h2: { fontSize: "17px" },
+    "& .date-wrapper": {
+      flexWrap: "wrap",
+      columnGap: "8px",
+      rowGap: "2px",
+      "& > span": { fontSize: "13px", whiteSpace: "nowrap" },
     },
   },
 });
@@ -1115,10 +1106,8 @@ export const DragHandle = styled.button({
   width: "18px",
   height: "34px",
 
-  border: "none",
   borderRadius: "5px",
 
-  backgroundColor: "transparent",
   color: "#A8B7BA",
 
   cursor: "grab",
@@ -1248,7 +1237,6 @@ export const StopCard = styled.div({
     gap: 0,
     padding: "130px 0 0",
     minHeight: "130px",
-    boxSizing: "border-box",
     border: 0,
     borderRadius: "16px",
     backgroundColor: "#173D3F",
@@ -1483,8 +1471,6 @@ export const MoreButton = styled.button({
   ...CENTERED_FLEX,
   width: "30px",
   height: "22px",
-  border: "none",
-  backgroundColor: "transparent",
   color: "#263536",
 
   "&:hover": {
@@ -1545,9 +1531,7 @@ export const ActionMenuButton = styled.button<{
   gap: "8px",
   width: "100%",
   padding: "9px 10px",
-  border: "none",
   borderRadius: "5px",
-  backgroundColor: "transparent",
   color: $danger ? "#D34A4A" : "#263536",
   fontSize: "12px",
   textAlign: "left",
@@ -1614,9 +1598,6 @@ export const AddFormHeading = styled.div({
 
   button: {
     display: "flex",
-    padding: 0,
-    border: "none",
-    backgroundColor: "transparent",
   },
 });
 
@@ -1984,13 +1965,11 @@ export const MobileFilterOption = styled.button<{
   width: "100%",
   minHeight: "38px",
   padding: "0 12px",
-  border: "none",
   backgroundColor: $active ? "#EAF7F6" : "#FFFFFF",
   color: "#000",
   fontSize: "12px",
   fontWeight: $active ? 700 : 500,
   textAlign: "left",
-  cursor: "pointer",
 
   "& svg": {
     flexShrink: 0,
@@ -2174,9 +2153,6 @@ export const MapZoomControls = styled.div({
     ...CENTERED_FLEX,
     width: "30px",
     height: "32px",
-    padding: 0,
-    border: "none",
-    backgroundColor: "transparent",
     color: "#233638",
 
     "&:hover": {
@@ -2224,7 +2200,6 @@ export const EditModalHeader = styled.div({
   justifyContent: "space-between",
 
   h3: {
-    margin: 0,
     fontSize: "19px",
     fontWeight: 700,
   },
@@ -2232,8 +2207,6 @@ export const EditModalHeader = styled.div({
   button: {
     display: "flex",
     padding: "4px",
-    border: "none",
-    backgroundColor: "transparent",
   },
 });
 
@@ -2351,7 +2324,6 @@ export const SaveEditButton = styled.button({
   gap: "4px",
   height: "30px",
   padding: "0 10px",
-  border: "none",
   borderRadius: "6px",
   backgroundColor: "#005259",
   color: "#FFFFFF",
@@ -2382,11 +2354,20 @@ export const MobileEditAction = styled.div({
 
   "@media (max-width: 767px)": {
     display: "flex",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    flex: "0 0 100%",
-    width: "100%",
-    minWidth: 0,
+    flex: "0 0 auto",
+    alignSelf: "flex-start",
+    marginLeft: "auto",
+    "& > button": {
+      minWidth: "54px",
+      minHeight: "40px",
+      height: "40px",
+      padding: "0 14px",
+      borderRadius: "9px",
+      fontSize: "12px",
+    },
+    '& > button[data-cancel-edit="true"]': {
+      backgroundColor: "#F3F8F8",
+    },
   },
 });
 
@@ -2665,16 +2646,14 @@ export const TripNameMenuItem = styled.button({
   gap: "12px",
   width: "100%",
   padding: "14px 12px",
-  border: "none",
   borderRadius: "10px",
-  backgroundColor: "transparent",
   color: "#203D40",
   fontSize: "16px",
   fontWeight: 500,
   textAlign: "left",
   transition: "background-color 160ms ease",
   "& svg": { flexShrink: 0 },
-  "&:disabled": { cursor: "not-allowed", opacity: 0.5 },
+  "&:disabled": { opacity: 0.5 },
   "&.trip-menu-delete": {
     color: "#C54848",
     borderTop: "1px solid #E2E6E9",
@@ -2715,14 +2694,11 @@ export const MobileNameDialog = styled.dialog(
       justifyContent: "space-between",
       gap: "12px",
     },
-    "& h2": { margin: 0, fontSize: "21px", fontWeight: 700 },
+    "& h2": { fontSize: "21px", fontWeight: 700 },
     "& button": {
-      font: "inherit",
-      border: 0,
       borderRadius: "10px",
       color: "#0D5357",
       backgroundColor: "#EDF5F2",
-      cursor: "pointer",
     },
     "& .name-sheet-close": {
       display: "inline-flex",
@@ -2730,7 +2706,6 @@ export const MobileNameDialog = styled.dialog(
       justifyContent: "center",
       width: "44px",
       height: "44px",
-      backgroundColor: "transparent",
     },
     "& .name-sheet-description": {
       margin: "8px 0 24px",
@@ -2763,7 +2738,6 @@ export const MobileNameDialog = styled.dialog(
       width: "44px",
       height: "44px",
       flexShrink: 0,
-      backgroundColor: "transparent",
       color: "#718596",
     },
     "& input": {
@@ -2775,7 +2749,6 @@ export const MobileNameDialog = styled.dialog(
       borderRadius: "10px",
       backgroundColor: "#FFFFFF",
       color: "#0D3E41",
-      font: "inherit",
       fontSize: "16px",
     },
     '& input[aria-invalid="true"]': { borderColor: "#C54848" },
@@ -2802,7 +2775,7 @@ export const MobileNameDialog = styled.dialog(
       backgroundColor: "#005358",
       color: "#FFFFFF",
     },
-    "& button:disabled": { opacity: 0.45, cursor: "not-allowed" },
+    "& button:disabled": { opacity: 0.45 },
     "& input:focus-visible": { outline: "none" },
     "& button:focus-visible": {
       outline: "2px solid #527F79",
@@ -2867,7 +2840,7 @@ export const TripDeleteDialog = styled.dialog(modalAnimation, {
   "&::backdrop": { backgroundColor: "rgba(13, 62, 65, .35)" },
   "& .trip-delete-content": { position: "relative", padding: "52px 26px 24px" },
   "& .trip-delete-handle": { display: "none" },
-  "& button:disabled": { opacity: 0.5, cursor: "not-allowed" },
+  "& button:disabled": { opacity: 0.5 },
   "& button:focus-visible": { outline: "2px solid #527F79", outlineOffset: 3 },
   "& .trip-delete-close": {
     position: "absolute",
@@ -2878,10 +2851,7 @@ export const TripDeleteDialog = styled.dialog(modalAnimation, {
     justifyContent: "center",
     width: 36,
     height: 36,
-    padding: 0,
-    border: 0,
     borderRadius: 8,
-    backgroundColor: "transparent",
     color: "#718596",
   },
   "& .trip-delete-heading": { display: "flex", alignItems: "center", gap: 12 },
@@ -2893,7 +2863,6 @@ export const TripDeleteDialog = styled.dialog(modalAnimation, {
     color: "#E34935",
   },
   "& h2": {
-    margin: 0,
     minWidth: 0,
     fontSize: 24,
     fontWeight: 700,
@@ -2907,7 +2876,6 @@ export const TripDeleteDialog = styled.dialog(modalAnimation, {
     overflowWrap: "anywhere",
   },
   "& .trip-delete-description": {
-    margin: 0,
     fontSize: 16,
     lineHeight: 1.6,
     color: "#596D75",
@@ -2920,7 +2888,6 @@ export const TripDeleteDialog = styled.dialog(modalAnimation, {
     color: "#D44332",
     fontSize: 14,
     lineHeight: 1.7,
-    "& p": { margin: 0 },
   },
   "& .trip-delete-error": {
     margin: "12px 0 0",
@@ -2938,7 +2905,6 @@ export const TripDeleteDialog = styled.dialog(modalAnimation, {
     minWidth: 0,
     minHeight: 50,
     padding: "12px 14px",
-    border: 0,
     borderRadius: 10,
     fontSize: 16,
     fontWeight: 600,
@@ -2996,7 +2962,6 @@ export const StopCheckbox = styled.input({
   appearance: "none",
   width: "22px",
   height: "22px",
-  margin: 0,
   border: "1.5px solid #718596",
   borderRadius: "5px",
   backgroundColor: "#FFF",
@@ -3040,7 +3005,6 @@ export const BatchActions = styled.div({
       gridColumn: "1 / -1",
       gridRow: "2",
       width: "100%",
-      boxSizing: "border-box",
     },
     "& > :not(.add-place-action)": {
       gridRow: "1",
@@ -3050,7 +3014,6 @@ export const BatchActions = styled.div({
     "&& .sort-trigger": {
       width: "100%",
       height: "100%",
-      boxSizing: "border-box",
     },
   },
 });
@@ -3241,6 +3204,72 @@ export const EditRouteFitButton = styled.button({
 
 // 기본 상태에서는 방문 순서 핀만 표시하고 hover/focus/tap 시 상세를 엽니다.
 
+const fullWidthScheduleSheet = {
+  position: "fixed",
+  inset: "auto 0 0",
+  width: "100%",
+  maxWidth: "none",
+  maxHeight: "calc(100dvh - 24px)",
+  overflowY: "auto",
+  overscrollBehavior: "contain",
+  borderRadius: "20px 20px 0 0",
+  padding:
+    "24px max(20px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left))",
+} as const;
+
+export const ScheduleBottomSheetDialog = styled.dialog(modalAnimation, {
+  ...fullWidthScheduleSheet,
+  border: 0,
+  backgroundColor: "#fff",
+  color: "#0D3E41",
+  boxShadow: "0 18px 60px rgba(13,62,65,.18)",
+  "&::backdrop": { backgroundColor: "rgba(13,35,39,.38)" },
+  "& .schedule-sheet-heading": {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "12px",
+  },
+  "& h2": { fontSize: "18px", fontWeight: 700, overflowWrap: "anywhere" },
+  "& .schedule-sheet-heading button": {
+    display: "grid",
+    placeItems: "center",
+    width: "44px",
+    height: "44px",
+    flexShrink: 0,
+    borderRadius: "8px",
+  },
+  "& .schedule-sheet-content": {
+    display: "grid",
+    gap: "16px",
+    marginTop: "12px",
+    fontSize: "14px",
+  },
+  "& .schedule-sheet-caption": { color: "#596D75" },
+  "& .schedule-sheet-options": { display: "grid", gap: "8px" },
+  "& .schedule-sheet-option": {
+    // minHeight: "44px",
+    padding: "12px",
+    borderRadius: "8px",
+    backgroundColor: "#F2FAF9",
+    textAlign: "left",
+    fontWeight: 600,
+  },
+  "& button:focus-visible": { outline: "2px solid #527F79", outlineOffset: 2 },
+  "& .schedule-sheet-content .picker-popup": {
+    position: "absolute",
+    inset: "calc(100% + 6px) 0 auto",
+    width: "100%",
+    margin: 0,
+    zIndex: 40,
+  },
+  "& .schedule-sheet-content [data-sheet-transport-options]": {
+    top: "auto",
+    bottom: "calc(100% + 6px)",
+    maxHeight: "180px",
+  },
+});
+
 export const SelectedStopDeleteDialog = styled.dialog({
   ...modalAnimation,
   position: "fixed",
@@ -3288,13 +3317,8 @@ export const SelectedStopDeleteDialog = styled.dialog({
     "& button.danger:hover": { backgroundColor: "#BE3B3B" },
   },
   "@media (max-width: 767px)": {
-    top: "auto",
-    bottom: 0,
-    width: "100%",
-    maxHeight: "calc(100dvh - 24px)",
+    ...fullWidthScheduleSheet,
     margin: 0,
-    borderRadius: "20px 20px 0 0",
-    padding: "24px 20px calc(24px + env(safe-area-inset-bottom))",
     "& h2": { fontSize: "18px" },
   },
 });
@@ -3315,7 +3339,6 @@ export const SelectAllRow = styled.label({
   minHeight: "40px",
   marginBottom: "10px",
   padding: "0 24px",
-  boxSizing: "border-box",
   color: "#0D3E41",
   fontSize: "16px",
   fontWeight: 600,
@@ -3360,11 +3383,7 @@ export const StopExpandTrigger = styled.button({
   zIndex: 1,
   width: "100%",
   height: "100%",
-  padding: 0,
-  border: 0,
   borderRadius: "inherit",
-  background: "transparent",
-  cursor: "pointer",
   "&:focus-visible": { outline: "2px solid #527F79", outlineOffset: 3 },
 });
 export const StopEditor = styled.div({
@@ -3393,22 +3412,6 @@ export const StopEditor = styled.div({
     lineHeight: 1.5,
   },
   "@media (max-width: 1023px)": { fontSize: "15px" },
-  "@media (max-width: 767px)": {
-    position: "absolute",
-    top: "100%",
-    left: 0,
-    right: 0,
-    width: "100%",
-    margin: 0,
-    boxSizing: "border-box",
-    padding: "16px",
-    gap: "16px",
-    fontSize: "14px",
-    border: 0,
-    borderTop: "1px solid #DCEBE9",
-    borderRadius: "0 0 16px 16px",
-    boxShadow: "0 10px 18px rgba(13,62,65,.12)",
-  },
 });
 export const StopEditorRow = styled.div({
   display: "grid",
@@ -3431,7 +3434,6 @@ export const StopTimePickerField = styled.div({
     minWidth: 0,
     minHeight: "50px",
     padding: "12px 14px",
-    boxSizing: "border-box",
     gap: "10px",
   },
   "&& .picker-time-value": { whiteSpace: "nowrap", flex: 1, minWidth: 0 },
@@ -3448,13 +3450,11 @@ export const StopDurationFields = styled.div({
     width: "100%",
     minWidth: 0,
     minHeight: "50px",
-    boxSizing: "border-box",
     padding: "12px",
     border: "1px solid #D4DFE5",
     borderRadius: "8px",
     backgroundColor: "#FFF",
     color: "#0D3E41",
-    font: "inherit",
   },
   "& input:focus-visible": { outline: "2px solid #527F79", outlineOffset: 2 },
   "@media (max-width: 767px)": { gap: "8px" },
@@ -3469,7 +3469,6 @@ export const StopTransportNotice = styled.div({
   gap: "8px",
   marginTop: "8px",
   minHeight: "42px",
-  boxSizing: "border-box",
   padding: "10px 12px",
   borderRadius: "8px",
   backgroundColor: "#E0F2EF",
@@ -3492,12 +3491,10 @@ export const StopTransportDropdownRoot = styled.div({
     width: "100%",
     minHeight: "50px",
     padding: "12px 14px",
-    boxSizing: "border-box",
     border: "1px solid #D4DFE5",
     borderRadius: "8px",
     backgroundColor: "#FFF",
     color: "#0D3E41",
-    font: "inherit",
     textAlign: "left",
     cursor: "pointer",
   },
@@ -3531,13 +3528,9 @@ export const StopTransportOptions = styled.div({
     width: "100%",
     minHeight: "44px",
     padding: "10px 12px",
-    border: 0,
     borderRadius: "6px",
-    backgroundColor: "transparent",
     color: "#0D3E41",
-    font: "inherit",
     textAlign: "left",
-    cursor: "pointer",
   },
   "& > button > span": { flex: 1 },
   "& > button > svg": { flexShrink: 0 },
@@ -3621,13 +3614,10 @@ export const StopLegInfo = styled.div({
   "& > svg, & .leg-icons": { flex: "0 0 auto" },
   "& .leg-icons": { display: "inline-flex", alignItems: "center", gap: "2px" },
   "& button": {
-    border: 0,
     padding: "3px 6px",
     borderRadius: "4px",
     backgroundColor: "#FFFFFF",
     color: "#0D3E41",
-    font: "inherit",
-    cursor: "pointer",
     textDecoration: "underline",
   },
   "& button:focus-visible": {
@@ -3636,7 +3626,6 @@ export const StopLegInfo = styled.div({
   },
   "@media (max-width: 767px)": { left: "34px", fontSize: "11px" },
 });
-
 
 // Normal flow lets the notice grow without overlapping cards at narrow widths.
 export const StopWalkingNotice = styled.div({
@@ -3647,7 +3636,6 @@ export const StopWalkingNotice = styled.div({
   marginBottom: "8px",
   gridColumn: "1 / -1",
   order: 3,
-  boxSizing: "border-box",
   minHeight: "80px",
   display: "grid",
   gridTemplateColumns: "22px minmax(0, 1fr) auto",
@@ -3716,24 +3704,24 @@ export const InformationStopCard = styled(StopCard)({
     gridAutoRows: "auto",
     columnGap: 10,
     rowGap: 0,
-    '& > button': { bottom: "auto", height: 124 },
+    "& > button": { bottom: "auto", height: 124 },
   },
   '&[data-info-open="true"]': {
     backgroundColor: "#F1F9F8",
     borderColor: "#00A1AA",
     boxShadow: "0 8px 18px rgba(13, 62, 65, 0.08)",
   },
-  '@media (min-width: 768px) and (max-width: 1023px)': {
+  "@media (min-width: 768px) and (max-width: 1023px)": {
     '&[data-edit-mode="false"]': {
       gridTemplateColumns: "42px 96px minmax(0, 1fr)",
       columnGap: 8,
     },
   },
-  '@media (max-width: 767px)': {
+  "@media (max-width: 767px)": {
     '&[data-edit-mode="false"]': {
       display: "block",
       padding: "130px 0 0",
-      '& > button': { height: 130 },
+      "& > button": { height: 130 },
     },
   },
 });
@@ -3742,18 +3730,17 @@ export const InformationTimeline = styled(Timeline)({
   '&[data-edit-mode="false"]': {
     alignItems: "flex-start",
     paddingTop: 49,
-    boxSizing: "border-box",
-    '&::before': { bottom: "auto", height: 62 },
-    '&::after': { top: 62 },
+    "&::before": { bottom: "auto", height: 62 },
+    "&::after": { top: 62 },
   },
-  '@media (max-width: 1023px)': {
+  "@media (max-width: 1023px)": {
     '&[data-edit-mode="false"]': { paddingTop: 49.5 },
   },
-  '@media (max-width: 767px)': {
+  "@media (max-width: 767px)": {
     '&[data-edit-mode="false"]': {
       paddingTop: 54,
-      '&::before': { height: 65 },
-      '&::after': { top: 65 },
+      "&::before": { height: 65 },
+      "&::after": { top: 65 },
     },
   },
 });
@@ -3762,14 +3749,11 @@ export const StopInformation = styled.div({
   ...dropdownAnimation,
   width: "100%",
   minWidth: 0,
-  boxSizing: "border-box",
   position: "relative",
   zIndex: 2,
   color: "#0D3E41",
   borderTop: "1px solid #DCE9E8",
-  marginTop: 0,
   cursor: "default",
-  "& dl": { margin: 0 },
   "& .place-info-row": {
     display: "grid",
     gridTemplateColumns: "112px minmax(0, 1fr)",
@@ -3783,17 +3767,27 @@ export const StopInformation = styled.div({
   "& .place-info-row:last-child": { borderBottom: 0 },
   "& dt": { display: "flex", alignItems: "center", gap: 12, fontWeight: 600 },
   "& dt svg": { flexShrink: 0 },
-  "& dd": { margin: 0, textAlign: "right", overflowWrap: "anywhere" },
-  "& a": { color: "inherit", textDecoration: "none" },
+  "& dd": { textAlign: "right", overflowWrap: "anywhere" },
   "& a:focus-visible": { outline: "2px solid #527F79", outlineOffset: 3 },
-  "& .place-info-status": { margin: "0 4px 12px", fontSize: 12, color: "#596D75" },
-  "& .place-info-status button": { marginLeft: 8, cursor: "pointer", color: "inherit" },
+  "& .place-info-status": {
+    margin: "0 4px 12px",
+    fontSize: 12,
+    color: "#596D75",
+  },
+  "& .place-info-status button": {
+    marginLeft: 8,
+    cursor: "pointer",
+  },
   "@media (max-width: 767px)": {
-    marginTop: 0,
     padding: "0 16px 4px",
     borderRadius: "0 0 16px 16px",
     backgroundColor: "#F1F9F8",
-    "& .place-info-row": { gridTemplateColumns: "88px minmax(0, 1fr)", gap: 10, padding: "12px 0", fontSize: 12 },
+    "& .place-info-row": {
+      gridTemplateColumns: "88px minmax(0, 1fr)",
+      gap: 10,
+      padding: "12px 0",
+      fontSize: 12,
+    },
     "& dt": { gap: 8 },
   },
 });
