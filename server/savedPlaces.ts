@@ -247,21 +247,29 @@ export async function addSavedPlace(
 ): Promise<SavedPlace> {
   const place = parsePlace(input);
 
-  const { error: insertError } = await supabase.from("saved_places").insert({
-    user_id: userId,
-    provider: place.provider,
-    place_id: place.placeId,
-    name: place.name,
-    category: place.category,
-    address: place.address,
-    description: place.description,
-    image_url: place.imageUrl,
-    latitude: place.latitude,
-    longitude: place.longitude,
-  });
+  const { data: inserted, error: insertError } = await supabase
+    .from("saved_places")
+    .insert({
+      user_id: userId,
+      provider: place.provider,
+      place_id: place.placeId,
+      name: place.name,
+      category: place.category,
+      address: place.address,
+      description: place.description,
+      image_url: place.imageUrl,
+      latitude: place.latitude,
+      longitude: place.longitude,
+    })
+    .select(SELECT_COLUMNS)
+    .single();
 
-  // 23505: 기본키 또는 UNIQUE 제약에 의한 중복.
-  if (insertError && insertError.code !== "23505") {
+  if (!insertError) {
+    return toSavedPlace(inserted as SavedPlaceRow);
+  }
+
+  // 중복 저장은 기존 행을 반환합니다.
+  if (insertError.code !== "23505") {
     throw insertError;
   }
 
