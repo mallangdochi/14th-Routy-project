@@ -28,7 +28,7 @@ export default async function handler(
 
   try {
     const supabase = createSupabaseServer(request, response);
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const { data: { user }, error: authError } = await supabase.getVerifiedReadUser();
 
     if (authError) {
       if (

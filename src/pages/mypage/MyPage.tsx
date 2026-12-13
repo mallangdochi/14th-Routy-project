@@ -17,6 +17,7 @@ import Settings, {
 } from "../../components/settings/settings";
 import Sidebar from "../../components/mysidebar/mysidebar";
 import Support from "../../components/support/support";
+import Scrollbar from "../../components/scrollbar/Scrollbar";
 import profileAvatar from "../../assets/profile.webp";
 import routyLogo from "../../assets/routy-logo.svg";
 import avatarP1 from "../../assets/profileAvatars/P1.webp";
@@ -977,7 +978,7 @@ export default function MyPage() {
   };
 
   return (
-    <S.PageLayout>
+    <S.PageLayout data-page={currentPage}>
       <S.MobileTopBar>
         <S.MobileTopBack
           type="button"
@@ -990,7 +991,9 @@ export default function MyPage() {
         >
           <ChevronLeft size={26} strokeWidth={1.8} aria-hidden="true" />
         </S.MobileTopBack>
-        <S.MobileTopLogo src={routyLogo} alt="Routy" />
+        <S.MobileHomeLink to="/" aria-label="Routy 메인페이지로 이동">
+          <S.MobileTopLogo src={routyLogo} alt="Routy" />
+        </S.MobileHomeLink>
         {isLoggedIn && (
           <S.MobileMenuToggle
             type="button"
@@ -1016,6 +1019,7 @@ export default function MyPage() {
         <S.SidebarShell
           id="mypage-sidebar"
           $open={isLoggedIn && isMobileMenuOpen}
+          inert={isMobileViewport && !isMobileMenuOpen}
         >
           <Sidebar
             profileImage={savedProfile.image}
@@ -1031,26 +1035,30 @@ export default function MyPage() {
         </S.SidebarShell>
       )}
 
-      <S.PageMain>
+      <S.PageMain
+        as={Scrollbar}
+        role="main"
+        data-page={currentPage}
+        data-mypage-scroll
+        style={{
+          minHeight: 0,
+          minWidth: 0,
+          overflowY:
+            isLoggedIn && isMobileViewport && isMobileMenuOpen
+              ? "hidden"
+              : "auto",
+        }}
+      >
         <S.MainInner>
           {(isLoggedIn || currentPage === "support") &&
             currentPage !== "settings" && (
               <S.PageHeader>
-                <S.PageTitle
-                  $green={
-                    currentPage === "profile" || currentPage === "support"
-                  }
-                >
-                  {title}
-                </S.PageTitle>
+                <S.PageTitle>{title}</S.PageTitle>
                 <S.PageDescription>{description}</S.PageDescription>
               </S.PageHeader>
             )}
 
-          <fieldset
-            disabled={saving}
-            style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
-          >
+          <fieldset disabled={saving}>
             {renderContent()}
           </fieldset>
         </S.MainInner>

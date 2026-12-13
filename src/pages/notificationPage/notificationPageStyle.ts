@@ -300,37 +300,69 @@ export const Main = styled.main({
   },
 
   "@media (min-width: 768px)": {
-    "& li > div[data-deletable='true']:has(> [data-expired-invite]) > div:has(> strong)": {
-      gridColumn: "2 / -1",
-    },
-    "& li > div[data-deletable='true']:has(> [data-expired-invite]) > [data-expired-invite]": {
-      gridColumn: 2,
-      gridRow: 3,
-    },
-    "& li > div[data-deletable='true']:has(> [data-expired-invite]) > button[data-desktop-delete]": {
-      gridRow: 3,
-      alignSelf: "end",
-    },
-    "& li > div[data-deletable='true'] > div:has(> button[data-primary='true'])": {
-      paddingRight: "calc(40px + var(--space-2, 8px))",
-      boxSizing: "border-box",
-    },
+    "& li > div[data-deletable='true']:has(> [data-expired-invite]) > div:has(> strong)":
+      {
+        gridColumn: "2 / -1",
+      },
+    "& li > div[data-deletable='true']:has(> [data-expired-invite]) > [data-expired-invite]":
+      {
+        gridColumn: 2,
+        gridRow: 3,
+      },
+    "& li > div[data-deletable='true']:has(> [data-expired-invite]) > button[data-desktop-delete]":
+      {
+        gridRow: 3,
+        alignSelf: "end",
+      },
+    "& li > div[data-deletable='true'] > div:has(> button[data-primary='true'])":
+      {
+        paddingRight: "calc(40px + var(--space-2, 8px))",
+        boxSizing: "border-box",
+      },
 
-    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > div:first-of-type": {
-      gridRow: "1 / span 2",
-    },
+    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > div:first-of-type":
+      {
+        gridRow: "1 / span 2",
+      },
 
-    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > div:has(> strong)": {
-      gridColumn: "2",
-    },
+    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > div:has(> strong)":
+      {
+        gridColumn: "2",
+      },
 
-    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > button[data-desktop-delete]": {
-      position: "static",
-      gridColumn: 3,
-      gridRow: 2,
-      justifySelf: "end",
-      alignSelf: "end",
-    },
+    // "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > button[data-desktop-delete]": {
+    //   position: "static",
+    //   gridColumn: 3,
+    //   gridRow: 2,
+    //   justifySelf: "end",
+    //   alignSelf: "end",
+    // },
+    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])) > button[data-desktop-delete]":
+      {
+        position: "absolute",
+        top: "auto",
+        right: 16,
+        bottom: 16,
+        gridColumn: "auto",
+        gridRow: "auto",
+        transform: "none",
+      },
+
+    // 승인/거절 완료: 시간 아래 최소 간격을 확보하고 내용에 따라 자연스럽게 확장.
+    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])):not(:has(> [data-expired-invite])) > div:has(> strong)":
+      {
+        gridRow: 2,
+        alignSelf: "start",
+      },
+    "& li > div[data-deletable='true']:not(:has(> div > button[data-primary='true'])):not(:has(> [data-expired-invite])) > button[data-desktop-delete]":
+      {
+        position: "static",
+        gridColumn: 3,
+        gridRow: 2,
+        justifySelf: "end",
+        alignSelf: "end",
+        marginTop: "var(--space-4, 16px)",
+      },
   },
 
   "@media (min-width: 768px) and (max-width: 1023px)": {

@@ -46,7 +46,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (hasDates && (!isDateList(input.dates) || !isDateList(input.expectedDates)))
       return res.status(400).json({ message: "여행 날짜 정보를 확인해주세요." });
     const db = createSupabaseServer(req, res);
-    const { data: { user }, error: authError } = await db.auth.getUser();
+    const { data: { user }, error: authError } = await (
+      req.method === "GET" ? db.getVerifiedReadUser() : db.auth.getUser()
+    );
     if (authError || !user) return res.status(401).json({ message: "로그인이 필요합니다." });
     const { data, error } = hasDates
       ? await db.rpc("routy_schedule_with_days", {

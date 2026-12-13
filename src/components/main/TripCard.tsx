@@ -1,13 +1,18 @@
 import { CalendarDays, MoreVertical, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import TripRoleBadge from "./TripRoleBadge";
-import {
-  tripStatusColors,
-  // type TripPermission,
-} from "../../utils/tripPermissions";
-// import { useEffect, useState } from "react";
-// import { CalendarDays, MapPin } from "lucide-react";
+import { tripStatusColors } from "../../utils/tripPermissions";
 import defaultTripImage from "../../assets/where.webp";
+import profile1 from "../../assets/profileAvatars/P1.webp";
+import profile2 from "../../assets/profileAvatars/P2.webp";
+import profile3 from "../../assets/profileAvatars/P3.webp";
+import profile7 from "../../assets/profileAvatars/P7.webp";
+import profile8 from "../../assets/profileAvatars/P8.webp";
+import profile9 from "../../assets/profileAvatars/P9.webp";
+import profile10 from "../../assets/profileAvatars/p10.webp";
+import profile11 from "../../assets/profileAvatars/P11.webp";
+import profile12 from "../../assets/profileAvatars/P12.webp";
+import profile13 from "../../assets/profileAvatars/P13.webp";
 
 import type { Trip, TripStatus } from "../../data/trips";
 import { getTripBudget, type BudgetSnapshot } from "../../api/tripBudget";
@@ -29,16 +34,6 @@ interface TripCardProps {
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
 }
-
-// type TripMenuAction = "" | "edit" | "delete";
-
-// const tripMenuOptions: {
-//   value: TripMenuAction;
-//   label: string;
-// }[] = [
-//   { value: "edit", label: "여행 수정" },
-//   { value: "delete", label: "여행 삭제" },
-// ];
 
 const statusLabels: Record<TripStatus, string> = {
   PLANNING: "계획중",
@@ -191,6 +186,71 @@ function CompletedTripSummary({ tripId }: { tripId: string }) {
   );
 }
 
+// Schedule.tsx와 동일하게 DB의 default:P* 값을 실제 이미지 주소로 변환합니다.
+const DEFAULT_PROFILE_IMAGES: Record<string, string> = {
+  P1: profile1,
+  P2: profile2,
+  P3: profile3,
+  P7: profile7,
+  P8: profile8,
+  P9: profile9,
+  P10: profile10,
+  P11: profile11,
+  P12: profile12,
+  P13: profile13,
+};
+
+const DEFAULT_PROFILE_CHOICES = Object.values(DEFAULT_PROFILE_IMAGES);
+
+function resolveMemberAvatar(value: string | null | undefined): string {
+  const avatarUrl = value?.trim() || "";
+  if (avatarUrl.startsWith("default:")) {
+    return DEFAULT_PROFILE_IMAGES[avatarUrl.slice(8).toUpperCase()] || "";
+  }
+  return avatarUrl;
+}
+
+// 저장된 프로필 이미지가 없는 경우에만 참여자 ID로 기본 이미지를 선택합니다.
+function getDefaultProfileImage(id: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < id.length; i += 1) {
+    hash = Math.imul(hash ^ id.charCodeAt(i), 16777619);
+  }
+  return (
+    DEFAULT_PROFILE_CHOICES[(hash >>> 0) % DEFAULT_PROFILE_CHOICES.length] ??
+    profile1
+  );
+}
+
+function TripParticipantAvatar({
+  participant,
+}: {
+  participant: TripCardParticipant;
+}) {
+  const defaultProfileImage = getDefaultProfileImage(participant.id);
+  const avatarUrl = resolveMemberAvatar(participant.avatarUrl);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imageSource =
+    avatarUrl && failedUrl !== avatarUrl ? avatarUrl : defaultProfileImage;
+
+  return (
+    <span
+      className="trip-member-avatar"
+      title={participant.name?.trim() || "참여자"}
+    >
+      <img
+        key={imageSource}
+        src={imageSource}
+        alt=""
+        loading="lazy"
+        onError={() => {
+          if (imageSource !== defaultProfileImage) setFailedUrl(avatarUrl);
+        }}
+      />
+    </span>
+  );
+}
+
 export default function TripCard({
   trip,
   view,
@@ -255,8 +315,18 @@ export default function TripCard({
     error?: string;
   } | null>(null);
 
+  // 상위 페이지가 참여자 이름/ID만 전달하더라도 실제 프로필을 조회합니다.
+  const missingAvatarIds = (suppliedParticipants ?? [])
+    .filter((participant) => !participant.avatarUrl?.trim())
+    .map((participant) => participant.id)
+    .sort()
+    .join(",");
+  const participantLookupKey = !suppliedParticipants?.length
+    ? "all"
+    : missingAvatarIds || null;
+
   useEffect(() => {
-    if (suppliedParticipants !== undefined) return;
+    if (participantLookupKey === null) return;
     const controller = new AbortController();
     const query = new URLSearchParams({
       operation: "participants",
@@ -302,11 +372,10 @@ export default function TripCard({
           unique.set(value.userId, {
             id: value.userId,
             name: value.nickname,
+            // 권한과 관계없이 서버가 제공한 실제 프로필 이미지를 우선 사용합니다.
             avatarUrl:
-              value.permission !== "viewer" &&
-              "avatarUrl" in value &&
-              typeof value.avatarUrl === "string"
-                ? value.avatarUrl
+              "avatarUrl" in value && typeof value.avatarUrl === "string"
+                ? value.avatarUrl.trim() || null
                 : null,
           });
         }
@@ -327,15 +396,27 @@ export default function TripCard({
         }
       });
     return () => controller.abort();
-  }, [trip.id, suppliedParticipants]);
+  }, [trip.id, participantLookupKey]);
 
   const currentMembers = memberResult?.tripId === trip.id ? memberResult : null;
-  const participants =
-    suppliedParticipants ?? currentMembers?.participants ?? [];
+  const fetchedParticipants = currentMembers?.participants ?? [];
+  const fetchedById = new Map(
+    fetchedParticipants.map((item) => [item.id, item]),
+  );
+  const participants = suppliedParticipants?.length
+    ? suppliedParticipants.map((participant) => ({
+        ...participant,
+        avatarUrl:
+          participant.avatarUrl?.trim() ||
+          fetchedById.get(participant.id)?.avatarUrl ||
+          null,
+      }))
+    : fetchedParticipants;
   const membersLoading =
-    suppliedParticipants === undefined && currentMembers === null;
-  const membersError =
-    suppliedParticipants === undefined ? currentMembers?.error : undefined;
+    !suppliedParticipants?.length && currentMembers === null;
+  const membersError = !suppliedParticipants?.length
+    ? currentMembers?.error
+    : undefined;
   const totalParticipants = Math.max(
     participants.length,
     typeof participantCount === "number" && Number.isFinite(participantCount)
@@ -471,21 +552,10 @@ export default function TripCard({
               {visibleParticipants.length > 0 && (
                 <div className="trip-member-avatars" aria-hidden="true">
                   {visibleParticipants.map((participant) => (
-                    <span className="trip-member-avatar" key={participant.id}>
-                      <span>
-                        {participant.name?.trim().slice(0, 1) || <Users />}
-                      </span>
-                      {participant.avatarUrl && (
-                        <img
-                          src={participant.avatarUrl}
-                          alt=""
-                          loading="lazy"
-                          onError={(event) => {
-                            event.currentTarget.style.display = "none";
-                          }}
-                        />
-                      )}
-                    </span>
+                    <TripParticipantAvatar
+                      key={participant.id}
+                      participant={participant}
+                    />
                   ))}
                 </div>
               )}

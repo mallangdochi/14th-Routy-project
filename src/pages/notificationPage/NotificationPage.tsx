@@ -54,15 +54,20 @@ export default function NotificationPage() {
       void refreshNotifications();
     },
     onDecision: async (item, decision) => {
+      const requestId = item.requestId;
+      if (!requestId) {
+        throw new Error("승인 요청 ID를 확인하지 못했습니다.");
+      }
+
       const result = await decideTripJoinRequest(
         item.tripId,
-        item.id,
+        requestId,
         decision === "approved",
       );
 
       if (
         result.tripId !== item.tripId ||
-        result.requestId !== item.id ||
+        result.requestId !== requestId ||
         result.status !== decision
       ) {
         throw new Error("승인 처리 결과를 확인하지 못했습니다.");

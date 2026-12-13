@@ -172,5 +172,29 @@ export function createSupabaseServer(
     return result;
   };
 
-  return client;
+  return Object.assign(client, {
+    async getVerifiedReadUser() {
+      if (
+        process.env.ROUTY_USE_VERIFIED_READ_CLAIMS !== "true" ||
+        isLoginAttempt ||
+        !session ||
+        !("getClaims" in client.auth) ||
+        typeof client.auth.getClaims !== "function"
+      ) {
+        return client.auth.getUser();
+      }
+
+      const { data, error } = await client.auth.getClaims();
+      const userId = data?.claims.sub;
+      if (error || !userId || userId !== session.userId) {
+        return client.auth.getUser();
+      }
+
+      if (session.remember) {
+        writeAppSession(response, userId, true);
+      }
+
+      return { data: { user: { id: userId } }, error: null };
+    },
+  });
 }

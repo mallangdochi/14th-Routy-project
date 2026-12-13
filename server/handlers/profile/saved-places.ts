@@ -99,7 +99,9 @@ export default async function handler(
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await (
+      method === "GET" ? supabase.getVerifiedReadUser() : supabase.auth.getUser()
+    );
 
     if (authError || !user) {
       return response.status(401).json({ message: "로그인 후 이용해 주세요." });
