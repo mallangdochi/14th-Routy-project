@@ -11,7 +11,7 @@ export default async function handler(
   response: VercelResponse,
 ) {
   response.setHeader("Cache-Control", "private, no-store");
-  response.setHeader("X-Routy-Trip-List-Version", "shared-roles-v2");
+  response.setHeader("X-Routy-Trip-List-Version", "shared-roles-v3");
 
   if (request.method !== "GET") {
     response.setHeader("Allow", "GET");
@@ -23,11 +23,13 @@ export default async function handler(
 
   try {
     const supabase = createSupabaseServer(request, response);
+    const startedAt = performance.now();
 
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser();
+    } = await supabase.getVerifiedReadUser();
+    const authenticatedAt = performance.now();
 
     if (authError) {
       if (
@@ -53,6 +55,11 @@ export default async function handler(
     }
 
     const { data, error } = await supabase.rpc("routy_my_trips");
+    const finishedAt = performance.now();
+    response.setHeader(
+      "Server-Timing",
+      `auth;dur=${(authenticatedAt - startedAt).toFixed(1)}, rpc;dur=${(finishedAt - authenticatedAt).toFixed(1)}`,
+    );
 
     if (error) {
       console.error("Trip list error:", {
