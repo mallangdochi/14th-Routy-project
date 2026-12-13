@@ -2366,7 +2366,7 @@ export const MobileEditAction = styled.div({
       fontSize: "12px",
     },
     '& > button[data-cancel-edit="true"]': {
-      backgroundColor: "#F3F8F8",
+      backgroundColor: "var(--color-background)",
     },
   },
 });
@@ -3248,7 +3248,7 @@ export const ScheduleBottomSheetDialog = styled.dialog(modalAnimation, {
   "& .schedule-sheet-caption": { color: "#596D75" },
   "& .schedule-sheet-options": { display: "grid", gap: "8px" },
   "& .schedule-sheet-option": {
-    // minHeight: "44px",
+    minHeight: "44px",
     padding: "12px",
     borderRadius: "8px",
     backgroundColor: "#F2FAF9",
