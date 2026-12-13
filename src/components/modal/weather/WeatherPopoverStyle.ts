@@ -19,12 +19,6 @@ export const Trigger = styled.button({
     outline: "2px solid #527f79",
     outlineOffset: 4,
   },
-
-  "@media (max-width: 767px)": {
-    fontSize: 14,
-    minHeight: 44,
-    gap: 6,
-  },
 });
 
 export const Layer = styled.div({
