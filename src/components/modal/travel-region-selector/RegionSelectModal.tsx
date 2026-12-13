@@ -8,8 +8,13 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, Circle, MapPin, Search, X } from "lucide-react";
+import { loadKakaoMaps } from "../../../api/kakao/kakaoSdk";
 import { RegionSelectStyle } from "./regionSelectStyle";
-import type { TravelRegion } from "../../../data/regions";
+import {
+  filterRegions,
+  REGIONS,
+  type TravelRegion,
+} from "../../../data/regions";
 import TourRegionThumbnail from "../../tour/TourRegionThumbnail.tsx";
 function subscribeMobile(listener: () => void) {
   const media = window.matchMedia("(max-width: 767px)");
@@ -87,8 +92,13 @@ function RegionSelectContent({
     response.search === searchRegions;
   const hasQuery = query.trim().length > 0;
   const loading = hasQuery && !responseMatches;
-  const error = hasQuery && responseMatches ? response.error : "";
-  const results = hasQuery && responseMatches ? response.results : [];
+  const remoteResults = hasQuery && responseMatches ? response.results : [];
+  const results =
+    hasQuery && responseMatches && remoteResults.length === 0
+      ? filterRegions(REGIONS, query)
+      : remoteResults;
+  const error =
+    hasQuery && responseMatches && results.length === 0 ? response.error : "";
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
@@ -160,33 +170,6 @@ function RegionSelectContent({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        // onKeyDown={(event) => {
-        //   if (event.key === "Escape") {
-        //     event.preventDefault();
-        //     event.stopPropagation();
-        //     if (isMobile && view === "map") showSearch();
-        //     else onClose();
-        //     return;
-        //   }
-        //   if (event.key !== "Tab") return;
-        //   const nodes = Array.from(
-        //     dialogRef.current?.querySelectorAll<HTMLElement>(
-        //       'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]',
-        //     ) ?? [],
-        //   ).filter(
-        //     (node) =>
-        //       node.getClientRects().length > 0 && !node.closest("[inert]"),
-        //   );
-        //   const first = nodes[0];
-        //   const last = nodes[nodes.length - 1];
-        //   if (event.shiftKey && document.activeElement === first) {
-        //     event.preventDefault();
-        //     last?.focus();
-        //   } else if (!event.shiftKey && document.activeElement === last) {
-        //     event.preventDefault();
-        //     first?.focus();
-        //   }
-        // }}
         onKeyDown={(event) => {
           if (
             !isOpen ||
@@ -364,13 +347,17 @@ function RegionSelectContent({
                   selectedRegion: selected,
                   onSelectRegion: setSelected,
                 })
+              ) : selected ? (
+                <RegionMapPreview
+                  key={selected.id}
+                  name={selected.name}
+                  latitude={selected.latitude}
+                  longitude={selected.longitude}
+                />
               ) : (
                 <div className="map-placeholder">
                   <MapPin size={40} aria-hidden="true" />
-                  <strong>
-                    {selected?.name ?? "여행할 지역을 선택해주세요"}
-                  </strong>
-                  <span>지도 미리보기 준비 중</span>
+                  <strong>여행할 지역을 선택해주세요</strong>
                 </div>
               ))}
           </section>
@@ -384,12 +371,7 @@ function RegionSelectContent({
               {selected?.name ?? "아직 선택한 지역이 없어요"}
             </strong>
           </div>
-          {/* {isMobile && view === "map" && (
-            <button type="button" className="search-again" onClick={showSearch}>
-              <ChevronLeft size={16} aria-hidden="true" />
-              지역 다시 검색
-            </button>
-          )} */}
+
           <div className="footer-actions">
             <button type="button" className="cancel-button" onClick={onClose}>
               취소
@@ -417,5 +399,135 @@ function RegionSelectContent({
       </div>
     </RegionSelectStyle>,
     document.body,
+  );
+}
+
+type RegionMapProps = Pick<TravelRegion, "name" | "latitude" | "longitude">;
+type LoadedMaps = Awaited<ReturnType<typeof loadKakaoMaps>>;
+type RegionMapSdk = LoadedMaps & {
+  Marker: new (options: {
+    map: InstanceType<LoadedMaps["Map"]>;
+    position: InstanceType<LoadedMaps["LatLng"]>;
+    title: string;
+  }) => { setMap: (map: null) => void };
+  services: {
+    Status: { OK: string };
+    AnalyzeType: { EXACT: "exact" };
+    Geocoder: new () => {
+      addressSearch: (
+        name: string,
+        callback: (results: { x: string; y: string }[], status: string) => void,
+        options: { analyze_type: "exact" },
+      ) => void;
+    };
+  };
+};
+
+function validCoordinates(latitude: unknown, longitude: unknown) {
+  return (
+    typeof latitude === "number" &&
+    typeof longitude === "number" &&
+    Math.abs(latitude) <= 90 &&
+    Math.abs(longitude) <= 180
+  );
+}
+
+function findRegionMapCenter(maps: RegionMapSdk, name: string) {
+  return new Promise<InstanceType<LoadedMaps["LatLng"]>>((resolve, reject) => {
+    new maps.services.Geocoder().addressSearch(
+      name,
+      (results, status) => {
+        const result = results?.[0];
+        const latitude = result?.y?.trim() ? Number(result.y) : NaN;
+        const longitude = result?.x?.trim() ? Number(result.x) : NaN;
+
+        if (
+          status !== maps.services.Status.OK ||
+          results?.length !== 1 ||
+          !validCoordinates(latitude, longitude)
+        ) {
+          reject(new Error("이 지역의 지도 위치를 찾지 못했어요."));
+          return;
+        }
+
+        resolve(new maps.LatLng(latitude, longitude));
+      },
+      { analyze_type: maps.services.AnalyzeType.EXACT },
+    );
+  });
+}
+
+function RegionMapPreview({ name, latitude, longitude }: RegionMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [message, setMessage] = useState("지도를 불러오고 있어요.");
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let active = true;
+    let observer: ResizeObserver | undefined;
+    let marker: InstanceType<RegionMapSdk["Marker"]> | undefined;
+    setMessage("지도를 불러오고 있어요.");
+
+    void (async () => {
+      try {
+        const maps = (await loadKakaoMaps()) as RegionMapSdk;
+        if (!active) return;
+
+        const center =
+          latitude !== undefined &&
+          longitude !== undefined &&
+          validCoordinates(latitude, longitude)
+            ? new maps.LatLng(latitude, longitude)
+            : await findRegionMapCenter(maps, name);
+
+        if (!active) return;
+
+        const map = new maps.Map(container, { center, level: 8 });
+        marker = new maps.Marker({ map, position: center, title: name });
+        observer = new ResizeObserver(() => map.relayout());
+        observer.observe(container);
+        setMessage("");
+      } catch (error) {
+        if (active) {
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : "지도를 불러오지 못했어요.",
+          );
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+      observer?.disconnect();
+      marker?.setMap(null);
+      container.replaceChildren();
+    };
+  }, [name, latitude, longitude]);
+
+  return (
+    <div style={{ position: "relative" }}>
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label={`${name} 카카오 지도`}
+        aria-hidden={Boolean(message)}
+        style={{ position: "absolute", inset: 0 }}
+      />
+      {message && (
+        <div
+          className="map-placeholder"
+          role="status"
+          style={{ position: "absolute", inset: 0 }}
+        >
+          <MapPin size={40} aria-hidden="true" />
+          <strong>{name}</strong>
+          <span>{message}</span>
+        </div>
+      )}
+    </div>
   );
 }
