@@ -1,4 +1,5 @@
 import { getKakaoMapKey } from "../../../api/kakao/kakaoSdk";
+import { REGIONS } from "../../../data/regions";
 
 export type Coordinates = {
   latitude: number;
@@ -160,6 +161,21 @@ function normalizeRegion(value: string) {
     .replace(/시$/, "");
 }
 
+const provinceAliases = new Map(
+  REGIONS.filter(
+    ({ id, memberRegionIds }) => !id.includes("-") && !memberRegionIds?.length,
+  ).flatMap(({ name, keywords = [] }) =>
+    [name, ...keywords].map(
+      (alias) => [normalizeRegion(alias), normalizeRegion(name)] as const,
+    ),
+  ),
+);
+
+function normalizeProvince(value: string) {
+  const normalized = normalizeRegion(value);
+  return provinceAliases.get(normalized) ?? normalized;
+}
+
 export async function resolveRegionCoordinates(
   locationName: string,
   signal?: AbortSignal,
@@ -221,7 +237,11 @@ export async function resolveRegionCoordinates(
           return;
         }
 
-        const requestedParts = region.split(" ").map(normalizeRegion);
+        const requestedParts = region
+          .split(" ")
+          .map((part, index) =>
+            index === 0 ? normalizeProvince(part) : normalizeRegion(part),
+          );
 
         // 같은 이름의 다른 도시 결과가 선택되지 않도록
         // 요청한 행정구역이 모두 일치하는 결과만 사용합니다.
@@ -229,14 +249,16 @@ export async function resolveRegionCoordinates(
           if (!result.address) return false;
 
           const addressParts = [
-            result.address.region_1depth_name,
             ...result.address.region_2depth_name.split(" "),
             result.address.region_3depth_name,
           ]
             .filter(Boolean)
             .map(normalizeRegion);
 
-          return requestedParts.every((part) => addressParts.includes(part));
+          const province = normalizeProvince(result.address.region_1depth_name);
+          return requestedParts.every((part, index) =>
+            (index === 0 && part === province) || addressParts.includes(part),
+          );
         });
 
         const coordinates = matches

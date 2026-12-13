@@ -288,7 +288,6 @@ export default function MyTripsPage() {
               ? {
                   display: "grid",
                   placeItems: "center",
-                  boxSizing: "border-box",
                 }
               : undefined
           }

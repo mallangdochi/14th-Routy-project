@@ -307,6 +307,17 @@ export const MemberList = styled.div({
   display: "flex",
   alignItems: "center",
   paddingLeft: "4px",
+
+  "& > button > .avatars": {
+    gap: 0,
+  },
+  "& > button > .avatars > span": {
+    boxSizing: "border-box",
+    border: "2px solid #fff",
+  },
+  "& > button > .avatars > span + span": {
+    marginInlineStart: "-9px",
+  },
 });
 
 export const MemberAvatar = styled.div({
