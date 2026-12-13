@@ -991,7 +991,9 @@ export default function MyPage() {
         >
           <ChevronLeft size={26} strokeWidth={1.8} aria-hidden="true" />
         </S.MobileTopBack>
-        <S.MobileTopLogo src={routyLogo} alt="Routy" />
+        <S.MobileHomeLink to="/" aria-label="Routy 메인페이지로 이동">
+          <S.MobileTopLogo src={routyLogo} alt="Routy" />
+        </S.MobileHomeLink>
         {isLoggedIn && (
           <S.MobileMenuToggle
             type="button"
@@ -1017,6 +1019,7 @@ export default function MyPage() {
         <S.SidebarShell
           id="mypage-sidebar"
           $open={isLoggedIn && isMobileMenuOpen}
+          inert={isMobileViewport && !isMobileMenuOpen}
         >
           <Sidebar
             profileImage={savedProfile.image}
@@ -1055,10 +1058,7 @@ export default function MyPage() {
               </S.PageHeader>
             )}
 
-          <fieldset
-            disabled={saving}
-            style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
-          >
+          <fieldset disabled={saving}>
             {renderContent()}
           </fieldset>
         </S.MainInner>

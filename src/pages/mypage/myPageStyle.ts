@@ -1,5 +1,6 @@
 import { keyframes } from "@emotion/react";
 import styled from "@emotion/styled";
+import { Link } from "react-router";
 
 const green = "var(--color-primary, #0b444e)";
 const navy = "#172C40";
@@ -8,7 +9,7 @@ const muted = "#75899C";
 export const MobileTopBar = styled.header({
   display: "none",
 
-  "@media (max-width: 760px)": {
+  "@media (max-width: 767px)": {
     position: "sticky",
     top: 0,
     zIndex: 50,
@@ -30,11 +31,19 @@ export const MobileTopBack = styled.button({
   color: "#111827",
 });
 
+export const MobileHomeLink = styled(Link)({
+  justifySelf: "center",
+
+  "&:focus-visible": {
+    outline: "2px solid #527F79",
+    outlineOffset: 4,
+  },
+});
+
 export const MobileTopLogo = styled.img({
   width: 96,
   maxHeight: 42,
   objectFit: "contain",
-  justifySelf: "center",
 });
 
 export const MobileMenuToggle = styled.button({
@@ -47,68 +56,9 @@ export const MobileMenuToggle = styled.button({
   color: "#111827",
 });
 
-// export const MobileDrawerBackdrop = styled.div<{
-//   $open: boolean;
-//   $animate?: boolean;
-// }>(({ $open, $animate = false }) => ({
-//   display: "none",
-
-//     "@media (max-width: 760px)": {
-//       display: "block",
-//       position: "fixed",
-//       inset: 0,
-//       zIndex: 89,
-//       backgroundColor: "rgba(9, 24, 35, 0.42)",
-//       opacity: $open ? 1 : 0,
-//       visibility: $open ? "visible" : "hidden",
-//       pointerEvents: $open ? "auto" : "none",
-//       transition: $open
-//         ? "opacity 220ms ease, visibility 0s"
-//         : "opacity 220ms ease, visibility 0s linear 220ms",
-//     },
-//   }),
-// );
-
-// export const SidebarShell = styled.div<{ $open: boolean }>(({ $open }) => ({
-//   width: 230,
-//   flexShrink: 0,
-
-//   "@media (min-width: 761px) and (max-width: 1199px)": {
-//     width: 200,
-//     "& > aside": {
-//       width: 200,
-//       minWidth: 200,
-//       paddingLeft: 12,
-//       paddingRight: 12,
-//     },
-//   },
-
-//   "@media (max-width: 760px)": {
-//     position: "fixed",
-//     inset: "0 0 0 auto",
-//     zIndex: 90,
-//     width: 250,
-//     maxWidth: "84vw",
-//     height: "100dvh",
-//     visibility: $open ? "visible" : "hidden",
-//     transform: $open ? "translateX(0)" : "translateX(100%)",
-//     transition: $open
-//       ? "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s"
-//       : "transform 230ms ease-in, visibility 0s linear 230ms",
-//     boxShadow: $open ? "-4px 0 18px rgba(0, 0, 0, 0.16)" : "none",
-
-//     "& > aside": {
-//       width: "100%",
-//       minWidth: 0,
-//       height: "100dvh",
-//     },
-//   },
-// }));
-
 export const MobileDrawerBackdrop = styled.div<{
   $open: boolean;
-  $animate?: boolean;
-}>(({ $open, $animate = false }) => ({
+}>(({ $open }) => ({
   display: "none",
 
   "@media (max-width: 767px)": {
@@ -122,18 +72,19 @@ export const MobileDrawerBackdrop = styled.div<{
     visibility: $open ? "visible" : "hidden",
     pointerEvents: $open ? "auto" : "none",
 
-    transition: !$animate
-      ? "none"
-      : $open
-        ? "opacity 220ms ease, visibility 0s"
-        : "opacity 220ms ease, visibility 0s linear 220ms",
+    transition: $open
+      ? "opacity 220ms ease, visibility 0s"
+      : "opacity 220ms ease, visibility 0s linear 220ms",
+
+    "@media (prefers-reduced-motion: reduce)": {
+      transition: "none",
+    },
   },
 }));
 
 export const SidebarShell = styled.div<{
   $open: boolean;
-  $animate?: boolean;
-}>(({ $open, $animate = false }) => ({
+}>(({ $open }) => ({
   width: "var(--sidebar-width, 256px)",
   minWidth: "var(--sidebar-width, 256px)",
   flexShrink: 0,
@@ -150,12 +101,14 @@ export const SidebarShell = styled.div<{
     visibility: $open ? "visible" : "hidden",
     transform: $open ? "translateX(0)" : "translateX(100%)",
     pointerEvents: $open ? "auto" : "none",
-    transition: !$animate
-      ? "none"
-      : $open
-        ? "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s"
-        : "transform 230ms ease-in, visibility 0s linear 230ms",
-    boxShadow: $open ? "-4px 0 18px rgba(0, 0, 0, 0.16)" : "none",
+    transition: $open
+      ? "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s"
+      : "transform 230ms ease-in, visibility 0s linear 230ms",
+    boxShadow: "-4px 0 18px rgba(0, 0, 0, 0.16)",
+
+    "@media (prefers-reduced-motion: reduce)": {
+      transition: "none",
+    },
     "& > aside": {
       width: "100%",
       minWidth: 0,
@@ -188,11 +141,11 @@ export const PageLayout = styled.div({
     },
   },
 
-  "@media (min-width: 761px) and (max-width: 1199px)": {
+  "@media (min-width: 768px) and (max-width: 1199px)": {
     "--mypage-card-padding": "var(--space-5, 20px)",
   },
 
-  "@media (max-width: 760px)": {
+  "@media (max-width: 767px)": {
     "--mypage-card-padding": "var(--space-4, 16px)",
     flexDirection: "column",
     width: "100%",
@@ -259,15 +212,13 @@ export const PageMain = styled.main({
     },
   },
 
-  "@media (max-width: 760px)": {
+  "@media (max-width: 767px)": {
     width: "100%",
     maxWidth: "100%",
     minWidth: 0,
-    boxSizing: "border-box",
     padding: "26px 16px 96px",
-    margin: 0,
   },
-  "@media (min-width: 761px) and (max-width: 1199px)": {
+  "@media (min-width: 768px) and (max-width: 1199px)": {
     padding: "var(--page-padding)",
   },
 });
@@ -294,7 +245,6 @@ export const PageHeader = styled.header({
 });
 
 export const PageTitle = styled.h1({
-  margin: 0,
   color: "#172C40",
   font: "var(--font-title)",
   letterSpacing: "var(--letter-spacing-title)",
@@ -918,18 +868,15 @@ export const SecurityInfoValue = styled.span({
   width: "100%",
   minWidth: 0,
   minHeight: 44,
-  padding: 0,
   color: navy,
 
   overflowWrap: "anywhere",
 
   "@media (max-width: 760px)": {
     minHeight: 38,
-    padding: 0,
   },
   "@media (min-width: 761px) and (max-width: 1199px)": {
     minHeight: 50,
-    padding: 0,
   },
 });
 
@@ -1380,11 +1327,6 @@ export const SettingsSaveBoundary = styled.fieldset({
   display: "block",
 
   width: "100%",
-  minWidth: 0,
-
-  margin: 0,
-  padding: 0,
-  border: 0,
 
   "&:disabled": {
     cursor: "progress",

@@ -54,6 +54,7 @@ export const SettingsPageHeader = styled.header({
     flexDirection: "column",
     gap: 10,
     marginBottom: 0,
+    paddingTop: 0,
   },
   [media.tablet]: {
     marginBottom: 7,
