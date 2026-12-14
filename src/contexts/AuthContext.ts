@@ -6,6 +6,7 @@ export interface AuthContextValue {
   loading: boolean;
   error: string;
   refreshUser: () => Promise<void>;
+  takeInitialTrips: (userId: string) => unknown[] | undefined;
   signIn: (loginId: string, password: string, remember: boolean) => Promise<AuthUser>;
   signOut: () => Promise<void>;
 }

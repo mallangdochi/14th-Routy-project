@@ -62,12 +62,43 @@ export default async function handler(
         user: null,
       });
     }
-    const { data: profile, error: profileError } = await supabase
+    const includeTrips =
+      new URL(request.url ?? "/", "http://localhost").searchParams.get("include") === "trips";
+    let profileFinishedAt = authFinishedAt;
+    let tripsFinishedAt = authFinishedAt;
+
+    const profileRequest = supabase
       .from("profiles")
       .select(AUTH_PROFILE_COLUMNS)
       .eq("id", user.id)
-      .maybeSingle();
-    const profileFinishedAt = performance.now();
+      .maybeSingle()
+      .then((result) => {
+        profileFinishedAt = performance.now();
+        return result;
+      });
+
+    const tripRequest = includeTrips
+      ? (async () => {
+          try {
+            const { data, error } = await supabase.rpc("routy_my_trips");
+            if (error) {
+              console.error("Initial trip list error:", error.code);
+              return undefined;
+            }
+            return Array.isArray(data) ? data : undefined;
+          } catch (error) {
+            console.error("Initial trip list request failed:", error);
+            return undefined;
+          } finally {
+            tripsFinishedAt = performance.now();
+          }
+        })()
+      : undefined;
+
+    const [{ data: profile, error: profileError }, trips] = await Promise.all([
+      profileRequest,
+      tripRequest,
+    ]);
 
     console.info("[auth/me] 프로필 처리 시간", {
       profileMs: Math.round(profileFinishedAt - authFinishedAt),
@@ -80,6 +111,9 @@ export default async function handler(
         `client;dur=${(clientReadyAt - startedAt).toFixed(1)}`,
         `auth;dur=${(authFinishedAt - clientReadyAt).toFixed(1)}`,
         `profile;dur=${(profileFinishedAt - authFinishedAt).toFixed(1)}`,
+        ...(includeTrips
+          ? [`trips;dur=${(tripsFinishedAt - authFinishedAt).toFixed(1)}`]
+          : []),
       ].join(", "),
     );
     if (profileError) {
@@ -97,7 +131,10 @@ export default async function handler(
       });
     }
 
-    return response.status(200).json({ user: toAuthUser(user, profile) });
+    return response.status(200).json({
+      user: toAuthUser(user, profile),
+      ...(trips !== undefined ? { trips } : {}),
+    });
   } catch (error) {
     console.error("Current user lookup error:", error);
 

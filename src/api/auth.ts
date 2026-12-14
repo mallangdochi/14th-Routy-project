@@ -80,14 +80,28 @@ export interface AuthUser {
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  const response = await fetch("/api/auth/me", {
+  return (await requestCurrentUser()).user;
+}
+
+export async function getCurrentUserWithTrips(): Promise<{
+  user: AuthUser | null;
+  trips?: unknown[];
+}> {
+  return requestCurrentUser(true);
+}
+
+async function requestCurrentUser(includeTrips = false): Promise<{
+  user: AuthUser | null;
+  trips?: unknown[];
+}> {
+  const response = await fetch(includeTrips ? "/api/auth/me?include=trips" : "/api/auth/me", {
     method: "GET",
     credentials: "same-origin",
     cache: "no-store",
   });
 
   if (response.status === 401) {
-    return null;
+    return { user: null };
   }
 
   const data: unknown = await response.json().catch(() => null);
@@ -116,7 +130,12 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     throw new Error("사용자 응답 형식이 올바르지 않습니다.");
   }
 
-  return parseAuthUser(data.user as Record<string, unknown> & { id: string });
+  return {
+    user: parseAuthUser(data.user as Record<string, unknown> & { id: string }),
+    trips: includeTrips && "trips" in data && Array.isArray(data.trips)
+      ? data.trips
+      : undefined,
+  };
 }
 
 function parseAuthUser(
