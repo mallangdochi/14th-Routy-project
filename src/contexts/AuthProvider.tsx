@@ -7,7 +7,13 @@ import {
   type ReactNode,
 } from "react";
 
-import { getCurrentUser, loginWithEmail, logout, type AuthUser } from "../api/auth";
+import {
+  getCurrentUser,
+  getCurrentUserWithTrips,
+  loginWithEmail,
+  logout,
+  type AuthUser,
+} from "../api/auth";
 import { AuthContext } from "./AuthContext";
 import { useNotificationSync } from "../components/notification/useNotificationSync";
 
@@ -27,6 +33,13 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   const inFlight = useRef<Promise<void> | null>(null);
   const lastCheckStartedAt = useRef<number | null>(null);
   const authChanging = useRef(false);
+  const initialTrips = useRef<{ userId: string; rows: unknown[] } | null>(null);
+
+  const takeInitialTrips = useCallback((accountId: string) => {
+    const result = initialTrips.current;
+    initialTrips.current = null;
+    return result?.userId === accountId ? result.rows : undefined;
+  }, []);
 
   const userId = user?.id ?? null;
 
@@ -40,13 +53,22 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     }
 
     const currentRequest = ++requestId.current;
-
+    const includeTrips = currentRequest === 1 && window.location.pathname === "/";
+    initialTrips.current = null;
     lastCheckStartedAt.current = Date.now();
 
-    const pending = getCurrentUser()
-      .then((currentUser) => {
+    const request = includeTrips
+      ? getCurrentUserWithTrips()
+      : getCurrentUser().then((user) => ({ user, trips: undefined }));
+
+    const pending = request
+      .then(({ user: currentUser, trips }) => {
         if (!mounted.current || currentRequest !== requestId.current) {
           return;
+        }
+
+        if (currentUser && trips !== undefined) {
+          initialTrips.current = { userId: currentUser.id, rows: trips };
         }
 
         setUser((previousUser) => {
@@ -103,6 +125,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
   const commitUser = useCallback((nextUser: AuthUser | null) => {
     requestId.current += 1;
+    initialTrips.current = null;
     inFlight.current = null;
     lastCheckStartedAt.current = Date.now();
     setUser(nextUser);
@@ -202,8 +225,9 @@ export default function AuthProvider({ children }: AuthProviderProps) {
       refreshUser,
       signIn,
       signOut,
+      takeInitialTrips,
     }),
-    [user, loading, error, refreshUser, signIn, signOut],
+    [user, loading, error, refreshUser, signIn, signOut, takeInitialTrips],
   );
 
   return (

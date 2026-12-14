@@ -93,16 +93,25 @@ export async function getMyTrips(signal?: AbortSignal): Promise<SavedTrip[]> {
     throw new Error("여행 목록 응답을 확인하지 못했습니다.");
   }
 
+  return resolveMyTrips(result.trips, signal);
+}
+
+export async function resolveMyTrips(
+  rows: readonly unknown[],
+  signal?: AbortSignal,
+): Promise<SavedTrip[]> {
   // Older list handlers omit permission. Verify it against the existing authenticated
   // detail API rather than rejecting an otherwise valid list or assuming host access.
   // Bound only the compatibility requests; the new list API needs no extra lookups.
   const trips: SavedTrip[] = [];
-  for (let offset = 0; offset < result.trips.length; offset += 4) {
+  for (let offset = 0; offset < rows.length; offset += 4) {
     signal?.throwIfAborted();
-    const batch = await Promise.all(result.trips.slice(offset, offset + 4).map(async (trip) => {
-      if (!trip || typeof trip.id !== "string" || !trip.id) {
+    const batch = await Promise.all(rows.slice(offset, offset + 4).map(async (row) => {
+      if (!row || typeof row !== "object" || !("id" in row)
+        || typeof row.id !== "string" || !row.id) {
         throw new Error("여행 목록 응답을 확인하지 못했습니다.");
       }
+      const trip = row as SavedTrip;
       const permission = getTripPermission(trip);
       if (permission) return { ...trip, permission };
 

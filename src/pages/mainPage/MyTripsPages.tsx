@@ -13,7 +13,7 @@ import Dropdown from "../../components/dropdown/Dropdown";
 import Logout from "../../components/emptyUI/logout/Logout";
 
 import { useAuth } from "../../contexts/AuthContext";
-import { getMyTrips, type SavedTrip } from "../../api/trips";
+import { getMyTrips, resolveMyTrips, type SavedTrip } from "../../api/trips";
 import type { trips, TripStatus } from "../../data/trips";
 import { getTripPermission } from "../../utils/tripPermissions";
 import Loader from "../../components/loader/Loader";
@@ -105,7 +105,7 @@ function toTripCardData(trip: SavedTrip, today: string): TripCardData {
   };
 }
 export default function MyTripsPage() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, takeInitialTrips } = useAuth();
   const userId = user?.id;
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLElement>(null);
@@ -143,7 +143,12 @@ export default function MyTripsPage() {
     // StrictMode cleanup/setup for the same account and attempt shares a request.
     let request = tripRequest.current;
     if (!request || request.userId !== userId || request.attempt !== attempt) {
-      request = { userId, attempt, promise: getMyTrips() };
+      const initialTrips = attempt === 0 ? takeInitialTrips(userId) : undefined;
+      request = {
+        userId,
+        attempt,
+        promise: initialTrips === undefined ? getMyTrips() : resolveMyTrips(initialTrips),
+      };
       tripRequest.current = request;
     }
     void request.promise
@@ -174,7 +179,7 @@ export default function MyTripsPage() {
     return () => {
       active = false;
     };
-  }, [userId, attempt]);
+  }, [userId, attempt, takeInitialTrips]);
 
   // 활성 탭의 실제 위치와 너비에 맞춰 공통 메뉴 인디케이터를 이동합니다.
   useLayoutEffect(() => {
@@ -288,7 +293,6 @@ export default function MyTripsPage() {
               ? {
                   display: "grid",
                   placeItems: "center",
-                  boxSizing: "border-box",
                 }
               : undefined
           }

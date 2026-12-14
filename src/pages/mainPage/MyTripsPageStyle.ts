@@ -94,7 +94,6 @@ export const MyTripsPageStyle = styled.div(
     },
 
     "& .trips-header h1": {
-      margin: 0,
       color: "var(--trips-text-primary)",
       font: "var(--font-title)",
       letterSpacing: "var(--letter-spacing-title, 0.04em)",
@@ -102,7 +101,6 @@ export const MyTripsPageStyle = styled.div(
 
     "& .trips-header p": {
       maxWidth: "660px",
-      margin: 0,
       color: "var(--trips-text-muted)",
       font: "var(--font-body)",
       lineHeight: 1.7,
@@ -119,14 +117,12 @@ export const MyTripsPageStyle = styled.div(
       minWidth: "44px",
       padding: "0 var(--space-5, 20px)",
       gap: "var(--space-2, 8px)",
-      border: 0,
       borderRadius: "var(--radius-md, 8px)",
       backgroundColor: "var(--color-primary, #0b444e)",
       color: "#ffffff",
       boxShadow: "none",
       font: "var(--font-button)",
       whiteSpace: "nowrap",
-      cursor: "pointer",
       transition: "background-color 0.2s ease, box-shadow 0.2s ease",
 
       "& svg": {
@@ -168,16 +164,12 @@ export const MyTripsPageStyle = styled.div(
         gap: "var(--space-2, 8px)",
         minHeight: "var(--trips-tabs-height)",
         padding: "0 var(--space-4, 16px)",
-        border: 0,
         borderBottom: "3px solid transparent",
         borderRadius: 0,
-        backgroundColor: "transparent",
         color: "var(--trips-text-secondary)",
         font: "var(--font-tab)",
         letterSpacing: "var(--letter-spacing-default, 0)",
         whiteSpace: "nowrap",
-        cursor: "pointer",
-        boxSizing: "border-box",
         ...menuAnimation.button,
 
         "&.active": {
@@ -232,25 +224,49 @@ export const MyTripsPageStyle = styled.div(
     },
 
     "& .view-switch": {
+      "--view-switch-spacing": "var(--space-1, 4px)",
+      "--view-switch-button-size": "var(--space-10, 40px)",
+
+      position: "relative",
+      isolation: "isolate",
       display: "flex",
-      gap: "var(--space-1, 4px)",
-      padding: "var(--space-1, 4px)",
+      gap: "var(--view-switch-spacing)",
+      padding: "var(--view-switch-spacing)",
       borderRadius: "var(--radius-md, 8px)",
       backgroundColor: "var(--trips-soft-surface)",
 
-      "& button": {
+      "&::before": {
+        ...menuAnimation.indicator,
+        content: '""',
+        position: "absolute",
+        top: "var(--view-switch-spacing)",
+        left: "var(--view-switch-spacing)",
+        width: "var(--view-switch-button-size)",
+        height: "var(--view-switch-button-size)",
+        borderRadius: "var(--radius-sm, 4px)",
+        backgroundColor: "var(--trips-surface)",
+        boxShadow: "0 1px 5px rgba(0, 0, 0, 0.07)",
+        transform: "translateX(0)",
+        pointerEvents: "none",
+        zIndex: -1,
+      },
+
+      '&:has(> button:nth-of-type(2)[aria-pressed="true"])::before': {
+        transform: "translateX(calc(100% + var(--view-switch-spacing)))",
+      },
+
+      "& > button": {
+        ...menuAnimation.button,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        width: "var(--space-10, 40px)",
-        height: "var(--space-10, 40px)",
+        width: "var(--view-switch-button-size)",
+        height: "var(--view-switch-button-size)",
         borderRadius: "var(--radius-sm, 4px)",
         color: "#8293a0",
 
-        "&.active": {
-          backgroundColor: "var(--trips-surface)",
+        '&[aria-pressed="true"]': {
           color: "var(--color-primary, #0b444e)",
-          boxShadow: "0 1px 5px rgba(0, 0, 0, 0.07)",
         },
       },
 
@@ -302,7 +318,6 @@ export const MyTripsPageStyle = styled.div(
       borderRadius: "var(--radius-lg, 12px)",
       backgroundColor: "var(--trips-surface)",
       color: "var(--color-primary, #0b444e)",
-      cursor: "pointer",
 
       "& strong": {
         font: "var(--font-minititle)",
@@ -362,11 +377,9 @@ export const MyTripsPageStyle = styled.div(
       },
 
       "& img": {
-        display: "block",
         width: "100%",
         maxWidth: "var(--trips-empty-image-size)",
         maxHeight: "min(var(--trips-empty-image-size), 36dvh)",
-        height: "auto",
         objectFit: "contain",
         marginInline: "auto",
       },
@@ -626,10 +639,6 @@ export const MyTripsPageStyle = styled.div(
 
       "& .schedule-button-label": {
         display: "none",
-      },
-
-      "& .schedule-button-icon": {
-        display: "block",
       },
 
       "& .trips-content-region": {
