@@ -8,6 +8,16 @@ const muted = "#778D90";
 const success = "#36AA83";
 const error = "#D85A5A";
 
+const tablet = "@media (min-width: 768px) and (max-width: 1199px)";
+const tabletControlHeight = "calc(var(--space-10) + var(--space-1))";
+
+const tabletPage = {
+  minHeight: 0,
+  padding: "var(--space-4) var(--page-padding)",
+  scrollbarWidth: "none",
+  "&::-webkit-scrollbar": { display: "none" },
+} as const;
+
 export const SignupToastBox = styled.div({
   position: "fixed",
   left: "50%",
@@ -55,16 +65,16 @@ export const LeftContent = styled.div({
   color: teal,
   overflowY: "auto",
   scrollbarWidth: "thin",
-  "@media (min-width: 768px) and (max-width: 1199px)": {
-    minHeight: 0,
-    scrollbarWidth: "none",
-    "&::-webkit-scrollbar": { display: "none" },
-  },
+  [tablet]: tabletPage,
   "& .picker-trigger": {
     minHeight: "48px",
     height: "48px",
     borderRadius: "var(--radius-md)",
     font: "var(--font-body)",
+    [tablet]: {
+      minHeight: tabletControlHeight,
+      height: tabletControlHeight,
+    },
   },
 });
 
@@ -77,11 +87,7 @@ export const RightContent = styled.div({
   color: teal,
   overflowY: "auto",
   scrollbarWidth: "thin",
-  "@media (min-width: 768px) and (max-width: 1199px)": {
-    minHeight: 0,
-    scrollbarWidth: "none",
-    "&::-webkit-scrollbar": { display: "none" },
-  },
+  [tablet]: tabletPage,
 });
 
 export const Header = styled.header({
@@ -91,7 +97,7 @@ export const Header = styled.header({
   gap: "var(--space-4)",
   marginBottom: "var(--space-6)",
   minHeight: "56px",
-  "@media (min-width: 768px) and (max-width: 1199px)": {
+  [tablet]: {
     minHeight: "40px",
     marginBottom: "var(--space-3)",
   },
@@ -104,6 +110,7 @@ export const BrandLogo = styled.img({
   height: "auto",
   objectFit: "contain",
   filter: "none",
+  [tablet]: { width: "104px" },
 });
 
 export const PageTitle = styled.h1({
@@ -118,7 +125,7 @@ export const Fields = styled.div({
   flexDirection: "column",
   gap: "var(--space-5)",
   width: "100%",
-  "@media (min-width: 768px) and (max-width: 1199px)": {
+  [tablet]: {
     gap: "var(--space-3)",
   },
 });
@@ -128,7 +135,7 @@ export const Field = styled.div({
   flexDirection: "column",
   gap: "var(--space-2)",
   minWidth: 0,
-  "@media (min-width: 768px) and (max-width: 1199px)": {
+  [tablet]: {
     gap: "var(--space-1)",
   },
 });
@@ -137,6 +144,7 @@ export const FieldPair = styled.div({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
   gap: "var(--space-4)",
+  [tablet]: { gap: "var(--space-2)" },
 });
 
 export const FieldLabel = styled.label({
@@ -170,6 +178,11 @@ export const Input = styled.input({
   transition: "border-color 180ms ease, box-shadow 180ms ease",
   "&::placeholder": {
     color: "#9FA9AB",
+  },
+  [tablet]: {
+    height: tabletControlHeight,
+    paddingInline: "var(--space-2)",
+    "&::placeholder": { font: "var(--font-body)", textOverflow: "ellipsis" },
   },
   "&:focus": {
     borderColor: tealLight,
@@ -207,6 +220,11 @@ export const SmallButton = styled.button({
   font: "var(--font-button)",
   whiteSpace: "nowrap",
   cursor: "pointer",
+  [tablet]: {
+    minWidth: 0,
+    height: tabletControlHeight,
+    paddingInline: "var(--space-3)",
+  },
   "&:hover:not(:disabled)": { backgroundColor: tealLight },
   "&:disabled": { opacity: 0.6, cursor: "not-allowed" },
 });
@@ -215,6 +233,7 @@ export const PasswordInput = styled.div({
   position: "relative",
   width: "100%",
   input: { paddingRight: "52px" },
+  [tablet]: { input: { paddingRight: "var(--space-12)" } },
 });
 
 export const EyeButton = styled.button({
@@ -258,9 +277,9 @@ export const TermsSection = styled.div({
   gap: "var(--space-3)",
   paddingTop: "var(--space-4)",
   borderTop: "1px solid #E6ECEA",
-  "@media (min-width: 768px) and (max-width: 1199px)": {
+  [tablet]: {
     gap: "var(--space-2)",
-    paddingTop: "var(--space-3)",
+    paddingTop: "var(--space-2)",
   },
 });
 
@@ -299,6 +318,7 @@ export const SubmitButton = styled.button({
   color: "#FFFFFF",
   font: "var(--font-button)",
   cursor: "pointer",
+  [tablet]: { minHeight: tabletControlHeight },
   "&:hover:not(:disabled)": { filter: "brightness(1.08)" },
   "&:disabled": { opacity: 0.6, cursor: "not-allowed" },
 });
@@ -314,7 +334,7 @@ export const PageFooter = styled.footer({
   alignItems: "flex-end",
   flex: 1,
   marginTop: "var(--space-6)",
-  "@media (min-width: 768px) and (max-width: 1199px)": {
+  [tablet]: {
     marginTop: "var(--space-3)",
   },
 });

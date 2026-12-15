@@ -5,10 +5,13 @@ import { keyframes } from "@emotion/react";
 // 공통 색상과 애니메이션
 // ====================================
 
-const teal = "#0A414B";
+const teal = "var( --color-primary)";
 const yellow = "#F5C71D";
-const paper = "#FBFAF6";
-const border = "#D8DFEB";
+const paper = "var(--color-background)";
+const border = "#CFE6E6";
+const error = "#FF5F5F";
+
+const fontColor = "#1C1C1C";
 
 const easing = "cubic-bezier(0.22, 0.62, 0.20, 1)";
 
@@ -635,7 +638,7 @@ export const SubmitButton = styled.button({
 export const Feedback = styled.p({
   margin: "14px 0 0",
 
-  color: "#BD4146",
+  color: error,
 
   font: "var(--font-caption)",
 });
@@ -713,7 +716,7 @@ export const SignUpButton = styled(TextButton)({
 
   gap: "5px",
 
-  color: "#00646D",
+  color: teal,
   fontWeight: 700,
 });
 
@@ -919,7 +922,8 @@ export const MobileTopBar = styled.div({
   "@media (max-width: 767px)": {
     display: "block",
     width: "100%",
-    height: "30px",
+    // height: "30px",
+    height: 16,
     flexShrink: 0,
     backgroundColor: teal,
   },
@@ -1106,7 +1110,8 @@ export const MobileProgress = styled.div({
 });
 
 export const MobileProgressPart = styled.span({
-  height: "5px",
+  width: 49,
+  height: 6,
   flex: 1,
   borderRadius: "4px",
   backgroundColor: "#D9E3E2",
@@ -1172,13 +1177,23 @@ export const MobileInputRow = styled.div({
   display: "flex",
   alignItems: "stretch",
   gap: "8px",
+  paddingTop: 4,
   width: "100%",
   minWidth: 0,
   "& input": {
     flex: "1 1 0%",
-    width: 0,
-    minWidth: 0,
+    width: 239,
+    // minWidth: 0,
+    height: 52,
+    padding: "18px 16px",
+    fontSize: 16,
+    fontWeight: 500,
   },
+});
+
+export const MobileStatus = styled.div({
+  height: 16,
+  width: "100%",
 });
 
 export const MobileMiniButton = styled.button({
@@ -1193,6 +1208,112 @@ export const MobileMiniButton = styled.button({
   font: "var(--font-button)",
   cursor: "pointer",
   "&:disabled": { opacity: 0.55, cursor: "not-allowed" },
+});
+
+// 휴대전화 인증 단계 전용 스타일
+export const MobileCarrierBox = styled.div({
+  position: "relative",
+  flex: "0 0 auto",
+  // minWidth: 84,
+  // maxWidth: "48%",
+  width: 84,
+  height: 52,
+  "& > div": { width: "100%", minWidth: 0 },
+  "& .sort-trigger": {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 4,
+    width: "100%",
+    minWidth: 84,
+    height: 52,
+    padding: "16px 14px",
+    border: `1px solid ${border}`,
+    borderRadius: 8,
+    backgroundColor: "#FFFFFF",
+    color: fontColor,
+    fontFamily: "inherit",
+    fontSize: 16,
+    fontWeight: 500,
+    "& > span:first-of-type": {
+      minWidth: 0,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    "& .dropdown-trigger-icon": {
+      display: "flex",
+      flexShrink: 0,
+      color: "#A1AAAC",
+      "& svg": { width: 8, height: 13 },
+    },
+    "&:focus-visible": {
+      borderColor: teal,
+      boxShadow: "0 0 0 2px rgba(10,65,75,0.08)",
+    },
+    "&:disabled": { cursor: "not-allowed" },
+  },
+});
+
+export const MobilePhoneButton = styled(MobileMiniButton)({
+  width: 335,
+  height: 52,
+  // width: "100%",
+  minWidth: 0,
+  fontSize: 16,
+  fontWeight: 600,
+});
+
+export const MobilePhoneOverlay = styled.div({
+  position: "fixed",
+  inset: 0,
+  zIndex: 1000,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "24px 28px",
+  backgroundColor: "rgba(0,0,0,0.36)",
+});
+
+export const MobilePhoneDialog = styled.div({
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: 8,
+  width: "100%",
+  maxWidth: 319,
+  padding: 24,
+  borderRadius: 24,
+  backgroundColor: "#FFFFFF",
+  textAlign: "center",
+  "& button": { width: 271, height: 48, fontSize: 16, fontWeight: 600 },
+});
+
+export const MobilePhoneSuccessIcon = styled.div({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  width: 56,
+  height: 56,
+  borderRadius: "50%",
+  backgroundColor: "#D9E3E2",
+  color: teal,
+  marginBottom: 4,
+});
+
+export const MobilePhoneDialogTitle = styled.h2({
+  color: teal,
+  fontSize: 22,
+  fontWeight: 700,
+  lineHeight: 1.4,
+});
+
+export const MobilePhoneDialogText = styled.p({
+  paddingBottom: 16,
+  fontSize: 14,
+  fontWeight: 500,
+  lineHeight: 1.5,
+  color: fontColor,
 });
 
 export const MobilePasswordBox = styled.div({
@@ -1225,8 +1346,7 @@ export const MobileHelp = styled.p({
   color: "#718588",
   font: "var(--font-body)",
 });
-
-export const MobileStatus = styled.p({
+export const MobileGuide = styled.div({
   display: "flex",
   alignItems: "center",
   gap: "6px",
@@ -1311,11 +1431,6 @@ export const MobilePrimary = styled.button({
     opacity: 0.6,
     cursor: "not-allowed",
   },
-
-  "@media (max-width: 767px)": {
-    transform: "none",
-    marginTop: "0px",
-  },
 });
 
 export const MobileLinks = styled.nav({
@@ -1352,7 +1467,8 @@ export const MobileFooterStripe = styled.div({
   "@media (max-width: 767px)": {
     display: "block",
     width: "100%",
-    height: "30px",
+    // height: "30px",
+    height: 16,
     flexShrink: 0,
     backgroundColor: teal,
   },

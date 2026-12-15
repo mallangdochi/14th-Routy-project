@@ -76,6 +76,12 @@ export const DropdownPositioner = styled.div({
   minWidth: "min(170px, calc(100vw - 24px))",
   maxWidth: "calc(100vw - 24px)",
 
+  '&[data-match-trigger-width="true"]': {
+    minWidth: 0,
+    maxWidth: "none",
+    "& .sort-dropdown": { boxSizing: "border-box" },
+  },
+
   "& .sort-dropdown": {
     ...dropdownAnimation,
     display: "flex",

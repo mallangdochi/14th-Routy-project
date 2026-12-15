@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   Menu,
   CircleAlert,
+  X,
 } from "lucide-react";
 import Settings, {
   type SettingsData,
@@ -201,8 +202,9 @@ type ProfileViewProps = {
 function ProfileView({ savedProfile, onSave }: ProfileViewProps) {
   const [nickname, setNickname] = useState(savedProfile.nickname);
   const [profileImage, setProfileImage] = useState(savedProfile.image);
-  const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
+  const [pickerState, setPickerState] = useState<"closed" | "open" | "closing">(
+    "closed",
+  );
   const [imageError, setImageError] = useState("");
   const [nameError, setNameError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -245,10 +247,11 @@ function ProfileView({ savedProfile, onSave }: ProfileViewProps) {
   };
 
   const handleOpenPicker = () => {
-    setSelectedAvatar(
-      defaultAvatars.find((avatar) => avatar === profileImage) ?? null,
-    );
-    setIsPickerOpen(true);
+    setPickerState("open");
+  };
+
+  const handleClosePicker = () => {
+    setPickerState("closing");
   };
 
   const handleReset = () => {
@@ -342,9 +345,19 @@ function ProfileView({ savedProfile, onSave }: ProfileViewProps) {
         </S.SaveButton>
       </S.ActionRow>
 
-      {isPickerOpen && (
+      {pickerState !== "closed" && (
         <S.AvatarModalBackdrop>
-          <S.AvatarModal
+          <S.AvatarPickerModal
+            data-open={pickerState === "open"}
+            inert={pickerState === "closing"}
+            onAnimationEnd={(event) => {
+              if (
+                event.target === event.currentTarget &&
+                pickerState === "closing"
+              ) {
+                setPickerState("closed");
+              }
+            }}
             role="dialog"
             aria-modal="true"
             aria-labelledby="avatar-modal-title"
@@ -353,6 +366,13 @@ function ProfileView({ savedProfile, onSave }: ProfileViewProps) {
               <S.AvatarModalTitle id="avatar-modal-title">
                 기본 프로필 이미지 선택
               </S.AvatarModalTitle>
+              <S.AvatarModalCloseButton
+                type="button"
+                aria-label="기본 프로필 이미지 선택 창 닫기"
+                onClick={handleClosePicker}
+              >
+                <X size={18} aria-hidden="true" />
+              </S.AvatarModalCloseButton>
             </S.AvatarModalHeader>
 
             <S.AvatarModalHelp>
@@ -364,31 +384,20 @@ function ProfileView({ savedProfile, onSave }: ProfileViewProps) {
                 <S.AvatarOption
                   key={avatar}
                   type="button"
-                  $selected={selectedAvatar === avatar}
+                  $selected={profileImage === avatar}
                   aria-label={`기본 이미지 ${index + 1} 선택`}
-                  aria-pressed={selectedAvatar === avatar}
-                  onClick={() => setSelectedAvatar(avatar)}
+                  aria-pressed={profileImage === avatar}
+                  onClick={() => {
+                    setProfileImage(avatar);
+                    setImageError("");
+                    handleClosePicker();
+                  }}
                 >
                   <img src={avatar} alt="" />
                 </S.AvatarOption>
               ))}
             </S.AvatarGrid>
-
-            <S.AvatarModalFooter>
-              <S.ModalConfirmButton
-                type="button"
-                onClick={() => {
-                  if (selectedAvatar) {
-                    setProfileImage(selectedAvatar);
-                    setImageError("");
-                  }
-                  setIsPickerOpen(false);
-                }}
-              >
-                확인
-              </S.ModalConfirmButton>
-            </S.AvatarModalFooter>
-          </S.AvatarModal>
+          </S.AvatarPickerModal>
         </S.AvatarModalBackdrop>
       )}
     </S.ProfileCard>

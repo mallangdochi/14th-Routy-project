@@ -25,6 +25,8 @@ export type DropdownProps<T extends string> = {
   disabled?: boolean;
   trigger?: ReactNode;
   showLabel?: boolean;
+  matchTriggerWidth?: boolean;
+  preferAboveOnMobile?: boolean;
 };
 
 type MenuStyle = CSSProperties & {
@@ -45,6 +47,8 @@ export default function Dropdown<T extends string>({
   disabled = false,
   trigger = <ChevronDown aria-hidden="true" />,
   showLabel = true,
+  matchTriggerWidth = false,
+  preferAboveOnMobile = false,
 }: DropdownProps<T>) {
   const id = useId();
 
@@ -117,6 +121,9 @@ export default function Dropdown<T extends string>({
       positioner.style.fontSize = triggerStyle.fontSize;
       positioner.style.fontFamily = triggerStyle.fontFamily;
 
+      const width = matchTriggerWidth ? rect.width : undefined;
+      positioner.style.width = width === undefined ? "" : `${width}px`;
+
       const menuWidth = positioner.offsetWidth;
       const menuStyle = window.getComputedStyle(menu);
       const borderHeight =
@@ -132,15 +139,21 @@ export default function Dropdown<T extends string>({
 
       const spaceAbove = Math.max(0, rect.top - MENU_GAP - EDGE_GAP);
 
-      const openAbove = naturalHeight > spaceBelow && spaceAbove > spaceBelow;
+      const preferAbove =
+        preferAboveOnMobile && window.matchMedia("(max-width: 767px)").matches;
+      const openAbove =
+        (preferAbove && spaceAbove > 0) ||
+        (naturalHeight > spaceBelow && spaceAbove > spaceBelow);
 
       const maxHeight = openAbove ? spaceAbove : spaceBelow;
       const visibleHeight = Math.min(naturalHeight, maxHeight);
 
-      const left = Math.max(
-        EDGE_GAP,
-        Math.min(rect.left, viewportWidth - menuWidth - EDGE_GAP),
-      );
+      const left = matchTriggerWidth
+        ? rect.left
+        : Math.max(
+            EDGE_GAP,
+            Math.min(rect.left, viewportWidth - menuWidth - EDGE_GAP),
+          );
 
       const desiredTop = openAbove
         ? rect.top - MENU_GAP - visibleHeight
@@ -154,6 +167,7 @@ export default function Dropdown<T extends string>({
       setMenuStyle({
         left,
         top,
+        width,
         visibility: "visible",
         fontSize: triggerStyle.fontSize,
         fontFamily: triggerStyle.fontFamily,
@@ -175,7 +189,7 @@ export default function Dropdown<T extends string>({
       window.removeEventListener("scroll", updatePosition, true);
       observer.disconnect();
     };
-  }, [isOpen]);
+  }, [isOpen, matchTriggerWidth, preferAboveOnMobile]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -282,6 +296,7 @@ export default function Dropdown<T extends string>({
         createPortal(
           <DropdownPositioner
             ref={positionerRef}
+            data-match-trigger-width={matchTriggerWidth || undefined}
             data-open={isOpen}
             aria-hidden={!isOpen}
             inert={!isOpen}

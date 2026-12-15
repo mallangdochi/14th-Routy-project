@@ -96,6 +96,7 @@ import type { SavedTrip } from "../../api/trips";
 import { useAuth } from "../../contexts/AuthContext";
 import defaultTripImage from "../../assets/where.webp";
 import MainSidebar from "../../components/MainSidebar/MainSidebar";
+import ScrollToTop from "../../components/common/scrollToTop/ScrollToTop";
 import * as S from "./ScheduleStyle";
 import {
   MapViewport,
@@ -336,18 +337,34 @@ async function resolveDayStopTimes(
   return calculated;
 }
 
+function normalizeDayStartTime(value?: string | null): string | undefined {
+  const match = /^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/.exec(
+    value?.trim() ?? "",
+  );
+  return match ? `${match[1].padStart(2, "0")}:${match[2]}` : undefined;
+}
+
+function withDayStartTime(stops: Stop[], time: string): Stop[] {
+  const [first, ...rest] = stops;
+  return first && first.time !== time ? [{ ...first, time }, ...rest] : stops;
+}
+
 // DB 응답을 날짜별 카드로 변환합니다. 빈 날짜는 빈 배열을 유지합니다.
 function createStoredStopsByDay(
   schedule: TripPlacesResult,
   dates: string[],
+  defaultStartTime: string,
 ): Record<number, Stop[]> {
   return Object.fromEntries(
     dates.map((date, index) => [
       index + 1,
       schedule.places
         .filter((place) => place.date === date)
-        .map((place) => ({
+        .map((place, stopIndex) => ({
           ...place,
+          time: stopIndex === 0
+            ? normalizeDayStartTime(place.time) ?? defaultStartTime
+            : place.time,
           placeId: place.placeId ?? undefined,
           transport: place.transport ?? undefined,
           image: place.image?.trim() || defaultTripImage,
@@ -736,6 +753,7 @@ type StopCardProps = {
   onToggleExpanded: () => void;
   onUpdate: (patch: Partial<Stop>) => void;
   onSelect: (id: number) => void;
+  onConfirmMobileEdit: () => void;
   draggingId: number | null;
   dragOverId: number | null;
   dragOverEdge: "before" | "after";
@@ -832,6 +850,7 @@ function ScheduleStopCard({
   onToggleExpanded,
   onUpdate,
   onSelect,
+  onConfirmMobileEdit,
   draggingId,
   dragOverId,
   dragOverEdge,
@@ -992,7 +1011,7 @@ function ScheduleStopCard({
                     hours * 60 + ((stop.stayDurationMinutes ?? 60) % 60),
                 })
               }
-              onConfirm={confirmEditor}
+              onConfirm={mobileEditMode ? onConfirmMobileEdit : confirmEditor}
             />
             <span>시간</span>
             <StopDurationInput
@@ -1007,7 +1026,7 @@ function ScheduleStopCard({
                     minutes,
                 })
               }
-              onConfirm={confirmEditor}
+              onConfirm={mobileEditMode ? onConfirmMobileEdit : confirmEditor}
             />
             <span>분</span>
           </S.StopDurationFields>
@@ -1166,6 +1185,15 @@ function ScheduleStopCard({
             onClose={confirmEditor}
           >
             {editorFields}
+            <S.StopEditorConfirmButton
+              type="button"
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                onConfirmMobileEdit();
+              }}
+            >
+              확인
+            </S.StopEditorConfirmButton>
           </ScheduleBottomSheet>
         ) : editorPresent && (
           <S.StopEditor
@@ -1883,8 +1911,94 @@ function ScheduleContent({
     searchParams.get("tab") === "budget" ? "budget" : "schedule",
   );
 
+  const usesDynamicBottomSpace = activeTab === "budget" || activeTab === "checklist";
+  const bottomSpaceRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [mobileNav, setMobileNav] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!usesDynamicBottomSpace) return;
+
+    const bottomSpace = bottomSpaceRef.current;
+    if (!bottomSpace || !mobileNav) return;
+
+    const mobile = window.matchMedia("(max-width: 767px)");
+    const viewport = window.visualViewport;
+    let frame = 0;
+    let hasClearance = false;
+
+    const update = () => {
+      frame = 0;
+      if (!mobile.matches || !mobileNav.getClientRects().length) {
+        hasClearance = false;
+        bottomSpace.removeAttribute("data-expanded");
+        bottomSpace.style.removeProperty("--schedule-nav-clearance");
+        return;
+      }
+
+      const viewportBottom = viewport
+        ? viewport.offsetTop + viewport.height
+        : window.innerHeight;
+      const navElement = mobileNav.querySelector("nav") ?? mobileNav.firstElementChild;
+      const navBounds = navElement?.getBoundingClientRect();
+      const wrapperBounds = mobileNav.getBoundingClientRect();
+      const navTop = navBounds && navBounds.height > 0
+        ? navBounds.top
+        : wrapperBounds.height > 0
+          ? wrapperBounds.top
+          : viewportBottom - 90;
+      const clearance = Math.max(0, Math.ceil(viewportBottom - navTop));
+      const contentBottom = bottomSpace.getBoundingClientRect().top;
+
+      let scrollOffset = window.scrollY;
+      for (let ancestor = bottomSpace.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        if (ancestor !== document.scrollingElement) {
+          scrollOffset += ancestor.scrollTop;
+        }
+      }
+
+      // The spacer's top stays at the content end even when its height changes.
+      const canOverlapNav = contentBottom + scrollOffset > navTop;
+      const isNearEnd = contentBottom <= viewportBottom + (hasClearance ? 64 : 16);
+      hasClearance = clearance > 0 && canOverlapNav && isNearEnd;
+      bottomSpace.toggleAttribute("data-expanded", hasClearance);
+      if (hasClearance) {
+        bottomSpace.style.setProperty("--schedule-nav-clearance", `${clearance}px`);
+      } else {
+        bottomSpace.style.removeProperty("--schedule-nav-clearance");
+      }
+    };
+
+    const queueUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    const observer = new ResizeObserver(queueUpdate);
+    if (bottomSpace.parentElement) observer.observe(bottomSpace.parentElement);
+    observer.observe(mobileNav);
+    if (mobileNav.firstElementChild) observer.observe(mobileNav.firstElementChild);
+
+    window.addEventListener("scroll", queueUpdate, { capture: true, passive: true });
+    window.addEventListener("resize", queueUpdate);
+    viewport?.addEventListener("resize", queueUpdate);
+    viewport?.addEventListener("scroll", queueUpdate);
+    queueUpdate();
+
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queueUpdate, true);
+      window.removeEventListener("resize", queueUpdate);
+      viewport?.removeEventListener("resize", queueUpdate);
+      viewport?.removeEventListener("scroll", queueUpdate);
+      bottomSpace.removeAttribute("data-expanded");
+      bottomSpace.style.removeProperty("--schedule-nav-clearance");
+    };
+  }, [activeTab, mobileNav, usesDynamicBottomSpace]);
+
+  const defaultStartTime = normalizeDayStartTime(selectedTrip.startTime) ?? "";
   const [stopsByDay, setStopsByDay] = useState<Record<number, Stop[]>>(() =>
-    createStoredStopsByDay(selectedTrip.schedule, selectedTrip.dates),
+    createStoredStopsByDay(selectedTrip.schedule, selectedTrip.dates, defaultStartTime),
   );
 
   // 서버가 대표 이미지를 제공하면 우선 사용하고, 없으면 저장된 장소 사진에서 선택합니다.
@@ -2268,6 +2382,7 @@ function ScheduleContent({
       const persisted = createStoredStopsByDay(
         saved,
         days.map((day) => day.isoDate),
+        defaultStartTime,
       );
       savedStopsRef.current = persisted;
       savedDaysRef.current = days;
@@ -2546,7 +2661,10 @@ function ScheduleContent({
   const confirmSelectedStopDelete = () => {
     if (!canEditTrip || !stopDeleteIds) return;
     updateStops((previous) =>
-      previous.filter((stop) => !stopDeleteIds.includes(stop.id)),
+      withDayStartTime(
+        previous.filter((stop) => !stopDeleteIds.includes(stop.id)),
+        previous[0]?.time ?? defaultStartTime,
+      ),
     );
     setSelectedStopIds((previous) =>
       previous.filter((id) => !stopDeleteIds.includes(id)),
@@ -2591,8 +2709,14 @@ function ScheduleContent({
       });
       return {
         ...previous,
-        [activeDayId]: source.filter((stop) => !selectedIds.has(stop.id)),
-        [targetDayId]: [...target, ...appended],
+        [activeDayId]: withDayStartTime(
+          source.filter((stop) => !selectedIds.has(stop.id)),
+          source[0]?.time ?? defaultStartTime,
+        ),
+        [targetDayId]: withDayStartTime(
+          [...target, ...appended],
+          target[0]?.time ?? defaultStartTime,
+        ),
       };
     });
     setExpandedStopId(null);
@@ -2623,7 +2747,7 @@ function ScheduleContent({
         id: Date.now() + index,
         placeId: place.id,
         title: place.name,
-        time: place.startTime,
+        time: "—",
         description: kakaoPlace?.description ?? "",
         address: place.address || kakaoPlace?.address || "",
         category: Object.prototype.hasOwnProperty.call(
@@ -2653,10 +2777,16 @@ function ScheduleContent({
       editAllSnapshotRef.current = savedStopsRef.current;
       setIsEditMode(true);
     }
-    setStopsByDay((previous) => ({
-      ...previous,
-      [targetDay.id]: [...(previous[targetDay.id] ?? []), ...added],
-    }));
+    setStopsByDay((previous) => {
+      const current = previous[targetDay.id] ?? [];
+      return {
+        ...previous,
+        [targetDay.id]: withDayStartTime(
+          [...current, ...added],
+          current[0]?.time ?? defaultStartTime,
+        ),
+      };
+    });
     setShowSaveStatus(false);
     setIsPlaceModalOpen(false);
   };
@@ -2713,7 +2843,7 @@ function ScheduleContent({
     return true;
   };
   return (
-    <S.Page inert={scheduleSaving} aria-busy={scheduleSaving}>
+    <S.Page data-schedule-scroll inert={scheduleSaving} aria-busy={scheduleSaving}>
       <Global
         styles={{
           '[role="menu"][aria-label="이동"], [role="menu"][aria-label="이동"] > button':
@@ -2728,13 +2858,16 @@ function ScheduleContent({
         <MobileHeader />
       </S.MobileHeaderArea>
 
-      <S.MainContent>
+      <S.ScheduleScrollArea ref={scrollRef} role="main">
         {scheduleError && (
           <div role="alert" style={{ color: "#B42318", padding: "12px", overflowWrap: "anywhere" }}>
             {scheduleError}
           </div>
         )}
-        <S.Container data-checklist={activeTab === "checklist"}>
+        <S.Container
+          data-checklist={activeTab === "checklist"}
+          data-dynamic-bottom-space={usesDynamicBottomSpace}
+        >
           <S.Header>
             <S.BreadcrumbWrapper>
               <Breadcrumb />
@@ -3172,6 +3305,12 @@ function ScheduleContent({
                       }
                       selected={selectedStopIds.includes(stop.id)}
                       onSelect={toggleStopSelection}
+                      onConfirmMobileEdit={() => {
+                        setExpandedStopId(null);
+                        setSelectedStopIds((previous) =>
+                          previous.filter((id) => id !== stop.id),
+                        );
+                      }}
                       draggingId={draggingId}
                       dragOverId={dragOverId}
                       dragOverEdge={dragOverEdge}
@@ -3367,8 +3506,11 @@ function ScheduleContent({
           ) : activeTab === "budget" ? (
             <BudgetTabWithPermission canEdit={canEditTrip} />
           ) : null}
+          {usesDynamicBottomSpace && (
+            <S.MobileBottomSpace ref={bottomSpaceRef} aria-hidden="true" />
+          )}
         </S.Container>
-      </S.MainContent>
+      </S.ScheduleScrollArea>
 
       {showSaveStatus && (
         <S.MobileSaveToast role="status" aria-live="polite">
@@ -3379,7 +3521,7 @@ function ScheduleContent({
         </S.MobileSaveToast>
       )}
 
-      <S.MobileNavArea>
+      <S.MobileNavArea ref={setMobileNav}>
         {mobileEditMode ? (
           <MobileUpdate
             selectedMode={mobileMoveOpen ? "move" : expandedStopId !== null ? "edit" : isStopDeleteOpen ? "delete" : null}
@@ -3416,6 +3558,8 @@ function ScheduleContent({
           <MobileNav />
         )}
       </S.MobileNavArea>
+
+      <ScrollToTop scrollRef={scrollRef} avoidElement={mobileNav} />
 
       {mobileEditMode && (
         <ScheduleBottomSheet

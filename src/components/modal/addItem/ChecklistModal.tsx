@@ -224,6 +224,7 @@ export default function ChecklistModal({
           aria-modal="true"
           aria-labelledby={headingId}
           data-open={open}
+          data-mode={tab}
           aria-busy={saving}
           onSubmit={submit}
           onAnimationEnd={(event) => {
@@ -294,66 +295,66 @@ export default function ChecklistModal({
               ))}
             </div>
           )}
-          <fieldset disabled={saving} className="editor-fields">
-            <div
-              key={tab}
-              className="tab-panel"
-              role={editor.itemId ? undefined : "tabpanel"}
-              id={`${tabsId}-${tab}`}
-              aria-labelledby={
-                editor.itemId ? undefined : `${tabsId}-${tab}-tab`
-              }
-            >
-              {tab === "recommended" ? (
-                <>
-                  <div
-                    ref={typesRef}
-                    className="recommendation-types"
-                    aria-label="추천 유형"
-                  >
-                    <span
-                      ref={indicatorRef}
-                      className="recommendation-indicator"
-                      aria-hidden="true"
-                    />
-                    {(Object.keys(recommendations) as RecommendationType[]).map(
-                      (value) => (
-                        <button
-                          type="button"
-                          key={value}
-                          aria-pressed={recommendationType === value}
-                          onClick={() => setRecommendationType(value)}
-                        >
-                          {value}
-                        </button>
-                      ),
-                    )}
-                  </div>
-                  <div className="recommendation-heading">
-                    <strong>{recommendationType} 준비물</strong>
-                    <button
-                      type="button"
-                      disabled={!available.length}
-                      onClick={() =>
-                        setSelected((current) =>
-                          selectAll
-                            ? current.filter(
-                                (title) =>
-                                  !available.some((item) => item[0] === title),
-                              )
-                            : Array.from(
-                                new Set([
-                                  ...current,
-                                  ...available.map((item) => item[0]),
-                                ]),
-                              ),
-                        )
-                      }
+          <div className="editor-scroll">
+            <fieldset disabled={saving} className="editor-fields">
+              <div
+                key={tab}
+                className="tab-panel"
+                role={editor.itemId ? undefined : "tabpanel"}
+                id={`${tabsId}-${tab}`}
+                aria-labelledby={
+                  editor.itemId ? undefined : `${tabsId}-${tab}-tab`
+                }
+              >
+                {tab === "recommended" ? (
+                  <>
+                    <div
+                      ref={typesRef}
+                      className="recommendation-types"
+                      aria-label="추천 유형"
                     >
-                      {selectAll ? "선택 해제" : "전체 선택"}
-                    </button>
-                  </div>
-                  <div className="recommendation-viewport">
+                      <span
+                        ref={indicatorRef}
+                        className="recommendation-indicator"
+                        aria-hidden="true"
+                      />
+                      {(Object.keys(recommendations) as RecommendationType[]).map(
+                        (value) => (
+                          <button
+                            type="button"
+                            key={value}
+                            aria-pressed={recommendationType === value}
+                            onClick={() => setRecommendationType(value)}
+                          >
+                            {value}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                    <div className="recommendation-heading">
+                      <strong>{recommendationType} 준비물</strong>
+                      <button
+                        type="button"
+                        disabled={!available.length}
+                        onClick={() =>
+                          setSelected((current) =>
+                            selectAll
+                              ? current.filter(
+                                  (title) =>
+                                    !available.some((item) => item[0] === title),
+                                )
+                              : Array.from(
+                                  new Set([
+                                    ...current,
+                                    ...available.map((item) => item[0]),
+                                  ]),
+                                ),
+                          )
+                        }
+                      >
+                        {selectAll ? "선택 해제" : "전체 선택"}
+                      </button>
+                    </div>
                     <div className="recommendation-list">
                       {recommendations[recommendationType].map(
                         ([title, description, category]) => {
@@ -396,61 +397,62 @@ export default function ChecklistModal({
                         },
                       )}
                     </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="editor-field">
-                    <span>카테고리</span>
-                    <Dropdown
-                      className="category-dropdown"
-                      label="카테고리"
-                      value={editor.groupId}
-                      options={categories.map((title) => ({
-                        value:
-                          groups.find((group) => group.title === title)?.id ??
-                          title,
-                        label: title,
-                      }))}
-                      disabled={Boolean(editor.itemId)}
-                      onChange={(groupId) =>
-                        setEditor((current) => ({ ...current, groupId }))
-                      }
-                    />
-                  </div>
-                  <label className="editor-field" htmlFor={nameId}>
-                    준비물 이름
-                    <input
-                      ref={titleRef}
-                      id={nameId}
-                      required
-                      maxLength={60}
-                      value={editor.title}
-                      onChange={(event) =>
-                        setEditor({ ...editor, title: event.target.value })
-                      }
-                      placeholder="준비물을 입력해주세요"
-                    />
-                  </label>
-                  <label className="editor-field" htmlFor={descriptionId}>
-                    설명 (선택)
-                    <textarea
-                      id={descriptionId}
-                      maxLength={200}
-                      value={editor.description}
-                      onChange={(event) =>
-                        setEditor({
-                          ...editor,
-                          description: event.target.value,
-                        })
-                      }
-                      placeholder="확인할 내용을 입력해주세요"
-                    />
-                  </label>
-                </>
-              )}
-            </div>
-          </fieldset>
+                  </>
+                ) : (
+                  <>
+                    <div className="editor-field">
+                      <span>카테고리</span>
+                      <Dropdown
+                        className="category-dropdown"
+                        matchTriggerWidth
+                        label="카테고리"
+                        value={editor.groupId}
+                        options={categories.map((title) => ({
+                          value:
+                            groups.find((group) => group.title === title)?.id ??
+                            title,
+                          label: title,
+                        }))}
+                        disabled={Boolean(editor.itemId)}
+                        onChange={(groupId) =>
+                          setEditor((current) => ({ ...current, groupId }))
+                        }
+                      />
+                    </div>
+                    <label className="editor-field" htmlFor={nameId}>
+                      준비물 이름
+                      <input
+                        ref={titleRef}
+                        id={nameId}
+                        required
+                        maxLength={60}
+                        value={editor.title}
+                        onChange={(event) =>
+                          setEditor({ ...editor, title: event.target.value })
+                        }
+                        placeholder="준비물을 입력해주세요"
+                      />
+                    </label>
+                    <label className="editor-field" htmlFor={descriptionId}>
+                      설명 (선택)
+                      <textarea
+                        id={descriptionId}
+                        maxLength={200}
+                        value={editor.description}
+                        onChange={(event) =>
+                          setEditor({
+                            ...editor,
+                            description: event.target.value,
+                          })
+                        }
+                        placeholder="확인할 내용을 입력해주세요"
+                      />
+                    </label>
+                  </>
+                )}
+              </div>
+            </fieldset>
+          </div>
           {saveError && <p role="alert">{saveError}</p>}
           <div className="editor-buttons">
             {tab === "recommended" && (

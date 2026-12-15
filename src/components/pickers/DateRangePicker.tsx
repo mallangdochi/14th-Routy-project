@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -191,24 +192,48 @@ export default function DateRangePicker({
 
     if (!dialog) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = previousOverflow;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflowY;
+    const previousGutter = root.style.scrollbarGutter;
+    const hasScrollbar = window.innerWidth > root.clientWidth;
 
-    if (!dialog.open) dialog.showModal();
+    if (hasScrollbar && getComputedStyle(root).scrollbarGutter === "auto") {
+      root.style.scrollbarGutter = "stable";
+    }
+    root.style.overflowY = "hidden";
 
-    dialog
-      .querySelector<HTMLButtonElement>(".range-close")
-      ?.focus({ preventScroll: true });
+    if (!dialog.open) {
+      if (getMobile()) {
+        // Keep native autofocus on the stationary dialog during the slide.
+        dialog.setAttribute("autofocus", "");
+        dialog.showModal();
+        dialog.removeAttribute("autofocus");
+        dialog
+          .querySelector<HTMLButtonElement>(".range-close")
+          ?.focus({ preventScroll: true });
+      } else {
+        dialog.showModal();
+      }
+    }
 
     return () => {
-      dialog.close();
-      document.body.style.overflow = previousOverflow;
+      if (dialog.open) dialog.close();
+      root.style.overflowY = previousOverflow;
+      root.style.scrollbarGutter = previousGutter;
 
       if (trigger?.isConnected) {
         trigger.focus({ preventScroll: true });
       }
     };
   }, [mounted]);
+
+  useEffect(() => {
+    if (!mounted || open) return;
+
+    // Release the dialog even if the exit animation is interrupted.
+    const timeout = window.setTimeout(() => setMounted(false), 300);
+    return () => window.clearTimeout(timeout);
+  }, [mounted, open]);
 
   return (
     <DateRangePickerStyle className={className}>
@@ -296,79 +321,6 @@ export default function DateRangePicker({
           onClick={(event) => {
             if (event.target === event.currentTarget) close();
           }}
-          // onKeyDown={(event) => {
-          //   if (event.key === "Escape") {
-          //     event.preventDefault();
-          //     close();
-          //   }
-
-          //   if (event.key === "Tab") {
-          //     const buttons = Array.from(
-          //       event.currentTarget.querySelectorAll<HTMLButtonElement>(
-          //         "button:not(:disabled)",
-          //       ),
-          //     );
-
-          //     const first = buttons[0];
-          //     const last = buttons[buttons.length - 1];
-
-          //     if (event.shiftKey && document.activeElement === first) {
-          //       event.preventDefault();
-          //       last?.focus();
-          //     } else if (!event.shiftKey && document.activeElement === last) {
-          //       event.preventDefault();
-          //       first?.focus();
-          //     }
-          //   }
-
-          //   const target = event.target;
-
-          //   if (
-          //     !(target instanceof HTMLButtonElement) ||
-          //     !target.matches(".range-day")
-          //   ) {
-          //     return;
-          //   }
-
-          //   const steps: Record<string, number> = {
-          //     ArrowLeft: -1,
-          //     ArrowRight: 1,
-          //     ArrowUp: -7,
-          //     ArrowDown: 7,
-          //   };
-
-          //   const step = steps[event.key];
-
-          //   if (!step) return;
-
-          //   event.preventDefault();
-
-          //   const current = parse(target.dataset.date ?? "");
-
-          //   if (!current) return;
-
-          //   current.setDate(current.getDate() + step);
-
-          //   const next = toValue(current);
-
-          //   if (!allowed(next)) return;
-
-          //   const dialog = event.currentTarget;
-
-          //   const focusDay = () =>
-          //     dialog
-          //       .querySelector<HTMLButtonElement>(`[data-date="${next}"]`)
-          //       ?.focus();
-
-          //   if (dialog.querySelector(`[data-date="${next}"]`)) {
-          //     focusDay();
-          //   } else {
-          //     setBaseMonth(
-          //       new Date(current.getFullYear(), current.getMonth(), 1),
-          //     );
-          //     requestAnimationFrame(focusDay);
-          //   }
-          // }}
           onKeyDown={(event) => {
             if (
               !open ||
@@ -397,41 +349,6 @@ export default function DateRangePicker({
             }
 
             const dialog = event.currentTarget;
-
-            if (event.key === "Tab") {
-              const buttons = Array.from(
-                dialog.querySelectorAll<HTMLButtonElement>(
-                  "button:not(:disabled)",
-                ),
-              ).filter(
-                (button) =>
-                  button.getClientRects().length > 0 &&
-                  !button.closest("[inert]"),
-              );
-
-              const first = buttons[0];
-              const last = buttons[buttons.length - 1];
-
-              if (!first || !last) {
-                event.preventDefault();
-                dialog.focus();
-                return;
-              }
-
-              if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-              } else if (
-                !event.shiftKey &&
-                (document.activeElement === last ||
-                  document.activeElement === dialog)
-              ) {
-                event.preventDefault();
-                first.focus();
-              }
-
-              return;
-            }
 
             const target = event.target;
 
