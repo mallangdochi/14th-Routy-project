@@ -226,6 +226,7 @@ export default function TimePicker({
                 max={12}
                 step={1}
                 value={hour}
+                onFocus={() => setHour("")}
                 onChange={(e) => setHour(e.target.value)}
               />
             </label>
@@ -239,6 +240,7 @@ export default function TimePicker({
                 max={59}
                 step={1}
                 value={minute}
+                onFocus={() => setMinute("")}
                 onChange={(e) => setMinute(e.target.value)}
                 onBlur={() => {
                   if (

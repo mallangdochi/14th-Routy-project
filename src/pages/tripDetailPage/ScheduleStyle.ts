@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import Scrollbar from "../../components/scrollbar/Scrollbar";
 import { dropdownAnimation, modalAnimation } from "../../styles/animation";
 import WeatherPopover from "../../components/modal/weather/WeatherPopover";
 
@@ -18,6 +19,10 @@ export const Page = styled.div({
   "@media (max-width: 767px)": {
     flexDirection: "column",
     minWidth: "320px",
+    "&[data-schedule-scroll]": {
+      height: "100dvh",
+      minHeight: 0,
+    },
   },
 });
 // 왼쪽 사이드바
@@ -48,6 +53,19 @@ export const MainContent = styled.main({
     paddingBottom: 0,
   },
 });
+export const ScheduleScrollArea = styled(Scrollbar)({
+  flex: 1,
+  minWidth: 0,
+  minHeight: 0,
+  height: "100dvh",
+  overflowY: "auto",
+
+  "@media (max-width: 767px)": {
+    width: "100%",
+    height: "auto",
+  },
+});
+
 // 콘텐츠 내부 여백
 export const Container = styled.div({
   width: "100%",
@@ -82,6 +100,22 @@ export const Container = styled.div({
     minWidth: 0,
     minHeight: 0,
     padding: "8px 12px calc(90px + env(safe-area-inset-bottom))",
+    '&[data-dynamic-bottom-space="true"]': {
+      "--schedule-tab-bottom-padding": "0px",
+      paddingBottom: 0,
+    },
+  },
+});
+
+export const MobileBottomSpace = styled.div({
+  display: "none",
+  "@media (max-width: 767px)": {
+    display: "block",
+    flexShrink: 0,
+    overflowAnchor: "none",
+    "&[data-expanded]": {
+      height: "calc(var(--schedule-nav-clearance, 0px) + 12px)",
+    },
   },
 });
 // 여행 정보 헤더
@@ -3279,6 +3313,17 @@ export const ScheduleBottomSheetDialog = styled.dialog(modalAnimation, {
     bottom: "calc(100% + 6px)",
     maxHeight: "180px",
   },
+});
+
+export const StopEditorConfirmButton = styled.button({
+  width: "100%",
+  minHeight: "48px",
+  border: 0,
+  borderRadius: "12px",
+  backgroundColor: "var(--color-primary)",
+  color: "#fff",
+  fontSize: "16px",
+  fontWeight: 700,
 });
 
 export const SelectedStopDeleteDialog = styled.dialog({

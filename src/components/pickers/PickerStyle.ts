@@ -1,13 +1,16 @@
 import styled from "@emotion/styled";
-import { dropdownAnimation, modalAnimation } from "../../styles/animation";
+import { keyframes } from "@emotion/react";
+import { dropdownAnimation } from "../../styles/animation";
 const focusRing = { outline: "3px solid #77BDB2", outlineOffset: "3px" };
+
+const teal = "var(--color-primary)";
+const paper = "var(--color-background)";
 
 export const PickerStyle = styled.div({
   position: "relative",
   width: "100%",
   minWidth: 0,
-  color: "#264744",
-  fontFamily: "inherit",
+  color: teal,
   fontSize: "16px",
   "& button": {
     font: "inherit",
@@ -30,7 +33,7 @@ export const PickerStyle = styled.div({
     padding: "11px 14px",
     border: "1px solid #c8d5cb",
     borderRadius: "12px",
-    backgroundColor: "#fffefb",
+    backgroundColor: paper,
     "& svg": { flexShrink: 0, width: "20px", height: "20px", color: "#80939E" },
   },
   "& .picker-time-value": {
@@ -48,7 +51,7 @@ export const PickerStyle = styled.div({
   "& .picker-chevron-compact": { display: "none" },
   '&[data-present="true"] .picker-trigger': {
     borderColor: "#D8E3DC",
-    backgroundColor: "#f4f7f0",
+    backgroundColor: paper,
     borderRadius: "12px 12px 0 0",
   },
   "& .picker-popup": {
@@ -62,7 +65,7 @@ export const PickerStyle = styled.div({
     border: "1px solid #D8E3DC",
     borderTop: 0,
     borderRadius: "0 0 12px 12px",
-    backgroundColor: "#fffefb",
+    backgroundColor: paper,
     boxShadow: "0 8px 18px rgba(24,63,55,0.10)",
   },
   '&[data-placement="top"] .picker-popup': {
@@ -120,7 +123,7 @@ export const PickerStyle = styled.div({
     minWidth: 0,
     padding: "8px 2px",
     borderRadius: "10px",
-    backgroundColor: "#f2f3eb",
+    backgroundColor: paper,
     "&:hover": { backgroundColor: "#e5eddb" },
   },
   '& button[aria-pressed="true"]': {
@@ -166,7 +169,7 @@ export const PickerStyle = styled.div({
       padding: "10px",
       border: "1px solid #c8d5cb",
       borderRadius: "8px",
-      backgroundColor: "#fffefb",
+      backgroundColor: paper,
       color: "#264744",
     },
   },
@@ -187,7 +190,7 @@ export const PickerStyle = styled.div({
     width: "100%",
   },
   '& .picker-date-heading .picker-heading[aria-expanded="true"]': {
-    backgroundColor: "#edf2e7",
+    backgroundColor: paper,
   },
   "& .picker-date-footer": {
     flexWrap: "nowrap",
@@ -331,7 +334,7 @@ export const PickerStyle = styled.div({
   },
   // TimePicker 전용: DatePicker/MonthPicker 스타일은 유지합니다.
   '&[data-picker="time"]': {
-    color: "#0D3E41",
+    color: teal,
     '&[data-present="true"] .picker-trigger': {
       borderColor: "#007F83",
       backgroundColor: "#FFFFFF",
@@ -389,7 +392,7 @@ export const PickerStyle = styled.div({
         borderColor: "#D6DFE3",
         borderRadius: "6px",
         backgroundColor: "#FFFFFF",
-        color: "#0D3E41",
+        color: teal,
         textAlign: "center",
         fontSize: "16px",
         MozAppearance: "textfield",
@@ -409,7 +412,7 @@ export const PickerStyle = styled.div({
       padding: "6px 8px",
       marginTop: "10px",
       borderRadius: "6px",
-      backgroundColor: "#075653",
+      backgroundColor: teal,
       color: "#FFFFFF",
       fontSize: "14px",
       fontWeight: 600,
@@ -419,7 +422,6 @@ export const PickerStyle = styled.div({
         backgroundColor: "#EDF6F5",
       },
       "& .picker-confirm:hover:not(:disabled)": {
-        // backgroundColor: "#007F83",
         backgroundColor: "#064744",
       },
     },
@@ -432,7 +434,7 @@ export const PickerStyle = styled.div({
 export const DateRangePickerStyle = styled.div({
   width: "100%",
   minWidth: 0,
-  color: "#244641",
+  color: teal,
   fontSize: "16px",
   "& .range-label": { display: "block", fontWeight: 600, marginBottom: "8px" },
   "& .range-trigger": {
@@ -445,7 +447,7 @@ export const DateRangePickerStyle = styled.div({
     padding: "12px 16px",
     border: "1px solid #C8D5CB",
     borderRadius: "12px",
-    backgroundColor: "#FFFEFB",
+    backgroundColor: paper,
     color: "inherit",
     font: "inherit",
     textAlign: "left",
@@ -473,7 +475,7 @@ export const DateRangePickerStyle = styled.div({
       alignItems: "center",
       gap: 3,
 
-      "& svg": { color: "#244641" },
+      "& svg": { color: teal },
     },
 
     "@media (max-width: 390px)": {
@@ -489,7 +491,7 @@ export const DateRangePickerStyle = styled.div({
     flexShrink: 0,
     padding: "5px 10px",
     borderRadius: "20px",
-    color: "#24564B",
+    color: teal,
     backgroundColor: "#EDF2E7",
     whiteSpace: "nowrap",
   },
@@ -499,6 +501,26 @@ export const DateRangePickerStyle = styled.div({
     "& .range-trigger": { gap: "8px", padding: "12px" },
     "& .range-trigger-duration": { padding: "4px 6px" },
   },
+});
+
+const rangeModalEnter = keyframes({
+  from: { opacity: 0, transform: "translateY(8px)" },
+  to: { opacity: 1, transform: "translateY(0)" },
+});
+
+const rangeModalExit = keyframes({
+  from: { opacity: 1, transform: "translateY(0)" },
+  to: { opacity: 0, transform: "translateY(8px)" },
+});
+
+const rangeSheetEnter = keyframes({
+  from: { transform: "translateY(100%)" },
+  to: { transform: "translateY(0)" },
+});
+
+const rangeSheetExit = keyframes({
+  from: { transform: "translateY(0)" },
+  to: { transform: "translateY(100%)" },
 });
 
 export const DateRangeModalStyle = styled.dialog({
@@ -511,17 +533,19 @@ export const DateRangeModalStyle = styled.dialog({
   margin: 0,
   padding: "24px",
   border: 0,
+  boxSizing: "border-box",
   backgroundColor: "transparent",
-  color: "#244641",
+  color: teal,
   fontFamily: "inherit",
   fontSize: "16px",
   overflow: "hidden",
+  overscrollBehavior: "contain",
   "&[open]": {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
   },
-  "&::backdrop": { backgroundColor: "rgba(20, 34, 32, 0.48)" },
+  "&::backdrop": { backgroundColor: "rgba(10, 35, 39, 0.52)" },
   "& button": {
     font: "inherit",
     color: "inherit",
@@ -530,7 +554,8 @@ export const DateRangeModalStyle = styled.dialog({
     "&:disabled": { cursor: "not-allowed", opacity: 0.45 },
   },
   "& .range-dialog-content": {
-    ...modalAnimation,
+    animation: `${rangeModalEnter} 240ms ease-out both`,
+    boxSizing: "border-box",
     display: "flex",
     flexDirection: "column",
     width: "680px",
@@ -540,8 +565,11 @@ export const DateRangeModalStyle = styled.dialog({
     padding: "24px",
     border: "1px solid #D8E3DC",
     borderRadius: "20px",
-    backgroundColor: "#FFFEFB",
+    backgroundColor: paper,
     boxShadow: "0 16px 48px rgba(18, 43, 38, 0.16)",
+  },
+  '& .range-dialog-content[data-open="false"]': {
+    animation: `${rangeModalExit} 240ms ease-in both`,
   },
   "& .range-handle": { display: "none" },
   "& .range-heading": {
@@ -590,7 +618,7 @@ export const DateRangeModalStyle = styled.dialog({
   "& .range-duration": {
     padding: "10px 12px",
     borderRadius: "10px",
-    color: "#24564B",
+    color: teal,
     backgroundColor: "#EDF2E7",
     fontWeight: 600,
     whiteSpace: "nowrap",
@@ -663,7 +691,7 @@ export const DateRangeModalStyle = styled.dialog({
     "&[data-range-start='true']::before": { left: "50%" },
     "&[data-range-end='true']::before": { right: "50%" },
     "&[aria-pressed='true'] > span": {
-      backgroundColor: "#24564B",
+      backgroundColor: teal,
       color: "#FFFFFF",
     },
     "&[data-preview='true'] > span": { boxShadow: "inset 0 0 0 1px #A5B99C" },
@@ -691,7 +719,7 @@ export const DateRangeModalStyle = styled.dialog({
   "& .range-apply": {
     padding: "12px 20px",
     borderRadius: "10px",
-    backgroundColor: "#24564B",
+    backgroundColor: teal,
     color: "#FFFFFF",
     "&:hover:not(:disabled)": { backgroundColor: "#183F37" },
   },
@@ -702,14 +730,19 @@ export const DateRangeModalStyle = styled.dialog({
     "& .range-month-title": { fontSize: "16px" },
   },
   "@media (max-width: 767px)": {
+    overflow: "clip",
     padding: "12px 0 0",
     fontSize: "14px",
     "&[open]": { alignItems: "flex-end" },
     "& .range-dialog-content": {
+      animation: `${rangeSheetEnter} 240ms ease-out both`,
       width: "100%",
       borderRadius: "20px 20px 0 0",
       borderBottom: 0,
       padding: "10px 16px max(16px, env(safe-area-inset-bottom))",
+    },
+    '& .range-dialog-content[data-open="false"]': {
+      animation: `${rangeSheetExit} 240ms ease-in both`,
     },
     "& .range-handle": {
       display: "block",

@@ -48,7 +48,6 @@ export const TravelBudgetStatsPageStyle = styled.div({
   "& .stats-topline h1": {
     fontSize: 23,
     fontWeight: 800,
-    margin: 0,
   },
   "& .back-arrow": {
     position: "absolute",
@@ -57,8 +56,6 @@ export const TravelBudgetStatsPageStyle = styled.div({
     alignItems: "center",
     justifyContent: "center",
     padding: 6,
-    border: 0,
-    background: "transparent",
     color: "#122a62",
   },
   "& .trip-banner, & .stats-card": {
@@ -112,7 +109,6 @@ export const TravelBudgetStatsPageStyle = styled.div({
     gap: 9,
     background: "#007b76",
     color: "#fff",
-    border: 0,
     padding: "12px 22px",
     borderRadius: 9,
     fontSize: 15,
@@ -177,9 +173,6 @@ export const TravelBudgetStatsPageStyle = styled.div({
     gap: 8,
     marginBottom: 14,
     flexWrap: "wrap",
-  },
-  "& .card-heading h2": {
-    margin: 0,
   },
   "& .funds-numbers": {
     display: "grid",
@@ -340,8 +333,6 @@ export const TravelBudgetStatsPageStyle = styled.div({
     fontSize: 12,
     color: "#8091b2",
     fontWeight: 750,
-    border: 0,
-    background: "transparent",
     borderRadius: 6,
   },
   "& .mode-switch button.active": {

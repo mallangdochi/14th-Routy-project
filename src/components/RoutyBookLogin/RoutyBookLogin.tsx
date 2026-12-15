@@ -15,8 +15,9 @@ import {
 import { useLocation, useNavigate } from "react-router";
 
 import {
-  CheckCircle2,
+  Check,
   CircleAlert,
+  CircleX,
   Eye,
   EyeClosed,
   LockKeyhole,
@@ -26,6 +27,7 @@ import {
 
 import CoverFront from "./CoverFront";
 import DatePicker from "../pickers/DatePicker";
+import Dropdown from "../dropdown/Dropdown";
 import routyLogoMobile from "../../assets/루티1.svg";
 
 import coverInside from "../../assets/routy-cover-inside.svg";
@@ -79,6 +81,13 @@ import {
   MobileInput,
   MobileInputRow,
   MobileMiniButton,
+  MobileCarrierBox,
+  MobilePhoneButton,
+  MobilePhoneOverlay,
+  MobilePhoneDialog,
+  MobilePhoneSuccessIcon,
+  MobilePhoneDialogTitle,
+  MobilePhoneDialogText,
   MobileHelp,
   MobileStatus,
   MobileCheck,
@@ -91,6 +100,7 @@ import {
   MobileForm,
   MobilePasswordBox,
   MobileEyeButton,
+  MobileGuide,
 } from "./RoutyBookLoginStyle";
 import { useSignup } from "../RoutySignup/SignupContext";
 import { destinationAfterLogin } from "../../utils/firstLoginProfile";
@@ -772,6 +782,20 @@ function MobileFlow({
   });
   const [mobilePasswordTouched, setMobilePasswordTouched] = useState(false);
   const [mobileConfirmTouched, setMobileConfirmTouched] = useState(false);
+  const [carrier, setCarrier] = useState("");
+  const [phoneConfirmationRequested, setPhoneConfirmationRequested] =
+    useState(false);
+  // 팝업 확인 여부만 관리하며 실제 휴대전화 인증 상태와는 별개입니다.
+  const [phonePreviewConfirmed, setPhonePreviewConfirmed] = useState(false);
+  const showPhoneSuccess =
+    page === "signup" && step === 1 && phoneConfirmationRequested;
+  const phoneSuccessTitleId = useId();
+  const phoneSuccessTextId = useId();
+  const phoneSuccessButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (showPhoneSuccess) phoneSuccessButton.current?.focus();
+  }, [showPhoneSuccess]);
 
   // 모바일 표지: 터치하면 닫힌 여권이 확대되며 사라지고 로그인 화면이 나타납니다.
   const [mobileOpening, setMobileOpening] = useState(false);
@@ -790,6 +814,9 @@ function MobileFlow({
     if (page === "signup") {
       setStep(0);
       setStepError("");
+      setCarrier("");
+      setPhoneConfirmationRequested(false);
+      setPhonePreviewConfirmed(false);
       setMobilePasswordTouched(false);
       setMobileConfirmTouched(false);
     }
@@ -847,15 +874,6 @@ function MobileFlow({
     [],
   );
 
-  // useEffect(() => {
-  //   if (page === "signup") {
-  //     setStep(0);
-  //     setStepError("");
-  //     setMobilePasswordTouched(false);
-  //     setMobileConfirmTouched(false);
-  //   }
-  // }, [page]);
-
   const handleBack = () => {
     setStepError("");
     if (page === "signup") {
@@ -898,9 +916,6 @@ function MobileFlow({
           : "로그인 처리 중 오류가 발생했습니다.",
       );
     } finally {
-      // catch {
-      //   setLoginError("로그인에 실패했습니다. 이메일과 비밀번호를 확인해주세요.");
-      // }
       setLoginBusy(false);
     }
   };
@@ -915,11 +930,19 @@ function MobileFlow({
     }
 
     if (step === 1) {
+      if (!carrier) {
+        setStepError("통신사를 선택해주세요.");
+        return;
+      }
       if (!/^01[016789]\d{7,8}$/.test(values.phone.replace(/\D/g, ""))) {
         setStepError("올바른 휴대전화번호를 입력해주세요.");
         return;
       }
       if (hasPhoneApi && !signup.phoneVerified) {
+        setStepError("휴대전화 인증을 완료해주세요.");
+        return;
+      }
+      if (!phonePreviewConfirmed) {
         setStepError("휴대전화 인증을 완료해주세요.");
         return;
       }
@@ -1123,6 +1146,7 @@ function MobileFlow({
                 data-signup="true"
                 onSubmit={handleSignupNext}
                 noValidate
+                inert={showPhoneSuccess}
               >
                 <MobileContent data-step="true">
                   <MobileTitle>{STEP_TITLES[step]}</MobileTitle>
@@ -1145,68 +1169,71 @@ function MobileFlow({
                   {step === 1 && (
                     <MobileField>
                       <MobileInputRow>
+                        <MobileCarrierBox>
+                          <Dropdown
+                            label="통신사"
+                            value={carrier}
+                            onChange={(value) => {
+                              setCarrier(value);
+                              setPhonePreviewConfirmed(false);
+                              setPhoneConfirmationRequested(false);
+                            }}
+                            options={[
+                              { value: "SKT", label: "SKT" },
+                              { value: "KT", label: "KT" },
+                              { value: "LGU+", label: "LGU+" },
+                              { value: "SKT 알뜰폰", label: "SKT 알뜰폰" },
+                              { value: "KT 알뜰폰", label: "KT 알뜰폰" },
+                              { value: "LGU+ 알뜰폰", label: "LGU+ 알뜰폰" },
+                            ]}
+                            disabled={signup.busy}
+                          />
+                        </MobileCarrierBox>
                         <MobileInput
                           id="mobile-phone"
+                          aria-label="휴대전화번호"
                           type="tel"
                           inputMode="tel"
                           placeholder="010-1234-5678"
                           autoComplete="tel"
                           value={signup.form.phone}
-                          onChange={(event) =>
-                            signup.updateField("phone", event.target.value)
-                          }
-                        />
-                        <MobileMiniButton
-                          type="button"
                           disabled={signup.busy}
-                          onClick={() => void signup.sendCode()}
-                        >
-                          발송
-                        </MobileMiniButton>
-                      </MobileInputRow>
-                      <MobileInputRow>
-                        <MobileInput
-                          type="text"
-                          inputMode="numeric"
-                          aria-label="휴대전화 인증번호"
-                          placeholder="인증번호 입력"
-                          value={signup.verificationCode}
-                          onChange={(event) =>
-                            signup.setVerificationCode(event.target.value)
-                          }
-                          disabled={!signup.codeSent || signup.phoneVerified}
+                          onChange={(event) => {
+                            setPhoneConfirmationRequested(false);
+                            setPhonePreviewConfirmed(false);
+                            signup.updateField("phone", event.target.value);
+                          }}
                         />
-                        <MobileMiniButton
-                          type="button"
-                          disabled={
-                            !signup.codeSent ||
-                            signup.busy ||
-                            signup.phoneVerified
-                          }
-                          onClick={() => void signup.verifyCode()}
-                        >
-                          확인
-                        </MobileMiniButton>
                       </MobileInputRow>
-                      {signup.phoneMessage && (
-                        <MobileStatus
-                          data-valid={signup.phoneVerified}
-                          role="status"
-                        >
-                          {signup.phoneVerified ? (
-                            <CheckCircle2 size={17} />
-                          ) : (
-                            <CircleAlert size={17} />
-                          )}
-                          {signup.phoneMessage}
-                        </MobileStatus>
-                      )}
-                      {!hasPhoneApi && (
-                        <MobileHelp>
-                          인증 API 미연결: 화면은 다음 단계까지 확인할 수 있지만
-                          실제 가입은 인증 연결 후 가능합니다.
-                        </MobileHelp>
-                      )}
+                      <MobilePhoneButton
+                        type="button"
+                        disabled={signup.busy}
+                        onClick={() => {
+                          if (!carrier) {
+                            setStepError("통신사를 선택해주세요.");
+                            return;
+                          }
+                          if (
+                            !/^01[016789]\d{7,8}$/.test(
+                              signup.form.phone.replace(/\D/g, ""),
+                            )
+                          ) {
+                            setStepError("올바른 휴대전화번호를 입력해주세요.");
+                            return;
+                          }
+                          // 실제 인증 API가 설정된 경우에는 확인 팝업으로
+                          // 서버 인증을 대체하지 않습니다.
+                          if (hasPhoneApi && !signup.phoneVerified) {
+                            setStepError("휴대전화 인증을 완료해주세요.");
+                            return;
+                          }
+                          setStepError("");
+                          setPhonePreviewConfirmed(false);
+                          setPhoneConfirmationRequested(true);
+                        }}
+                      >
+                        {phonePreviewConfirmed ? "인증완료" : "인증받기"}
+                      </MobilePhoneButton>
                     </MobileField>
                   )}
 
@@ -1221,7 +1248,7 @@ function MobileFlow({
                         min="1900-01-01"
                         placement="bottom"
                       />
-                      <MobileHelp>주민등록번호는 입력받지 않습니다.</MobileHelp>
+                      {/* <MobileHelp>주민등록번호는 입력받지 않습니다.</MobileHelp> */}
                     </MobileField>
                   )}
 
@@ -1466,9 +1493,11 @@ function MobileFlow({
                       </MobileHelp>
                     </MobileField>
                   )}
-
                   {stepError && (
-                    <MobileStatus role="alert">{stepError}</MobileStatus>
+                    <MobileGuide>
+                      <CircleX size={16} color="#FF5F5F" strokeWidth={2} />
+                      <MobileStatus role="alert">{stepError}</MobileStatus>
+                    </MobileGuide>
                   )}
                 </MobileContent>
                 <MobileAction>
@@ -1523,6 +1552,44 @@ function MobileFlow({
         </MobileCoverOverlay>
       )}
       {page === "signup" && <MobileFooterStripe />}
+      {showPhoneSuccess && (
+        <MobilePhoneOverlay>
+          <MobilePhoneDialog
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={phoneSuccessTitleId}
+            aria-describedby={phoneSuccessTextId}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setPhoneConfirmationRequested(false);
+              if (event.key === "Tab") {
+                event.preventDefault();
+                phoneSuccessButton.current?.focus();
+              }
+            }}
+          >
+            <MobilePhoneSuccessIcon>
+              <Check size={28} strokeWidth={3.5} aria-hidden="true" />
+            </MobilePhoneSuccessIcon>
+            <MobilePhoneDialogTitle id={phoneSuccessTitleId}>
+              인증되었습니다
+            </MobilePhoneDialogTitle>
+            <MobilePhoneDialogText id={phoneSuccessTextId}>
+              휴대전화번호 인증이 완료되었습니다.
+            </MobilePhoneDialogText>
+            <MobilePhoneButton
+              ref={phoneSuccessButton}
+              type="button"
+              onClick={() => {
+                setPhonePreviewConfirmed(true);
+                setStepError("");
+                setPhoneConfirmationRequested(false);
+              }}
+            >
+              확인
+            </MobilePhoneButton>
+          </MobilePhoneDialog>
+        </MobilePhoneOverlay>
+      )}
     </MobileShell>
   );
 }

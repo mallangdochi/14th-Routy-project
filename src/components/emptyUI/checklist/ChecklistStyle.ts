@@ -78,7 +78,7 @@ export const ChecklistLayout = styled.div({
     "--checklist-body-size": "16px",
     "--checklist-small-size": "14px",
     padding: "0 8px",
-    paddingBottom: "calc(var(--mobile-nav-height, 88px) + 16px + env(safe-area-inset-bottom, 0px))",
+    paddingBottom: "var(--schedule-tab-bottom-padding, calc(var(--mobile-nav-height, 88px) + 16px + env(safe-area-inset-bottom, 0px)))",
     border: 0,
     backgroundColor: "transparent",
     "& .checklist-header": { display: "none" },

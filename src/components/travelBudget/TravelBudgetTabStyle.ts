@@ -12,8 +12,6 @@ export const TravelBudgetTabStyle = styled.section({
   "--budget-muted": "#8295b7",
   width: "100%",
   minWidth: 0,
-  // marginTop: 20,
-  // paddingBottom: 36,
   fontSize: 14,
   lineHeight: 1.5,
   color: "var(--budget-navy)",
@@ -45,13 +43,11 @@ export const TravelBudgetTabStyle = styled.section({
     textAlign: "center",
   },
   "& .budget-blank-slate h3": {
-    margin: 0,
     fontSize: 22,
     fontWeight: 750,
     color: "#0A414B",
   },
   "& .budget-blank-slate p": {
-    margin: 0,
     fontSize: 16,
     lineHeight: 1.5,
     color: "#778D90",
@@ -98,7 +94,6 @@ export const TravelBudgetTabStyle = styled.section({
     minWidth: 0,
   },
   "& .ledger-tools-left h2": {
-    margin: 0,
     color: "var(--budget-navy)",
     fontWeight: 800,
     letterSpacing: "-.035em",
@@ -372,7 +367,6 @@ export const TravelBudgetTabStyle = styled.section({
     background: "#f3faf9",
   },
   "& .summary-tip": {
-    // minHeight: 119,
     marginTop: 14,
     padding: "16px 15px",
     border: "1px solid #e5edf5",
@@ -388,9 +382,6 @@ export const TravelBudgetTabStyle = styled.section({
     fontSize: 13,
     fontWeight: 800,
     color: "var(--budget-navy)",
-  },
-  "& .summary-tip p": {
-    margin: 0,
   },
   "& .is-empty .ledger-panel": {
     minHeight: 560,
@@ -420,7 +411,6 @@ export const TravelBudgetTabStyle = styled.section({
     letterSpacing: "-.025em",
   },
   "& .empty-ledger p": {
-    margin: 0,
     color: "#627db6",
     lineHeight: 1.6,
     fontSize: 16,
@@ -506,7 +496,6 @@ export const TravelBudgetTabStyle = styled.section({
     width: "auto",
     height: 34,
     padding: "0 11px",
-    // border: "1px solid #ffffffa6",
     border: "1px solid #0d5357",
     borderRadius: 7,
     whiteSpace: "nowrap",
@@ -520,25 +509,10 @@ export const TravelBudgetTabStyle = styled.section({
     width: 32,
     height: 32,
     flexShrink: 0,
-    color: "inherit",
   },
   "& .budget-notice": {
     display: "none",
-    // display: "flex",
-    // justifyContent: "space-between",
-    // alignItems: "center",
-    // gap: 9,
-    // marginBottom: 12,
-    // padding: "9px 12px",
-    // borderRadius: 8,
-    // fontSize: 13,
-    // backgroundColor: "#006065",
-    // color: "#e8f7f3",
   },
-  // "& .budget-notice button": {
-  //   display: "flex",
-  //   alignItems: "center",
-  // },
   "& .budget-dialog-overlay": {
     position: "fixed",
     inset: 0,
@@ -560,6 +534,70 @@ export const TravelBudgetTabStyle = styled.section({
     background: "#fff",
     boxShadow: "0 20px 70px #092a3c35",
     ...modalAnimation,
+  },
+  '& .budget-dialog[data-date-step="true"]': {
+    height: "auto",
+    overflowY: "auto",
+    padding: "14px 0 calc(14px + env(safe-area-inset-bottom, 0px))",
+    "& > .budget-date-step-header": {
+      justifyContent: "flex-start",
+      margin: "0 16px 5px",
+      minHeight: 44,
+      "& h2:focus": { outline: "none" },
+    },
+    "& form > :not(.budget-date-field), & .picker-label, & .picker-trigger": {
+      display: "none",
+    },
+    '& .budget-date-field .picker-popup[data-open="true"]': {
+      position: "static",
+      width: "100%",
+      minWidth: 0,
+      maxWidth: "none",
+      maxHeight: "none",
+      overflow: "visible",
+      margin: 0,
+      padding: 0,
+      border: 0,
+      borderRadius: 0,
+      boxShadow: "none",
+      transform: "none",
+      animation: "none",
+      background: "#FFFEFA",
+      "& .picker-header, & .picker-date-footer, & .picker-options, & .picker-range": {
+        paddingInline: 16,
+      },
+      "& .picker-week, & .picker-days": {
+        gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+        gap: 0,
+        paddingInline: 0,
+      },
+      "& .picker-day": {
+        minWidth: 0,
+        minHeight: 40,
+      },
+      "& .picker-date-actions": {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        gap: 8,
+        width: "100%",
+        "& .picker-text-button": { marginRight: "auto" },
+        "& .picker-date-back": {
+          minWidth: 60,
+          minHeight: 44,
+          padding: "0 14px",
+          border: "1px solid #B7CAC6",
+          borderRadius: 8,
+          background: "#FFF",
+          color: "#0B444E",
+          fontSize: 14,
+          fontWeight: 750,
+          "&:hover": { background: "#E7F3F1" },
+          "&:focus-visible": { outline: "2px solid #527F79", outlineOffset: 2 },
+        },
+        "& .picker-date-confirm": { minHeight: 44 },
+      },
+    },
   },
   "& .budget-settings-dialog .budget-settings-input-wrap": {
     display: "flex",
@@ -627,7 +665,6 @@ export const TravelBudgetTabStyle = styled.section({
   },
   "& .budget-settings-dialog .button-primary:disabled": {
     opacity: 0.5,
-    cursor: "not-allowed",
   },
   "& .budget-dialog > header": {
     display: "flex",
@@ -636,7 +673,6 @@ export const TravelBudgetTabStyle = styled.section({
     marginBottom: 28,
   },
   "& .budget-dialog h2": {
-    margin: 0,
     fontSize: 21,
     fontWeight: 800,
   },
@@ -828,6 +864,11 @@ export const TravelBudgetTabStyle = styled.section({
     background: "#17b69b",
   },
 
+  "@media (min-width: 1024px)": {
+    "& .period-select .sort-trigger, & .budget-grid:not(.is-empty) .ledger-tools-right .add-button": {
+      width: 120,
+    },
+  },
   "@media (max-width: 1023px)": {
     "& .budget-grid": {
       gridTemplateColumns: "minmax(0,1fr)",
@@ -967,9 +1008,7 @@ export const TravelBudgetTabStyle = styled.section({
     "& .toast-desktop-message": { display: "none" },
     "& .toast-mobile-message": { display: "inline", whiteSpace: "nowrap" },
 
-    // marginTop: 12,
-    // marginTop: 5,
-    paddingBottom: "calc(115px + env(safe-area-inset-bottom, 0px))",
+    paddingBottom: "var(--schedule-tab-bottom-padding, calc(115px + env(safe-area-inset-bottom, 0px)))",
     fontSize: 12,
     "& .budget-grid": {
       gridTemplateColumns: "minmax(0, 1fr)",
@@ -1146,7 +1185,6 @@ export const TravelBudgetTabStyle = styled.section({
       flexShrink: 0,
     },
     "& .is-empty .summary-tip p": {
-      margin: 0,
       textAlign: "left",
     },
     "& .budget-dialog-overlay": {
@@ -1156,12 +1194,14 @@ export const TravelBudgetTabStyle = styled.section({
     "& .budget-dialog": {
       width: "100%",
       maxWidth: "100%",
-      height: "83dvh",
-      margin: 0,
+      height: "auto",
       padding: "22px 20px calc(22px + env(safe-area-inset-bottom, 0px))",
       borderRadius: "22px 22px 0 0",
       overscrollBehavior: "contain",
-      overflow: "visible",
+      overflowY: "auto",
+    },
+    '& .budget-dialog[data-date-step="true"]': {
+      maxHeight: "83dvh",
     },
     "& .form-two-cols": {
       gridTemplateColumns: "1fr 1fr",
