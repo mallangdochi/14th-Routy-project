@@ -27,17 +27,17 @@ export const HoverHint = styled.div`
   z-index: 18;
   width: max-content;
   max-width: min(255px, calc(100% - 24px));
-  padding: 9px 12px;
+  padding: 9px var(--space-3);
   display: flex;
   flex-direction: column;
   gap: 3px;
   border: 1px solid #dce5e6;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: rgba(255, 254, 250, .98);
   box-shadow: 0 3px 14px rgba(3, 40, 46, .15);
   pointer-events: none;
-  color: #0a414b;
-  font-size: 15px;
+  color: var(--color-primary);
+  font-size: var(--font-size-body);
   line-height: 1.4;
   strong { font-weight: 700; }
   span { color: #44636b; }
@@ -54,9 +54,9 @@ export const ModePicker = styled.div`
   padding: 5px;
   background: rgba(255, 255, 255, .96);
   border: 1px solid #dce5e6;
-  border-radius: 11px;
+  border-radius: var(--radius-lg);
   box-shadow: 0 3px 12px rgba(3, 40, 46, .12);
-  @media (max-width: 1100px) {
+  @media (max-width: 1199px) {
     top: auto;
     bottom: 62px;
     right: 8px;
@@ -67,9 +67,9 @@ export const ModePicker = styled.div`
 export const ModeButton = styled.button<{ $active: boolean }>`
   border: 0;
   padding: 7px 9px;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   line-height: 1.3;
   cursor: pointer;
   color: ${({ $active }) => ($active ? "white" : "#0A414B")};
@@ -85,7 +85,7 @@ export const DetailPanel = styled.section<{ $touch: boolean; $expanded: boolean 
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  color: #173d44;
+  color: var(--color-primary);
   background: #fffefa;
   border-top: 1px solid #dce5e6;
   box-shadow: 0 -2px 8px rgba(0,0,0,.06);
@@ -97,15 +97,15 @@ export const DetailPanel = styled.section<{ $touch: boolean; $expanded: boolean 
 export const DrawerHandle = styled.div`
   width: 38px;
   height: 5px;
-  margin: 8px auto 0;
-  border-radius: 99px;
+  margin: var(--space-2) auto 0;
+  border-radius: var(--radius-full);
   background: #bfcecc;
 `;
 export const DetailHeader = styled.div`
   padding: 11px 14px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 `;
 export const TitleButton = styled.button`
   flex: 1;
@@ -120,7 +120,7 @@ export const TitleButton = styled.button`
   border: 0;
   cursor: pointer;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--font-size-subtitle);
   font-weight: 700;
   strong {
     grid-column: 1;
@@ -131,7 +131,7 @@ export const TitleButton = styled.button`
     grid-column: 1;
     color: #44636b;
     font-weight: 500;
-    font-size: 15px;
+    font-size: var(--font-size-body);
   }
   &:focus-visible { outline: 2px solid #26a89b; outline-offset: 2px; }
 `;
@@ -147,7 +147,7 @@ export const CloseButton = styled.button`
   height: 38px;
   background: transparent;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   font: inherit;
   font-size: 24px;
   cursor: pointer;
@@ -155,28 +155,28 @@ export const CloseButton = styled.button`
   &:focus-visible { outline: 2px solid #26a89b; outline-offset: 2px; }
 `;
 export const DetailBody = styled.div`
-  padding: 0 14px 16px;
+  padding: 0 14px var(--space-4);
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   line-height: 1.5;
   > div:not(:last-child) { display: flex; gap: 12px; justify-content: space-between; }
   > div strong { flex-shrink: 0; }
   > div span { text-align: right; overflow-wrap: anywhere; }
 `;
 export const Description = styled.p`
-  margin: 4px 0;
+  margin: var(--space-1) 0;
   line-height: 1.5;
-  font-size: 15px;
+  font-size: var(--font-size-body);
 `;
 export const Disclaimer = styled.small`
-  font-size: 15px;
+  font-size: var(--font-size-body);
   color: #778d90;
 `;
 export const ExternalLink = styled.a`
   text-decoration: underline;
   color: #0b626a;
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--font-size-body);
 `;
