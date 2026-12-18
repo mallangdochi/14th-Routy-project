@@ -7,11 +7,11 @@ export const ChecklistStyle = styled.section({
   position: "relative",
   width: "100%",
   minWidth: 0,
-  padding: "20px",
+  padding: "var(--space-5)",
   color: "#142047",
-  backgroundColor: "#FFFFFF",
+  backgroundColor: "var(--color-white)",
   border: "1px solid #EBEEF2",
-  borderRadius: 16,
+  borderRadius: "var(--radius-xl)",
   fontSize: "var(--body-size)",
 
   "& button:disabled": {
@@ -34,7 +34,7 @@ export const ChecklistStyle = styled.section({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
+    gap: "var(--space-3)",
     marginBottom: 18,
   },
 
@@ -48,7 +48,7 @@ export const ChecklistStyle = styled.section({
   "& .checklist-actions": {
     display: "flex",
     alignItems: "center",
-    gap: 8,
+    gap: "var(--space-2)",
     flexShrink: 0,
   },
   "& .mode-button": {
@@ -57,15 +57,15 @@ export const ChecklistStyle = styled.section({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    padding: "8px 18px",
+    padding: "var(--space-2) 18px",
     border: "1px solid #0D5355",
-    borderRadius: 8,
-    color: "#0D5355",
-    backgroundColor: "#FFFFFF",
+    borderRadius: "var(--radius-md)",
+    color: "var(--color-primary-strong)",
+    backgroundColor: "var(--color-white)",
     fontWeight: 600,
     whiteSpace: "nowrap",
     "@media (hover: hover) and (pointer: fine)": {
-      "&:hover": { backgroundColor: "#ECF9F5" },
+      "&:hover": { backgroundColor: "var(--color-surface-mint)" },
     },
   },
   "& .edit-hint": {
@@ -80,9 +80,9 @@ export const ChecklistStyle = styled.section({
     justifyContent: "center",
     width: 36,
     minHeight: 36,
-    padding: 8,
+    padding: "var(--space-2)",
     flexShrink: 0,
-    borderRadius: 8,
+    borderRadius: "var(--radius-md)",
     color: "#EB654B",
     backgroundColor: "transparent",
     "@media (hover: hover) and (pointer: fine)": {
@@ -98,47 +98,47 @@ export const ChecklistStyle = styled.section({
     zIndex: 1400,
     display: "flex",
     alignItems: "center",
-    gap: 16,
+    gap: "var(--space-4)",
     maxWidth: "calc(100vw - 32px)",
-    padding: "12px 16px",
-    borderRadius: 12,
-    color: "#0D5355",
-    backgroundColor: "#FFFFFF",
+    padding: "var(--space-3) var(--space-4)",
+    borderRadius: "var(--radius-lg)",
+    color: "var(--color-primary-strong)",
+    backgroundColor: "var(--color-white)",
     boxShadow: "0 8px 24px #0D3E4126",
     "& > span": { minWidth: 0, overflowWrap: "anywhere" },
     "& button": {
       flexShrink: 0,
-      color: "#0D5355",
+      color: "var(--color-primary-strong)",
 
       fontWeight: 600,
       whiteSpace: "nowrap",
     },
-    "& .toast-close": { display: "inline-flex", padding: 4 },
+    "& .toast-close": { display: "inline-flex", padding: "var(--space-1)" },
   },
 
   "& .primary-button": {
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    padding: "8px 18px",
+    gap: "var(--space-2)",
+    padding: "var(--space-2) 18px",
     border: "1px solid #0D3E41",
-    borderRadius: 8,
-    backgroundColor: "#0D5355",
-    color: "#FFFFFF",
+    borderRadius: "var(--radius-md)",
+    backgroundColor: "var(--color-primary-strong)",
+    color: "var(--color-white)",
     fontWeight: 600,
     whiteSpace: "nowrap",
     flexShrink: 0,
 
     "@media (hover: hover) and (pointer: fine)": {
-      "&:hover": { backgroundColor: "#0D3E41" },
+      "&:hover": { backgroundColor: "var(--color-primary)" },
     },
   },
 
   "& .checklist-layout": {
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr) minmax(240px, 0.42fr)",
-    gap: 16,
+    gap: "var(--space-4)",
     alignItems: "start",
   },
 
@@ -147,8 +147,8 @@ export const ChecklistStyle = styled.section({
     position: "relative",
     isolation: "isolate",
     display: "flex",
-    gap: 8,
-    marginBottom: 16,
+    gap: "var(--space-2)",
+    marginBottom: "var(--space-4)",
     "& button": {
       ...menuAnimation.button,
       position: "relative",
@@ -157,13 +157,13 @@ export const ChecklistStyle = styled.section({
       flex: "1 1 0",
       minWidth: 0,
       minHeight: 44,
-      padding: "10px 12px",
+      padding: "10px var(--space-3)",
       border: "1px solid #E2E6E9",
-      borderRadius: 999,
+      borderRadius: "var(--radius-full)",
       whiteSpace: "nowrap",
-      color: "#596D75",
+      color: "var(--color-text-secondary)",
       "&[aria-selected=true]": {
-        color: "#FFFFFF",
+        color: "var(--color-white)",
         borderColor: "transparent",
         fontWeight: 600,
       },
@@ -176,8 +176,8 @@ export const ChecklistStyle = styled.section({
     top: 0,
     bottom: 0,
     left: 0,
-    borderRadius: 999,
-    backgroundColor: "#0D5355",
+    borderRadius: "var(--radius-full)",
+    backgroundColor: "var(--color-primary-strong)",
     pointerEvents: "none",
   },
   "& .group-card[data-active=false]": { display: "none" },
@@ -185,25 +185,25 @@ export const ChecklistStyle = styled.section({
   "& .group-card, & .summary-card": {
     minWidth: 0,
     border: "1px solid #E8EDF2",
-    borderRadius: 12,
-    padding: 16,
-    backgroundColor: "#FFFFFF",
+    borderRadius: "var(--radius-lg)",
+    padding: "var(--space-4)",
+    backgroundColor: "var(--color-white)",
   },
 
   "& .group-heading": {
     width: "100%",
     display: "flex",
     alignItems: "center",
-    gap: 8,
+    gap: "var(--space-2)",
     padding: 0,
     textAlign: "left",
   },
 
   "& .group-name": {
     display: "flex",
-    gap: 8,
+    gap: "var(--space-2)",
     alignItems: "center",
-    fontSize: "18px",
+    fontSize: "var(--font-size-subtitle)",
     fontWeight: 750,
 
     "& svg": {
@@ -231,30 +231,30 @@ export const ChecklistStyle = styled.section({
     display: "block",
     appearance: "none",
     border: 0,
-    borderRadius: 999,
+    borderRadius: "var(--radius-full)",
     overflow: "hidden",
     height: 10,
     width: "100%",
-    backgroundColor: "#F0F2F4",
+    backgroundColor: "var(--color-surface-gray)",
 
     "&::-webkit-progress-bar": {
-      backgroundColor: "#F0F2F4",
-      borderRadius: 999,
+      backgroundColor: "var(--color-surface-gray)",
+      borderRadius: "var(--radius-full)",
     },
 
     "&::-webkit-progress-value": {
       background: "linear-gradient(90deg, #009F9C, #00C5AC)",
-      borderRadius: 999,
+      borderRadius: "var(--radius-full)",
     },
 
     "&::-moz-progress-bar": {
       background: "#00B7A4",
-      borderRadius: 999,
+      borderRadius: "var(--radius-full)",
     },
   },
 
   "& .group-progress": {
-    margin: "10px 0 12px",
+    margin: "10px 0 var(--space-3)",
   },
 
   "& .group-body": {
@@ -281,9 +281,9 @@ export const ChecklistStyle = styled.section({
     display: "flex",
     alignItems: "center",
     gap: 6,
-    padding: "8px",
+    padding: "var(--space-2)",
     border: "1px solid #EDF0F5",
-    borderRadius: 9,
+    borderRadius: "var(--radius-md)",
     minWidth: 0,
   },
 
@@ -291,7 +291,7 @@ export const ChecklistStyle = styled.section({
     position: "relative",
     display: "flex",
     alignItems: "center",
-    gap: 12,
+    gap: "var(--space-3)",
     flex: "1 1 0",
     minWidth: 0,
     cursor: "pointer",
@@ -326,12 +326,12 @@ export const ChecklistStyle = styled.section({
     flexShrink: 0,
     border: "2px solid #CDD2D9",
     borderRadius: "50%",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "var(--color-white)",
 
     "& svg": {
       width: 18,
       height: 18,
-      color: "#FFFFFF",
+      color: "var(--color-white)",
       opacity: 0,
     },
   },
@@ -367,9 +367,9 @@ export const ChecklistStyle = styled.section({
     gap: 6,
     minHeight: 40,
     padding: 6,
-    borderRadius: 7,
-    backgroundColor: "#ECF9F5",
-    color: "#0D6464",
+    borderRadius: "var(--radius-md)",
+    backgroundColor: "var(--color-surface-mint)",
+    color: "var(--color-primary-accent)",
     fontWeight: 600,
 
     "@media (hover: hover) and (pointer: fine)": {
@@ -378,23 +378,23 @@ export const ChecklistStyle = styled.section({
   },
 
   "& .empty-text": {
-    padding: "20px 0",
+    padding: "var(--space-5) 0",
     textAlign: "center",
     color: "#7380A0",
   },
 
   "& .summary-card h3": {
-    fontSize: 18,
+    fontSize: "var(--font-size-subtitle)",
     fontWeight: 750,
-    marginBottom: 12,
+    marginBottom: "var(--space-3)",
   },
 
   "& .summary-numbers": {
     display: "flex",
     alignItems: "baseline",
     justifyContent: "space-between",
-    gap: 8,
-    marginBottom: 8,
+    gap: "var(--space-2)",
+    marginBottom: "var(--space-2)",
 
     "& strong": {
       fontSize: 32,
@@ -407,13 +407,13 @@ export const ChecklistStyle = styled.section({
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
-    gap: 16,
-    marginTop: 24,
-    padding: "24px 20px",
+    gap: "var(--space-4)",
+    marginTop: "var(--space-6)",
+    padding: "var(--space-6) var(--space-5)",
     border: "1px solid #0E6665",
-    borderRadius: 16,
-    backgroundColor: "#EDF8F4",
-    color: "#0E6665",
+    borderRadius: "var(--radius-xl)",
+    backgroundColor: "var(--color-surface-mint)",
+    color: "var(--color-primary-accent)",
     textAlign: "left",
     wordBreak: "keep-all",
     overflowWrap: "break-word",
@@ -431,7 +431,7 @@ export const ChecklistStyle = styled.section({
 
     "& strong": {
       display: "block",
-      fontSize: "18px",
+      fontSize: "var(--font-size-subtitle)",
       fontWeight: 750,
     },
 
@@ -450,15 +450,15 @@ export const ChecklistStyle = styled.section({
     },
   },
 
-  "@media (min-width: 768px) and (max-width: 1023px)": {
+  "@media (min-width: 768px) and (max-width: 1199px)": {
     "--body-size": "15px",
     "--title-size": "22px",
-    padding: 16,
+    padding: "var(--space-4)",
 
     "& .checklist-layout": {
       gridTemplateColumns: "minmax(0, 1fr)",
       gridTemplateRows: "auto 1fr",
-      gap: 16,
+      gap: "var(--space-4)",
     },
     "& .checklist-main": { gridColumn: 1, gridRow: 2 },
 
@@ -467,13 +467,13 @@ export const ChecklistStyle = styled.section({
       gridRow: 1,
       display: "flex",
       alignItems: "center",
-      gap: 20,
-      padding: "12px 16px",
+      gap: "var(--space-5)",
+      padding: "var(--space-3) var(--space-4)",
     },
 
     "& .summary-card h3": {
       margin: 0,
-      fontSize: 16,
+      fontSize: "var(--font-size-subtitle)",
       whiteSpace: "nowrap",
     },
 
@@ -506,7 +506,7 @@ export const ChecklistStyle = styled.section({
   "@media (min-width: 768px)": {
     display: "flex",
     flexDirection: "column",
-    paddingBottom: 16,
+    paddingBottom: "var(--space-4)",
     "& .checklist-header, & .category-tabs": { flexShrink: 0 },
     "& .checklist-layout": { flex: "1 0 auto", alignItems: "stretch" },
     "& .checklist-main": { display: "flex", flexDirection: "column" },
@@ -530,12 +530,12 @@ export const ChecklistStyle = styled.section({
   "@media (max-width: 767px)": {
     "--body-size": "14px",
     "--title-size": "20px",
-    padding: 12,
-    borderRadius: 10,
+    padding: "var(--space-3)",
+    borderRadius: "var(--radius-md)",
 
     "& .checklist-header": {
-      gap: 8,
-      marginBottom: 12,
+      gap: "var(--space-2)",
+      marginBottom: "var(--space-3)",
     },
 
     "& h2": {
@@ -543,7 +543,7 @@ export const ChecklistStyle = styled.section({
     },
 
     "& .edit-hint": { display: "none" },
-    "& .mode-button": { padding: "8px 10px", gap: 4 },
+    "& .mode-button": { padding: "var(--space-2) 10px", gap: "var(--space-1)" },
     "& .delete-toast": {
       left: 16,
       right: 16,
@@ -554,9 +554,9 @@ export const ChecklistStyle = styled.section({
       minHeight: 56,
       display: "grid",
       gridTemplateColumns: "minmax(0, 1fr) 88px",
-      gap: 12,
-      padding: "6px 12px",
-      fontSize: 14,
+      gap: "var(--space-3)",
+      padding: "6px var(--space-3)",
+      fontSize: "var(--font-size-body)",
       "& .toast-message": { minWidth: 0, overflow: "hidden" },
       "& .toast-desktop-copy, & .toast-close": { display: "none" },
       "& .toast-mobile-copy": {
@@ -573,8 +573,8 @@ export const ChecklistStyle = styled.section({
         padding: 3,
         boxSizing: "border-box",
         borderRadius: "50%",
-        backgroundColor: "#FFFFFF",
-        color: "#0D5355",
+        backgroundColor: "var(--color-white)",
+        color: "var(--color-primary-strong)",
       },
       "& .toast-item-name": {
         minWidth: 0,
@@ -589,32 +589,32 @@ export const ChecklistStyle = styled.section({
         borderLeft: "1px solid #FFFFFF66",
         paddingLeft: 10,
         // color: "#D9F3E9",
-        color: "#0D5355",
+        color: "var(--color-primary-strong)",
         whiteSpace: "nowrap",
       },
     },
     "& .primary-button": {
-      padding: "8px 12px",
-      gap: 4,
+      padding: "var(--space-2) var(--space-3)",
+      gap: "var(--space-1)",
     },
 
     "& .checklist-layout": {
       display: "flex",
       flexDirection: "column",
       alignItems: "stretch",
-      gap: 12,
+      gap: "var(--space-3)",
     },
 
     "& .summary-card": {
       order: -1,
       display: "grid",
       gridTemplateColumns: "auto 1fr",
-      gap: "4px 12px",
-      padding: "10px 12px",
+      gap: "var(--space-1) var(--space-3)",
+      padding: "10px var(--space-3)",
     },
 
     "& .summary-card h3": {
-      fontSize: 14,
+      fontSize: "var(--font-size-body)",
       margin: 0,
     },
 
@@ -631,7 +631,7 @@ export const ChecklistStyle = styled.section({
         gridColumn: 2,
         gridRow: 1,
         textAlign: "right",
-        color: "#0E6665",
+        color: "var(--color-primary-accent)",
         fontWeight: 700,
       },
 
@@ -655,16 +655,16 @@ export const ChecklistStyle = styled.section({
     "& .checklist-main": {
       display: "flex",
       flexDirection: "column",
-      gap: 12,
+      gap: "var(--space-3)",
     },
     "& .group-card": {
       display: "block",
-      padding: 12,
+      padding: "var(--space-3)",
     },
     "& .group-card[data-active=false]": { display: "block" },
 
     "& .group-name": {
-      fontSize: 16,
+      fontSize: "var(--font-size-subtitle)",
 
       "& svg": {
         display: "block",
@@ -680,27 +680,27 @@ export const ChecklistStyle = styled.section({
     },
 
     "& .group-count": {
-      fontSize: 14,
+      fontSize: "var(--font-size-body)",
     },
 
     "& .group-progress": {
       height: 6,
-      margin: "8px 0 10px",
+      margin: "var(--space-2) 0 10px",
     },
 
     "& .item-list": {
       gridTemplateColumns: "minmax(0, 1fr)",
-      gap: 4,
+      gap: "var(--space-1)",
     },
 
     "& .item-row": {
-      padding: "4px 0",
+      padding: "var(--space-1) 0",
       border: 0,
       borderRadius: 0,
     },
 
     "& .item-label": {
-      gap: 8,
+      gap: "var(--space-2)",
       minHeight: 36,
     },
 
