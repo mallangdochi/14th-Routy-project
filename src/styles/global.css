@@ -30,11 +30,25 @@
   font-display: swap;
 }
 
+/*
+  Breakpoints (모바일 우선)
+  - Mobile : ~767px            → 기본값 / 컴포넌트에서는 @media (max-width: 767px)
+  - Tablet : 768px ~ 1199px    → @media (min-width: 768px) / 컴포넌트에서는 (max-width: 1199px)
+  - Desktop: 1200px ~          → @media (min-width: 1200px)
+*/
 :root {
   /* Color */
   /* --color-background: #fdfcf8; */
   --color-background: #fff;
+  --color-white: #ffffff;
   --color-primary: #0b444e;
+  --color-primary-strong: #005358;
+  --color-primary-accent: #006d70;
+  --color-text-secondary: #596d75;
+  --color-text-muted: #718596;
+  --color-danger: #d94e4e;
+  --color-surface-mint: #f2faf9;
+  --color-surface-gray: #f0f2f4;
 
   /* Typography */
   --font-family: "Pretendard", sans-serif;
@@ -48,6 +62,12 @@
   --font-nav: 500 14px/1.5 var(--font-family);
   --font-button: 600 14px/1.4 var(--font-family);
   --font-tab: 600 14px/1.4 var(--font-family);
+
+  /* Font size only (굵기·줄높이는 컴포넌트에서 따로 지정할 때 사용) */
+  --font-size-title: 24px;
+  --font-size-subtitle: 16px;
+  --font-size-body: 14px;
+  --font-size-caption: 12px;
 
   --letter-spacing-title: 0.04em;
   --letter-spacing-default: 0;
@@ -79,6 +99,9 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 999px;
+
+  /* Empty-state mascot: 캐릭터가 눈에 보이는 높이 */
+  --empty-mascot-size: 140px;
 
   /* Sidebar */
   --sidebar-width: 280px;
@@ -123,6 +146,11 @@
     --font-button: 600 15px/1.4 var(--font-family);
     --font-tab: 600 15px/1.4 var(--font-family);
 
+    --font-size-title: 28px;
+    --font-size-subtitle: 18px;
+    --font-size-body: 15px;
+    --font-size-caption: 12px;
+
     /* Layout */
     --page-padding: 24px;
     --section-gap: 64px;
@@ -131,6 +159,8 @@
     --icon-sm: 16px;
     --icon-md: 20px;
     --icon-lg: 28px;
+
+    --empty-mascot-size: 160px;
 
     /* Sidebar */
     --sidebar-width: 240px;
@@ -163,6 +193,11 @@
     --font-button: 600 16px/1.4 var(--font-family);
     --font-tab: 600 16px/1.4 var(--font-family);
 
+    --font-size-title: 32px;
+    --font-size-subtitle: 20px;
+    --font-size-body: 16px;
+    --font-size-caption: 13px;
+
     /* Layout */
     --page-padding: 32px;
     --section-gap: 80px;
@@ -171,6 +206,8 @@
     --icon-sm: 18px;
     --icon-md: 24px;
     --icon-lg: 32px;
+
+    --empty-mascot-size: 190px;
 
     /* Sidebar */
     --sidebar-width: 256px;
