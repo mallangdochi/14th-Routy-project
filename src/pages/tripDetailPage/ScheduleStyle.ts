@@ -92,7 +92,7 @@ export const Container = styled.div({
     minWidth: 0,
     minHeight: 0,
     padding:
-      "var(--space-2) var(--space-3) calc(90px + env(safe-area-inset-bottom))",
+      "var(--space-2) var(--space-3) var(--mobile-footer-height, 0px)",
     '&[data-dynamic-bottom-space="true"]': {
       "--schedule-tab-bottom-padding": "0px",
       paddingBottom: 0,
@@ -107,7 +107,7 @@ export const MobileBottomSpace = styled.div({
     flexShrink: 0,
     overflowAnchor: "none",
     "&[data-expanded]": {
-      height: "calc(var(--schedule-nav-clearance, 0px) + 12px)",
+      height: "calc(var(--mobile-footer-height, 0px) + 12px)",
     },
   },
 });
@@ -163,7 +163,7 @@ export const MobileSaveToast = styled.div({
 
   "@media (max-width: 767px)": {
     position: "fixed",
-    bottom: "calc(105px + env(safe-area-inset-bottom))",
+    bottom: "calc(var(--mobile-footer-height, 0px) + 20px)",
     left: "50%",
     transform: "translateX(-50%)",
 
@@ -2251,7 +2251,7 @@ export const MobileHeaderArea = styled.div({
     display: "block",
     position: "relative",
     width: "100%",
-    minHeight: "68px",
+    height: "var(--mobile-header-height, 0px)",
     flexShrink: 0,
     zIndex: 50,
   },

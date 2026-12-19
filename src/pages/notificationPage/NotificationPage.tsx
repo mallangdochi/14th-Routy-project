@@ -108,8 +108,6 @@ export default function NotificationPage() {
   const mobile = useSyncExternalStore(subscribe, getMobile, getServerMobile);
   const pageRef = useRef<HTMLDivElement>(null);
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const navRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -175,38 +173,20 @@ export default function NotificationPage() {
 
   useLayoutEffect(() => {
     const page = pageRef.current;
-    if (!page) return;
+    const sidebar = sidebarRef.current?.firstElementChild;
+    if (mobile || !page || !sidebar) return;
 
-    const bindings = mobile
-      ? ([
-          [headerRef.current, "--notification-header-height"],
-          [navRef.current, "--notification-nav-height"],
-        ] as const)
-      : ([[sidebarRef.current, "--notification-sidebar-width"]] as const);
-
+    // 모바일 배너는 useBannerHeight에서 공통 변수로 관리합니다.
+    // 데스크톱 사이드바 너비 측정만 기존대로 유지합니다.
     const measure = () => {
-      for (const [wrapper, property] of bindings) {
-        const element = wrapper?.firstElementChild;
-        if (!element) continue;
-
-        const rect = element.getBoundingClientRect();
-        const value =
-          property === "--notification-sidebar-width"
-            ? rect.width
-            : rect.height;
-
-        if (value > 0) {
-          page.style.setProperty(property, `${value}px`);
-        }
+      const width = sidebar.getBoundingClientRect().width;
+      if (width > 0) {
+        page.style.setProperty("--notification-sidebar-width", `${width}px`);
       }
     };
 
     const observer = new ResizeObserver(measure);
-    for (const [wrapper] of bindings) {
-      if (wrapper?.firstElementChild) {
-        observer.observe(wrapper.firstElementChild);
-      }
-    }
+    observer.observe(sidebar);
 
     measure();
     return () => observer.disconnect();
@@ -216,10 +196,10 @@ export default function NotificationPage() {
     <S.Page ref={pageRef}>
       {mobile ? (
         <>
-          <S.MobileTop ref={headerRef}>
+          <S.MobileTop>
             <MobileHeader />
           </S.MobileTop>
-          <S.MobileBottom ref={navRef}>
+          <S.MobileBottom>
             <MobileNav />
           </S.MobileBottom>
         </>

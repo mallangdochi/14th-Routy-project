@@ -408,7 +408,7 @@ export default function SavedPage() {
       </div>
 
       <Scrollbar className="page-content" role="main" ref={scrollRef}>
-        <PageInner>
+        <PageInner className="saved-page-inner">
           <header className="page-header">
             <div className="trips-breadcrumb" aria-label="현재 위치">
               <Breadcrumb />

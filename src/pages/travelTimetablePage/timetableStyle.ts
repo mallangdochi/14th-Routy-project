@@ -148,7 +148,6 @@ export const TripDaysPageStyle = styled.div({
   "--hour-height": "64px",
   "--time-width": "64px",
   "--visible-days": 5,
-  "--mobile-header-height": "72px",
 
   display: "flex",
   width: "100%",
@@ -929,8 +928,8 @@ export const TripDaysPageStyle = styled.div({
 
     "& .page-mobile-header": {
       display: "block",
-      flex: "0 0 var(--mobile-header-height)",
-      height: "var(--mobile-header-height)",
+      flex: "0 0 var(--mobile-header-height, 0px)",
+      height: "var(--mobile-header-height, 0px)",
       position: "relative",
       zIndex: 10,
     },
@@ -944,7 +943,7 @@ export const TripDaysPageStyle = styled.div({
       flex: "1 1 0",
       minHeight: 0,
       padding:
-        "var(--space-2) var(--space-4) calc(100px + env(safe-area-inset-bottom))",
+        "var(--space-2) var(--space-4) var(--mobile-footer-height, 0px)",
       scrollPaddingTop: "20px",
     },
 

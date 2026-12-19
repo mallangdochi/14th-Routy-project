@@ -663,9 +663,10 @@ export default function Notification({
                       </SwipeRow>
                     );
                   }
-                  const time = pending || expired
-                    ? item.requestedAt
-                    : (item.decidedAt ?? item.requestedAt);
+                  const time =
+                    pending || expired
+                      ? item.requestedAt
+                      : (item.decidedAt ?? item.requestedAt);
                   const timeLabel = relativeTime(time, now);
                   return (
                     <SwipeRow
@@ -689,10 +690,10 @@ export default function Notification({
                           {expired
                             ? "권한 만료"
                             : pending
-                            ? `${item.permission === "editor" ? "편집" : "보기"} 권한 요청`
-                            : item.status === "approved"
-                              ? "승인 완료"
-                              : "거절 완료"}
+                              ? `${item.permission === "editor" ? "편집" : "보기"} 권한 요청`
+                              : item.status === "approved"
+                                ? "승인 완료"
+                                : "거절 완료"}
                         </S.Badge>
                       </S.TripLine>
                       {expired && (
