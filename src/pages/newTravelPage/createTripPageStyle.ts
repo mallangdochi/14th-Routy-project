@@ -914,9 +914,11 @@ export const CreateTripPageStyle = styled.div({
     lineHeight: 1.4,
   },
 
-  "& .picker-control-only :is(label, span, p):empty": {
-    display: "none",
-  },
+  // 비어 있는 라벨만 숨긴다. 달력의 빈 칸(aria-hidden)까지 숨기면 요일이 밀린다
+  '& .picker-control-only :is(label, span, p):empty:not([aria-hidden="true"])':
+    {
+      display: "none",
+    },
 
   "& .region-name.is-placeholder": {
     color: "#637484",
