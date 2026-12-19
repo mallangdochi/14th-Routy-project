@@ -8,7 +8,6 @@ const focusRing = {
 
 export const CreateTripPageStyle = styled.div({
   "--page-font-size": "18px",
-  "--color-primary": "var(--color-primary)",
   "--color-text": "#34445F",
   "--color-muted": "#788BA1",
   "--color-border": "#DAE3EC",
