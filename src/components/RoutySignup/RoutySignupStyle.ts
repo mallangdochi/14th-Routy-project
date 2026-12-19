@@ -1,34 +1,42 @@
 import styled from "@emotion/styled";
 
-const teal = "#0A414B";
-const tealLight = "#0B626A";
+const teal = "var(--color-primary)";
+const tealLight = "var(--color-primary)";
 const paper = "#FFFEFA";
 const border = "#DCE5E6";
 const muted = "#778D90";
 const success = "#36AA83";
 const error = "#D85A5A";
 
+const tablet = "@media (min-width: 768px) and (max-width: 1199px)";
+const tabletControlHeight = "calc(var(--space-10) + var(--space-1))";
+
+const tabletPage = {
+  minHeight: 0,
+  padding: "var(--space-4) var(--page-padding)",
+  scrollbarWidth: "none",
+  "&::-webkit-scrollbar": { display: "none" },
+} as const;
+
 export const SignupToastBox = styled.div({
   position: "fixed",
   left: "50%",
-  bottom: "32px",
+  bottom: "var(--space-8)",
   transform: "translateX(-50%)",
   zIndex: 10000,
   display: "flex",
   alignItems: "center",
-  gap: "10px",
+  gap: "var(--space-2)",
   width: "max-content",
   maxWidth: "min(480px, calc(100vw - 32px))",
   boxSizing: "border-box",
-  padding: "14px 18px",
-  borderRadius: "14px",
+  padding: "var(--space-3) var(--space-4)",
+  borderRadius: "var(--radius-lg)",
   border: "1px solid #E2E6E9",
   backgroundColor: "#FFF",
   color: "#0D3E41",
   boxShadow: "0 8px 28px rgba(13, 62, 65, 0.14)",
-  fontSize: "14px",
-  fontWeight: 500,
-  lineHeight: 1.5,
+  font: "var(--font-body)",
   overflowWrap: "anywhere",
 
   "& > svg": {
@@ -37,8 +45,7 @@ export const SignupToastBox = styled.div({
 
   "@media (max-width: 767px)": {
     bottom: "calc(20px + env(safe-area-inset-bottom, 0px))",
-    padding: "12px 16px",
-    fontSize: "13px",
+    padding: "var(--space-3) var(--page-padding)",
   },
 });
 
@@ -53,88 +60,106 @@ export const LeftContent = styled.div({
   flexDirection: "column",
   width: "100%",
   height: "100%",
-  padding: "43px 50px 32px",
+  padding: "var(--space-10) var(--space-8) var(--space-8)",
   backgroundColor: paper,
   color: teal,
   overflowY: "auto",
   scrollbarWidth: "thin",
+  [tablet]: tabletPage,
+  "& .picker-trigger": {
+    minHeight: "48px",
+    height: "48px",
+    borderRadius: "var(--radius-md)",
+    font: "var(--font-body)",
+    [tablet]: {
+      minHeight: tabletControlHeight,
+      height: tabletControlHeight,
+    },
+  },
 });
 
 // 회원가입 오른쪽 페이지
 export const RightContent = styled.div({
   width: "100%",
   height: "100%",
-  padding: "52px 52px 35px",
+  padding: "var(--space-10) var(--space-8) var(--space-8)",
   backgroundColor: paper,
   color: teal,
   overflowY: "auto",
   scrollbarWidth: "thin",
+  [tablet]: tabletPage,
 });
 
 export const Header = styled.header({
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
-  gap: "18px",
-  marginBottom: "30px",
-  minHeight: "60px",
+  gap: "var(--space-4)",
+  marginBottom: "var(--space-6)",
+  minHeight: "56px",
+  [tablet]: {
+    minHeight: "40px",
+    marginBottom: "var(--space-3)",
+  },
 });
 
 export const BrandLogo = styled.img({
   display: "block",
-  width: "165px",
+  width: "144px",
   maxWidth: "50%",
   height: "auto",
   objectFit: "contain",
   filter: "none",
+  [tablet]: { width: "104px" },
 });
 
 export const PageTitle = styled.h1({
   margin: 0,
   color: teal,
-  fontSize: "30px",
-  fontWeight: 800,
-  lineHeight: 1.3,
+  font: "var(--font-title)",
   whiteSpace: "nowrap",
 });
 
 export const Fields = styled.div({
   display: "flex",
   flexDirection: "column",
-  gap: "22px",
+  gap: "var(--space-5)",
   width: "100%",
+  [tablet]: {
+    gap: "var(--space-3)",
+  },
 });
 
 export const Field = styled.div({
   display: "flex",
   flexDirection: "column",
-  gap: "8px",
+  gap: "var(--space-2)",
   minWidth: 0,
+  [tablet]: {
+    gap: "var(--space-1)",
+  },
 });
 
 export const FieldPair = styled.div({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
-  gap: "16px",
+  gap: "var(--space-4)",
+  [tablet]: { gap: "var(--space-2)" },
 });
 
 export const FieldLabel = styled.label({
   display: "flex",
   alignItems: "center",
   flexWrap: "wrap",
-  columnGap: "8px",
-  rowGap: "4px",
+  columnGap: "var(--space-2)",
+  rowGap: "var(--space-1)",
   color: teal,
-  fontSize: "16px",
-  fontWeight: 800,
-  lineHeight: 1.4,
+  font: "var(--font-minititle)",
 });
 
 export const EnglishLabel = styled.span({
   color: tealLight,
-  fontSize: "15px",
-  fontWeight: 500,
-  lineHeight: 1.4,
+  font: "var(--font-caption)",
 });
 
 export const Input = styled.input({
@@ -144,17 +169,20 @@ export const Input = styled.input({
   height: "48px",
   padding: "0 14px",
   border: `1px solid ${border}`,
-  borderRadius: "7px",
+  borderRadius: "var(--radius-md)",
   backgroundColor: "#FFFFFF",
   color: "#243F44",
-  fontFamily: "inherit",
-  fontSize: "16px",
-  fontWeight: 400,
+  font: "var(--font-body)",
+  fontSize: "max(16px, 1rem)",
   outline: "none",
   transition: "border-color 180ms ease, box-shadow 180ms ease",
   "&::placeholder": {
     color: "#9FA9AB",
-    fontSize: "15px",
+  },
+  [tablet]: {
+    height: tabletControlHeight,
+    paddingInline: "var(--space-2)",
+    "&::placeholder": { font: "var(--font-body)", textOverflow: "ellipsis" },
   },
   "&:focus": {
     borderColor: tealLight,
@@ -171,7 +199,7 @@ export const Input = styled.input({
 export const InputGroup = styled.div({
   display: "flex",
   alignItems: "stretch",
-  gap: "10px",
+  gap: "var(--space-2)",
   width: "100%",
   minWidth: 0,
   input: { flex: 1, minWidth: 0 },
@@ -182,18 +210,21 @@ export const SmallButton = styled.button({
   justifyContent: "center",
   alignItems: "center",
   flexShrink: 0,
-  minWidth: "114px",
+  minWidth: "96px",
   height: "48px",
   padding: "0 12px",
   border: "none",
-  borderRadius: "7px",
+  borderRadius: "var(--radius-md)",
   backgroundColor: teal,
   color: "#FFFFFF",
-  fontFamily: "inherit",
-  fontSize: "15px",
-  fontWeight: 700,
+  font: "var(--font-button)",
   whiteSpace: "nowrap",
   cursor: "pointer",
+  [tablet]: {
+    minWidth: 0,
+    height: tabletControlHeight,
+    paddingInline: "var(--space-3)",
+  },
   "&:hover:not(:disabled)": { backgroundColor: tealLight },
   "&:disabled": { opacity: 0.6, cursor: "not-allowed" },
 });
@@ -202,36 +233,35 @@ export const PasswordInput = styled.div({
   position: "relative",
   width: "100%",
   input: { paddingRight: "52px" },
+  [tablet]: { input: { paddingRight: "var(--space-12)" } },
 });
 
 export const EyeButton = styled.button({
   position: "absolute",
   top: "50%",
-  right: "10px",
+  right: "var(--space-1)",
   transform: "translateY(-50%)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  width: "32px",
-  height: "32px",
+  width: "44px",
+  height: "44px",
   padding: 0,
   border: "none",
   backgroundColor: "transparent",
   color: muted,
   cursor: "pointer",
-  svg: { width: "20px", height: "20px" },
+  svg: { width: "var(--icon-md)", height: "var(--icon-md)" },
   "&:disabled": { cursor: "not-allowed" },
 });
 
 export const StatusText = styled.p({
   display: "flex",
   alignItems: "flex-start",
-  gap: "8px",
+  gap: "var(--space-2)",
   margin: "2px 0 0",
   color: error,
-  fontSize: "15px",
-  fontWeight: 500,
-  lineHeight: 1.5,
+  font: "var(--font-caption)",
   "&[data-valid='true']": { color: success },
   svg: {
     flexShrink: 0,
@@ -244,19 +274,21 @@ export const StatusText = styled.p({
 export const TermsSection = styled.div({
   display: "flex",
   flexDirection: "column",
-  gap: "13px",
-  paddingTop: "19px",
+  gap: "var(--space-3)",
+  paddingTop: "var(--space-4)",
   borderTop: "1px solid #E6ECEA",
+  [tablet]: {
+    gap: "var(--space-2)",
+    paddingTop: "var(--space-2)",
+  },
 });
 
 export const CheckRow = styled.label({
   display: "flex",
   alignItems: "flex-start",
-  gap: "10px",
+  gap: "var(--space-2)",
   color: "#627779",
-  fontSize: "15px",
-  fontWeight: 500,
-  lineHeight: 1.5,
+  font: "var(--font-body)",
   cursor: "pointer",
   input: {
     flexShrink: 0,
@@ -268,9 +300,8 @@ export const CheckRow = styled.label({
   },
   "&[data-all='true']": {
     color: teal,
-    fontSize: "16px",
-    fontWeight: 800,
-    marginBottom: "4px",
+    font: "var(--font-minititle)",
+    marginBottom: "var(--space-1)",
   },
 });
 
@@ -279,16 +310,15 @@ export const SubmitButton = styled.button({
   justifyContent: "center",
   alignItems: "center",
   width: "100%",
-  minHeight: "52px",
+  minHeight: "48px",
   padding: "10px 20px",
   border: "none",
-  borderRadius: "7px",
-  background: `linear-gradient(100deg, ${teal}, #00636C)`,
+  borderRadius: "var(--radius-md)",
+  background: `linear-gradient(100deg, ${teal}, var(--color-primary))`,
   color: "#FFFFFF",
-  fontFamily: "inherit",
-  fontSize: "17px",
-  fontWeight: 800,
+  font: "var(--font-button)",
   cursor: "pointer",
+  [tablet]: { minHeight: tabletControlHeight },
   "&:hover:not(:disabled)": { filter: "brightness(1.08)" },
   "&:disabled": { opacity: 0.6, cursor: "not-allowed" },
 });
@@ -296,29 +326,28 @@ export const SubmitButton = styled.button({
 export const Message = styled.p({
   margin: 0,
   color: error,
-  fontSize: "15px",
-  fontWeight: 600,
-  lineHeight: 1.5,
+  font: "var(--font-caption)",
 });
 
 export const PageFooter = styled.footer({
   display: "flex",
   alignItems: "flex-end",
   flex: 1,
-  marginTop: "30px",
+  marginTop: "var(--space-6)",
+  [tablet]: {
+    marginTop: "var(--space-3)",
+  },
 });
 
 export const BackButton = styled.button({
   display: "inline-flex",
   alignItems: "center",
-  gap: "8px",
+  gap: "var(--space-2)",
   padding: "5px 0",
   border: "none",
   backgroundColor: "transparent",
   color: teal,
-  fontFamily: "inherit",
-  fontSize: "16px",
-  fontWeight: 700,
+  font: "var(--font-button)",
   cursor: "pointer",
   svg: { width: "20px", height: "20px" },
   "&:hover:not(:disabled)": { textDecoration: "underline" },

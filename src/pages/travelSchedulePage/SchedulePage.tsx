@@ -224,10 +224,6 @@ export default function SchedulePage({
         className="page-content"
         aria-labelledby={titleId}
       >
-        {/* <div className="trips-breadcrumb" aria-label="현재 위치">
-          <Breadcrumb />
-          </div> */}
-
         {!user ? (
           <Logout />
         ) : isLoading ? (

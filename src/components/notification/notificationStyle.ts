@@ -42,7 +42,7 @@ export const BadgeNum = styled.span<{
 
 export const BreadcrumbRow = styled.div({
   marginBottom: 24,
-  "@media (max-width: 767px)": { display: "none" },
+  "@media (max-width: 767px)": { display: "none !important" },
 });
 export const Title = styled.h1({
   fontSize: 36,

@@ -324,7 +324,7 @@ export default function KakaoTravelMap({
       if (!Number.isFinite(stop.lat) || !Number.isFinite(stop.lng)) return;
       const order = index + 1;
       const isEnd = index === ordered.length - 1 && index > 0;
-      const color = isEnd ? "#D8673C" : index === 0 ? "#188575" : "#0A414B";
+      const color = isEnd ? "#D8673C" : index === 0 ? "#188575" : "#00565B";
       const content = document.createElement("button");
       content.type = "button";
       content.title = `${isEnd ? "도착" : index === 0 ? "출발" : "경유"} ${order}. ${stop.title} ${stop.time || ""}`;

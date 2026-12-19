@@ -29,8 +29,8 @@ export const PlaceCardStyle = styled("article", {
     gap: "10px",
     minWidth: 0,
     minHeight: 0,
-    padding: "6px 12px 6px 15px",
-    borderRadius: "9px",
+    padding: "6px var(--space-3) 6px 15px",
+    borderRadius: "var(--radius-md)",
     backgroundColor: "var(--card-background)",
 
     "& .place-content": {
@@ -50,7 +50,7 @@ export const PlaceCardStyle = styled("article", {
         whiteSpace: "nowrap",
         textOverflow: "ellipsis",
         color: "#304544",
-        fontSize: 17,
+        fontSize: "var(--font-size-subtitle)",
         fontWeight: 700,
         lineHeight: 1.5,
       },
@@ -120,7 +120,7 @@ export const PlaceCardStyle = styled("article", {
       alignItems: "flex-start",
       justifyContent: "center",
       gap: "6px",
-      padding: "6px 12px",
+      padding: "6px var(--space-3)",
 
       "& .place-content": {
         flex: "0 1 auto",
@@ -129,14 +129,14 @@ export const PlaceCardStyle = styled("article", {
         gap: 0,
 
         "& h2": {
-          fontSize: "15px",
+          fontSize: "var(--font-size-body)",
         },
       },
 
       "& .place-time": {
-        gap: "4px",
-        marginTop: "4px",
-        fontSize: "14px",
+        gap: "var(--space-1)",
+        marginTop: "var(--space-1)",
+        fontSize: "var(--font-size-body)",
       },
     },
   };
@@ -148,14 +148,13 @@ export const TripDaysPageStyle = styled.div({
   "--hour-height": "64px",
   "--time-width": "64px",
   "--visible-days": 5,
-  "--mobile-header-height": "72px",
 
   display: "flex",
   width: "100%",
   height: "100dvh",
   minHeight: 0,
   overflow: "hidden",
-  backgroundColor: "#FEFBF5",
+  backgroundColor: "var(--color-white)",
   color: "#263E40",
   fontFamily: "Pretendard, sans-serif",
   fontSize: "var(--page-font-size)",
@@ -181,7 +180,7 @@ export const TripDaysPageStyle = styled.div({
     minWidth: 0,
     minHeight: 0,
     overflowY: "auto",
-    padding: "24px 40px 40px",
+    padding: "var(--space-6) var(--space-10) var(--space-10)",
     scrollbarWidth: "thin",
     scrollbarColor: "#527F79 transparent",
   },
@@ -193,15 +192,15 @@ export const TripDaysPageStyle = styled.div({
   },
 
   "& .trip-days-breadcrumb": {
-    marginBottom: "24px",
+    marginBottom: "var(--space-6)",
   },
 
   "& .page-heading": {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: "24px",
-    marginBottom: "24px",
+    gap: "var(--space-6)",
+    marginBottom: "var(--space-6)",
 
     "& h1": {
       margin: 0,
@@ -213,7 +212,7 @@ export const TripDaysPageStyle = styled.div({
     },
 
     "& p": {
-      margin: "8px 0 0",
+      margin: "var(--space-2) 0 0",
       lineHeight: 1.6,
       color: "#697774",
       wordBreak: "keep-all",
@@ -230,12 +229,12 @@ export const TripDaysPageStyle = styled.div({
       display: "inline-flex",
       alignItems: "center",
       justifyContent: "center",
-      gap: "8px",
+      gap: "var(--space-2)",
       minHeight: "44px",
-      padding: "10px 16px",
+      padding: "10px var(--space-4)",
       border: 0,
-      borderRadius: "8px",
-      color: "#FFFFFF",
+      borderRadius: "var(--radius-md)",
+      color: "var(--color-white)",
       fontWeight: 600,
       whiteSpace: "nowrap",
       transition: "background-color 180ms ease",
@@ -250,9 +249,9 @@ export const TripDaysPageStyle = styled.div({
     "& .share-button": {
       width: 42,
       height: 42,
-      color: "#0D5357",
+      color: "var(--color-primary-strong)",
       border: "1px solid #CCDCD2",
-      backgroundColor: "#EDF4EE",
+      backgroundColor: "var(--color-surface-mint)",
 
       "&:hover": {
         backgroundColor: "#E0EDE2",
@@ -260,10 +259,10 @@ export const TripDaysPageStyle = styled.div({
     },
 
     "& .view-button": {
-      backgroundColor: "#0D5357",
+      backgroundColor: "var(--color-primary-strong)",
 
       "&:hover": {
-        backgroundColor: "#093E41",
+        backgroundColor: "var(--color-primary)",
       },
     },
 
@@ -289,21 +288,21 @@ export const TripDaysPageStyle = styled.div({
     zIndex: 30,
     width: "320px",
     maxWidth: "calc(100vw - 32px)",
-    padding: "16px",
+    padding: "var(--space-4)",
     border: "1px solid #DCE5E3",
-    borderRadius: "14px",
-    backgroundColor: "#FFFFFF",
+    borderRadius: "var(--radius-lg)",
+    backgroundColor: "var(--color-white)",
     boxShadow: "0 8px 28px rgba(13, 62, 65, 0.16)",
     "& h2": {
-      margin: "0 0 12px",
-      color: "#0D3E41",
-      fontSize: "17px",
+      margin: "0 0 var(--space-3)",
+      color: "var(--color-primary)",
+      fontSize: "var(--font-size-subtitle)",
       fontWeight: 700,
     },
   },
   "& .add-date-options": {
     display: "grid",
-    gap: "4px",
+    gap: "var(--space-1)",
     maxHeight: "min(300px, 40dvh)",
     overflowY: "auto",
     overscrollBehavior: "contain",
@@ -312,57 +311,65 @@ export const TripDaysPageStyle = styled.div({
     display: "flex",
     alignItems: "center",
     gap: "10px",
-    padding: "12px 10px",
+    padding: "var(--space-3) 10px",
     minHeight: "68px",
-    borderRadius: "9px",
+    borderRadius: "var(--radius-md)",
     cursor: "pointer",
     color: "#263E40",
-    "&[data-selected='true']": { backgroundColor: "#E8F5F0" },
+    "&[data-selected='true']": { backgroundColor: "var(--color-surface-mint)" },
     "& input": {
       width: "18px",
       height: "18px",
       margin: 0,
-      accentColor: "#0D5357",
+      accentColor: "var(--color-primary-strong)",
       flexShrink: 0,
     },
     "&:focus-within": { outline: "2px solid #527F79", outlineOffset: "-2px" },
-    "@media (hover: hover)": { "&:hover": { backgroundColor: "#F0F7F4" } },
+    "@media (hover: hover)": {
+      "&:hover": { backgroundColor: "var(--color-surface-mint)" },
+    },
   },
   "& .add-date-copy": {
     display: "flex",
     flexDirection: "column",
-    gap: "4px",
+    gap: "var(--space-1)",
     minWidth: 0,
     flex: 1,
     "& strong": {
-      fontSize: "15px",
+      fontSize: "var(--font-size-body)",
       fontWeight: 700,
       lineHeight: 1.4,
       overflowWrap: "anywhere",
     },
-    "& > span": { color: "#718596", fontSize: "14px", lineHeight: 1.4 },
+    "& > span": {
+      color: "var(--color-text-muted)",
+      fontSize: "var(--font-size-body)",
+      lineHeight: 1.4,
+    },
   },
-  "& .add-date-check": { flexShrink: 0, color: "#0D5357" },
+  "& .add-date-check": { flexShrink: 0, color: "var(--color-primary-strong)" },
   "& .add-date-popover .date-search-button": {
     width: "100%",
-    marginTop: "12px",
+    marginTop: "var(--space-3)",
     minHeight: "44px",
     padding: "10px 14px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    gap: "8px",
+    gap: "var(--space-2)",
     border: 0,
-    borderRadius: "8px",
-    backgroundColor: "#0D5357",
-    color: "#FFFFFF",
-    fontSize: "16px",
+    borderRadius: "var(--radius-md)",
+    backgroundColor: "var(--color-primary-strong)",
+    color: "var(--color-white)",
+    fontSize: "var(--font-size-subtitle)",
     fontWeight: 700,
-    "@media (hover: hover)": { "&:hover": { backgroundColor: "#093E41" } },
+    "@media (hover: hover)": {
+      "&:hover": { backgroundColor: "var(--color-primary)" },
+    },
   },
   "& .day-heading strong": { color: "inherit" },
   "& .share-feedback": {
-    margin: "-12px 0 16px",
+    margin: "-12px 0 var(--space-4)",
     color: "#347F68",
     lineHeight: 1.5,
 
@@ -379,16 +386,19 @@ export const TripDaysPageStyle = styled.div({
     display: "grid",
     gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
     gap: "14px",
-    marginBottom: "24px",
+    marginBottom: "var(--space-6)",
   },
 
   "& .summary-card": {
     display: "flex",
     alignItems: "center",
-    gap: "12px",
+    gap: "var(--space-3)",
     minWidth: 0,
-    padding: "18px 16px",
-    borderRadius: "12px",
+    padding: "18px var(--space-4)",
+    // 카드는 흰 배경 + 색 테두리로 구분 (색은 아래 카드별 --summary-border)
+    border: "1px solid var(--summary-border)",
+    borderRadius: "var(--radius-lg)",
+    backgroundColor: "var(--color-white)",
 
     "& p": {
       margin: "0 0 5px",
@@ -419,7 +429,7 @@ export const TripDaysPageStyle = styled.div({
   },
 
   "& .summary-days": {
-    backgroundColor: "#EAF7F0",
+    "--summary-border": "#9FD8BF",
 
     "& .summary-icon": {
       color: "#119264",
@@ -428,7 +438,7 @@ export const TripDaysPageStyle = styled.div({
   },
 
   "& .summary-moves": {
-    backgroundColor: "#FFF0F3",
+    "--summary-border": "#F2B6C7",
 
     "& .summary-icon": {
       color: "#DA6C8B",
@@ -437,7 +447,7 @@ export const TripDaysPageStyle = styled.div({
   },
 
   "& .summary-places": {
-    backgroundColor: "#FFF3E7",
+    "--summary-border": "#EDC48F",
 
     "& .summary-icon": {
       color: "#AD702D",
@@ -446,7 +456,7 @@ export const TripDaysPageStyle = styled.div({
   },
 
   "& .summary-regions": {
-    backgroundColor: "#EBF3FF",
+    "--summary-border": "#A7CBF4",
 
     "& .summary-icon": {
       color: "#1684E8",
@@ -488,9 +498,9 @@ export const TripDaysPageStyle = styled.div({
       height: "44px",
       padding: 0,
       border: "1px solid #DCE7DF",
-      borderRadius: "999px",
-      backgroundColor: "#FFFFFF",
-      color: "#0D5357",
+      borderRadius: "var(--radius-full)",
+      backgroundColor: "var(--color-white)",
+      color: "var(--color-primary-strong)",
       transition: "background-color 180ms ease",
 
       "& svg": {
@@ -504,7 +514,7 @@ export const TripDaysPageStyle = styled.div({
 
       "&:disabled": {
         color: "#A9B8AE",
-        backgroundColor: "#F2F5F1",
+        backgroundColor: "var(--color-surface-mint)",
         borderColor: "#E4EBE4",
         boxShadow: "none",
         cursor: "not-allowed",
@@ -518,8 +528,8 @@ export const TripDaysPageStyle = styled.div({
     minWidth: 0,
     overflow: "hidden",
     border: "1px solid #DFE7E2",
-    borderRadius: "12px",
-    backgroundColor: "#FFFFFF",
+    borderRadius: "var(--radius-lg)",
+    backgroundColor: "var(--color-white)",
   },
 
   "& .schedule-scroll": {
@@ -612,18 +622,19 @@ export const TripDaysPageStyle = styled.div({
   "& .day-column": {
     minHeight: "calc(var(--timeline-hours) * var(--hour-height))",
     borderRight: "1px solid #E4EAEE",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "var(--color-white)",
   },
 
   "& .day-timeline": {
     position: "relative",
     minHeight: "calc(var(--timeline-hours) * var(--hour-height))",
-    backgroundImage: "linear-gradient(to bottom, #E4EAEE 1px, transparent 1px)",
+    backgroundImage:
+      "linear-gradient(to bottom, var(--color-surface-gray) 1px, transparent 1px)",
     backgroundSize: "100% var(--hour-height)",
   },
 
   "& .other-places": {
-    padding: "12px",
+    padding: "var(--space-3)",
 
     "& > p": {
       margin: "0 0 10px",
@@ -634,10 +645,10 @@ export const TripDaysPageStyle = styled.div({
       display: "flex",
       flexDirection: "column",
       gap: "6px",
-      marginTop: "8px",
-      padding: "12px",
-      borderRadius: "8px",
-      backgroundColor: "#F2F5F1",
+      marginTop: "var(--space-2)",
+      padding: "var(--space-3)",
+      borderRadius: "var(--radius-md)",
+      backgroundColor: "var(--color-surface-mint)",
       overflowWrap: "anywhere",
     },
 
@@ -648,22 +659,22 @@ export const TripDaysPageStyle = styled.div({
 
   "& .day-list": {
     display: "grid",
-    gap: "20px",
+    gap: "var(--space-5)",
   },
 
   "& .list-day": {
     overflow: "hidden",
     border: "1px solid #DFE7E2",
-    borderRadius: "12px",
-    backgroundColor: "#FFFFFF",
+    borderRadius: "var(--radius-lg)",
+    backgroundColor: "var(--color-white)",
 
     "& > header": {
       display: "flex",
       alignItems: "center",
-      gap: "12px",
-      padding: "18px 20px",
+      gap: "var(--space-3)",
+      padding: "18px var(--space-5)",
       borderBottom: "1px solid #E8EDE7",
-      backgroundColor: "#F2F6F0",
+      backgroundColor: "var(--color-surface-mint)",
 
       "& > span": {
         color: "#347F68",
@@ -680,14 +691,14 @@ export const TripDaysPageStyle = styled.div({
 
     "& ol": {
       margin: 0,
-      padding: "0 20px",
+      padding: "0 var(--space-5)",
       listStyle: "none",
     },
 
     "& li": {
       display: "flex",
       alignItems: "center",
-      gap: "12px",
+      gap: "var(--space-3)",
       padding: "18px 0",
 
       "& + li": {
@@ -711,7 +722,7 @@ export const TripDaysPageStyle = styled.div({
     height: "30px",
     borderRadius: "50%",
     color: "#347F68",
-    backgroundColor: "#EAF4ED",
+    backgroundColor: "var(--color-surface-mint)",
     fontWeight: 700,
   },
 
@@ -724,7 +735,7 @@ export const TripDaysPageStyle = styled.div({
 
   "& .no-places": {
     margin: 0,
-    padding: "24px 20px",
+    padding: "var(--space-6) var(--space-5)",
     color: "#697774",
   },
 
@@ -733,7 +744,7 @@ export const TripDaysPageStyle = styled.div({
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
-    gap: "12px",
+    gap: "var(--space-3)",
     minHeight: "360px",
     textAlign: "center",
 
@@ -755,22 +766,22 @@ export const TripDaysPageStyle = styled.div({
     },
   },
 
-  "@media (min-width: 768px) and (max-width: 1023px)": {
+  "@media (min-width: 768px) and (max-width: 1199px)": {
     "--page-font-size": "15px",
     "--title-size": "26px",
     "--time-width": "60px",
     "--visible-days": 3,
 
     "& .page-content": {
-      padding: "24px",
+      padding: "var(--space-6)",
     },
 
     "& .page-heading": {
       display: "grid",
       gridTemplateColumns: "minmax(0, 1fr) auto",
       alignItems: "center",
-      columnGap: "20px",
-      rowGap: "16px",
+      columnGap: "var(--space-5)",
+      rowGap: "var(--space-4)",
 
       "& > div:first-of-type": {
         display: "contents",
@@ -794,10 +805,10 @@ export const TripDaysPageStyle = styled.div({
       gridRow: 2,
       alignSelf: "center",
       marginLeft: 0,
-      gap: "8px",
+      gap: "var(--space-2)",
 
       "& button": {
-        padding: "10px 12px",
+        padding: "10px var(--space-3)",
       },
 
       "& .share-button": {
@@ -809,11 +820,11 @@ export const TripDaysPageStyle = styled.div({
 
     "& .summary-grid": {
       gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-      gap: "12px",
+      gap: "var(--space-3)",
     },
 
     "& .summary-card": {
-      padding: "16px",
+      padding: "var(--space-4)",
 
       "& strong": {
         fontSize: "20px",
@@ -835,11 +846,11 @@ export const TripDaysPageStyle = styled.div({
       gridTemplateColumns: "minmax(0, 1fr) auto",
       alignItems: "center",
       gap: "10px",
-      marginBottom: "12px",
-      padding: "10px 12px",
+      marginBottom: "var(--space-3)",
+      padding: "10px var(--space-3)",
       border: "1px solid #D7E4D9",
-      borderRadius: "12px",
-      backgroundColor: "#EDF4EE",
+      borderRadius: "var(--radius-lg)",
+      backgroundColor: "var(--color-surface-mint)",
     },
 
     "& .mobile-notice-text": {
@@ -848,15 +859,15 @@ export const TripDaysPageStyle = styled.div({
 
     "& .mobile-notice-period": {
       display: "block",
-      fontSize: "18px",
+      fontSize: "var(--font-size-subtitle)",
       fontWeight: 700,
       lineHeight: 1.4,
-      color: "#0D5357",
+      color: "var(--color-primary-strong)",
     },
 
     "& .mobile-notice-dates": {
       margin: 0,
-      fontSize: "13px",
+      fontSize: "var(--font-size-caption)",
       lineHeight: 1.5,
       color: "#000",
       whiteSpace: "nowrap",
@@ -865,7 +876,7 @@ export const TripDaysPageStyle = styled.div({
 
     "& .mobile-schedule-controls": {
       display: "flex",
-      gap: "4px",
+      gap: "var(--space-1)",
 
       "& button": {
         display: "grid",
@@ -874,9 +885,9 @@ export const TripDaysPageStyle = styled.div({
         height: "40px",
         padding: 0,
         border: "1px solid #DCE7DF",
-        borderRadius: "999px",
-        backgroundColor: "#FFFFFF",
-        color: "#0D5357",
+        borderRadius: "var(--radius-full)",
+        backgroundColor: "var(--color-white)",
+        color: "var(--color-primary-strong)",
         transition: "background-color 180ms ease",
 
         "&:hover:not(:disabled)": {
@@ -885,7 +896,7 @@ export const TripDaysPageStyle = styled.div({
 
         "&:disabled": {
           color: "#ADBDB5",
-          backgroundColor: "#F2F6F5",
+          backgroundColor: "var(--color-surface-mint)",
           borderColor: "#DFE7E4",
           cursor: "not-allowed",
         },
@@ -906,8 +917,8 @@ export const TripDaysPageStyle = styled.div({
 
     "& .day-heading": {
       minHeight: "64px",
-      gap: "4px",
-      padding: "10px 4px",
+      gap: "var(--space-1)",
+      padding: "10px var(--space-1)",
       whiteSpace: "nowrap",
     },
 
@@ -917,8 +928,8 @@ export const TripDaysPageStyle = styled.div({
 
     "& .page-mobile-header": {
       display: "block",
-      flex: "0 0 var(--mobile-header-height)",
-      height: "var(--mobile-header-height)",
+      flex: "0 0 var(--mobile-header-height, 0px)",
+      height: "var(--mobile-header-height, 0px)",
       position: "relative",
       zIndex: 10,
     },
@@ -931,7 +942,8 @@ export const TripDaysPageStyle = styled.div({
     "& .page-content": {
       flex: "1 1 0",
       minHeight: 0,
-      padding: "8px 16px calc(100px + env(safe-area-inset-bottom))",
+      padding:
+        "var(--space-2) var(--space-4) var(--mobile-footer-height, 0px)",
       scrollPaddingTop: "20px",
     },
 
@@ -960,8 +972,8 @@ export const TripDaysPageStyle = styled.div({
         minWidth: 0,
         minHeight: "40px",
         gap: "5px",
-        padding: "8px",
-        fontSize: "14px",
+        padding: "var(--space-2)",
+        fontSize: "var(--font-size-body)",
 
         "& svg": {
           width: "16px",
@@ -999,7 +1011,7 @@ export const TripDaysPageStyle = styled.div({
 
     "& .list-day": {
       "& > header": {
-        padding: "16px",
+        padding: "var(--space-4)",
       },
 
       "& ol": {
@@ -1007,8 +1019,8 @@ export const TripDaysPageStyle = styled.div({
       },
 
       "& li": {
-        gap: "8px",
-        padding: "16px 0",
+        gap: "var(--space-2)",
+        padding: "var(--space-4) 0",
       },
     },
   },

@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import { modalAnimation } from "../../../styles/animation";
 const colors = {
   owner: ["#FFF2DD", "#9B601D"],
-  editor: ["#E2F4EF", "#0D5357"],
+  editor: ["#E2F4EF", "var(--color-primary)"],
   viewer: ["#F0E7FF", "#8345D8"],
 };
 export const Overlay = styled.div({
@@ -79,7 +79,7 @@ export const Header = styled.header({
 export const IconButton = styled.button({
   border: 0,
   background: "transparent",
-  color: "#0D5357",
+  color: "var(--color-primary)",
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
@@ -117,7 +117,7 @@ export const Capacity = styled.div({
   display: "flex",
   alignItems: "center",
   gap: 2,
-  color: "#0D5357",
+  color: "var(--color-primary)",
   fontSize: 14,
   fontWeight: 600,
   whiteSpace: "nowrap",
@@ -258,7 +258,7 @@ export const RoleMenu = styled.div({
   border: "1px solid #E2E6E9",
   borderRadius: 10,
   background: "#FFF",
-  color: "#0D5357",
+  color: "var(--color-primary)",
   boxShadow: "0 6px 22px rgba(13,62,65,.14)",
   "@media(max-width:767px)": { width: 144 },
 });
@@ -279,7 +279,7 @@ export const RoleOption = styled.button({
   border: 0,
   borderRadius: 6,
   background: "#FFF",
-  color: "#0D5357",
+  color: "var(--color-primary)",
 });
 export const Remove = styled.button({
   border: 0,
@@ -328,7 +328,7 @@ export const CancelButton = styled.button({
   borderRadius: 10,
   fontSize: 16,
   fontWeight: 600,
-  color: "#0D5357",
+  color: "var(--color-primary)",
   background: "#EDF5F2",
   "@media(hover:hover)": {
     "&:hover:not(:disabled)": { background: "#DDEDE6" },
@@ -336,9 +336,9 @@ export const CancelButton = styled.button({
 });
 export const SaveButton = styled(CancelButton)({
   color: "#FFF",
-  background: "#005358",
+  background: "var(--color-primary)",
   "@media(hover:hover)": {
-    "&:hover:not(:disabled)": { background: "#004448" },
+    "&:hover:not(:disabled)": { background: "var(--color-primary)" },
   },
 });
 export const DangerButton = styled(SaveButton)({

@@ -8,7 +8,7 @@ import topTextSvg from "../../assets/routy-top-text.svg";
 // 색상 설정
 // =============================
 
-const coverColor = "#0A414B";
+const coverColor = "#00565B";
 const goldColor = "#D3B16A";
 const yellowColor = "#F5C71D";
 

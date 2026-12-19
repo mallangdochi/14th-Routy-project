@@ -28,7 +28,7 @@ type Options = {
   onClear?: () => void;
   pinPositions?: Array<{ lat: number; lng: number }>;
 };
-const GREEN = "#0D5C52", CORAL = "#EB654B";
+const GREEN = "#00565B", CORAL = "#EB654B";
 const label = (r: RouteLine) => `${r.order ?? 1} → ${(r.order ?? 1) + 1}`;
 
 /** Owns only route display overlays. All API coordinates, distances and durations remain untouched. */

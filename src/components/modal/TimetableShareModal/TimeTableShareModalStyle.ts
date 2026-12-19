@@ -28,13 +28,13 @@
 //   position: "relative",
 //   display: "grid",
 //   gridTemplateColumns: "minmax(0, 1fr) var(--share-mascot-width)",
-//   columnGap: "20px",
+//   columnGap: "var(--space-5)",
 //   alignItems: "center",
 //   boxSizing: "border-box",
 //   width: "100%",
 //   height: "var(--share-header-height)",
 //   minHeight: "var(--share-header-height)",
-//   padding: "0 64px 0 32px",
+//   padding: "0 64px 0 var(--space-8)",
 //   overflow: "hidden",
 //   background: "#E9FFF7",
 //   flexShrink: 0,
@@ -45,10 +45,10 @@
 
 //     display: "grid",
 //     gridTemplateColumns: "minmax(0, 1fr) var(--share-mascot-width)",
-//     columnGap: "12px",
+//     columnGap: "var(--space-3)",
 //     height: "var(--share-header-height)",
 //     minHeight: "var(--share-header-height)",
-//     padding: "0 56px 0 16px",
+//     padding: "0 56px 0 var(--space-4)",
 //   },
 // });
 
@@ -69,7 +69,7 @@
 
 //   "& p": {
 //     margin: 0,
-//     fontSize: "12px",
+//     fontSize: "var(--font-size-caption)",
 //     lineHeight: 1.4,
 //     whiteSpace: "normal",
 //     wordBreak: "keep-all",
@@ -83,12 +83,12 @@
 //     gap: "5px",
 
 //     "& h2": {
-//       fontSize: "17px",
+//       fontSize: "var(--font-size-subtitle)",
 //       whiteSpace: "normal",
 //     },
 
 //     "& p": {
-//       fontSize: "11px",
+//       fontSize: "var(--font-size-caption)",
 //       whiteSpace: "normal",
 //     },
 //   },
@@ -117,7 +117,7 @@
 //     transformOrigin: "center",
 //   },
 
-//   "@media (max-width: 1023px)": {
+//   "@media (max-width: 1199px)": {
 //     width: "var(--share-mascot-width)",
 //     height: "var(--share-mascot-height)",
 //   },
@@ -141,7 +141,7 @@
 
 //   "@media (hover: hover) and (pointer: fine)": {
 //     "&:hover": {
-//       backgroundColor: "#E2E6E9",
+//       backgroundColor: "var(--color-surface-gray)",
 //     },
 //   },
 // });
@@ -149,15 +149,15 @@
 // export const PreviewModalBody = styled.div({
 //   display: "flex",
 //   flexDirection: "column",
-//   gap: "20px",
-//   padding: "20px 24px 24px",
+//   gap: "var(--space-5)",
+//   padding: "var(--space-5) var(--space-6) var(--space-6)",
 //   minHeight: 0,
 //   overscrollBehavior: "contain",
 //   overflowY: "auto",
 
 //   "@media (max-width: 767px)": {
-//     gap: "16px",
-//     padding: "16px 14px 20px",
+//     gap: "var(--space-4)",
+//     padding: "var(--space-4) 14px var(--space-5)",
 //   },
 // });
 
@@ -169,7 +169,7 @@
 
 // export const PreviewTitle = styled.h3({
 //   color: "#0C293D",
-//   fontSize: "13px",
+//   fontSize: "var(--font-size-caption)",
 //   fontWeight: 700,
 // });
 
@@ -178,8 +178,8 @@
 //   height: "210px",
 //   overflow: "hidden",
 //   border: "1px solid #E1EAE8",
-//   borderRadius: "10px",
-//   backgroundColor: "#F6FAF9",
+//   borderRadius: "var(--radius-md)",
+//   backgroundColor: "var(--color-surface-mint)",
 //   padding: "10px",
 
 //   "@media (max-width: 767px)": {
@@ -192,8 +192,8 @@
 //   width: "100%",
 //   height: "100%",
 //   overflow: "hidden",
-//   borderRadius: "6px",
-//   backgroundColor: "#FFFFFF",
+//   borderRadius: "var(--radius-md)",
+//   backgroundColor: "var(--color-white)",
 //   boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
 // });
 
@@ -201,12 +201,12 @@
 //   display: "flex",
 //   alignItems: "center",
 //   justifyContent: "space-between",
-//   padding: "8px 12px",
+//   padding: "var(--space-2) var(--space-3)",
 //   backgroundColor: "#E9FFF7",
-//   color: "#005259",
+//   color: "var(--color-primary-strong)",
 
 //   strong: {
-//     fontSize: "11px",
+//     fontSize: "var(--font-size-caption)",
 //   },
 
 //   span: {
@@ -214,7 +214,7 @@
 //   },
 
 //   "@media (max-width: 767px)": {
-//     padding: "8px",
+//     padding: "var(--space-2)",
 
 //     strong: {
 //       fontSize: "9px",
@@ -250,11 +250,11 @@
 //   flexDirection: "column",
 //   alignItems: "center",
 //   gap: "3px",
-//   padding: "8px 2px",
+//   padding: "var(--space-2) 2px",
 //   borderBottom: "1px solid #EDF1F2",
 
 //   strong: {
-//     color: "#005259",
+//     color: "var(--color-primary-strong)",
 //     fontSize: "9px",
 //   },
 
@@ -281,7 +281,7 @@
 //   display: "flex",
 //   flexDirection: "column",
 //   gap: "5px",
-//   padding: "6px 4px",
+//   padding: "6px var(--space-1)",
 //   overflow: "hidden",
 // });
 
@@ -302,8 +302,8 @@
 //     flexDirection: "column",
 //     gap: "3px",
 //     minWidth: 0,
-//     padding: "6px 4px",
-//     borderRadius: "4px",
+//     padding: "6px var(--space-1)",
+//     borderRadius: "var(--radius-sm)",
 //     backgroundColor: color.bg,
 
 //     span: {
@@ -321,7 +321,7 @@
 //     },
 
 //     "@media (max-width: 767px)": {
-//       padding: "4px 2px",
+//       padding: "var(--space-1) 2px",
 
 //       span: {
 //         fontSize: "6px",
@@ -348,14 +348,14 @@
 //   display: "flex",
 //   alignItems: "center",
 //   justifyContent: "center",
-//   gap: "8px",
+//   gap: "var(--space-2)",
 //   minHeight: "45px",
 //   padding: "10px",
 //   border: "1px solid #C5EEE5",
-//   borderRadius: "8px",
+//   borderRadius: "var(--radius-md)",
 //   backgroundColor: "#E1FAF3",
-//   color: "#005259",
-//   fontSize: "13px",
+//   color: "var(--color-primary-strong)",
+//   fontSize: "var(--font-size-caption)",
 //   fontWeight: 700,
 
 //   "&:hover": {
@@ -370,7 +370,7 @@
 //   "@media (max-width: 767px)": {
 //     gap: "5px",
 //     padding: "9px 5px",
-//     fontSize: "11px",
+//     fontSize: "var(--font-size-caption)",
 
 //     "& svg": {
 //       width: "16px",
@@ -435,7 +435,7 @@ export const ShareModal = styled(BaseShareModal)(modalAnimation, {
     minHeight: 0,
     maxHeight: "calc(100dvh - env(safe-area-inset-top) - 12px)",
     margin: 0,
-    borderRadius: "20px 20px 0 0",
+    borderRadius: "var(--radius-xl) var(--radius-xl) 0 0",
     transformOrigin: "center bottom",
     opacity: 1,
     animation: `${sheetEnter} 320ms cubic-bezier(0.22, 1, 0.36, 1) both`,
@@ -463,13 +463,13 @@ export const PreviewBanner = styled(ShareBanner)({
   position: "relative",
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr) var(--share-mascot-width)",
-  columnGap: "20px",
+  columnGap: "var(--space-5)",
   alignItems: "center",
   boxSizing: "border-box",
   width: "100%",
   height: "var(--share-header-height)",
   minHeight: "var(--share-header-height)",
-  padding: "0 64px 0 32px",
+  padding: "0 64px 0 var(--space-8)",
   overflow: "hidden",
   background: "#E9FFF7",
   flexShrink: 0,
@@ -480,10 +480,10 @@ export const PreviewBanner = styled(ShareBanner)({
 
     display: "grid",
     gridTemplateColumns: "minmax(0, 1fr) var(--share-mascot-width)",
-    columnGap: "12px",
+    columnGap: "var(--space-3)",
     height: "var(--share-header-height)",
     minHeight: "var(--share-header-height)",
-    padding: "0 56px 0 16px",
+    padding: "0 56px 0 var(--space-4)",
   },
 });
 
@@ -504,7 +504,7 @@ export const PreviewBannerText = styled(ShareBannerText)({
 
   "& p": {
     margin: 0,
-    fontSize: "12px",
+    fontSize: "var(--font-size-caption)",
     lineHeight: 1.4,
     whiteSpace: "normal",
     wordBreak: "keep-all",
@@ -518,12 +518,12 @@ export const PreviewBannerText = styled(ShareBannerText)({
     gap: "5px",
 
     "& h2": {
-      fontSize: "17px",
+      fontSize: "var(--font-size-subtitle)",
       whiteSpace: "normal",
     },
 
     "& p": {
-      fontSize: "11px",
+      fontSize: "var(--font-size-caption)",
       whiteSpace: "normal",
     },
   },
@@ -552,7 +552,7 @@ export const ShareMascot = styled(BaseShareMascot)({
     transformOrigin: "center",
   },
 
-  "@media (max-width: 1023px)": {
+  "@media (max-width: 1199px)": {
     width: "var(--share-mascot-width)",
     height: "var(--share-mascot-height)",
   },
@@ -576,7 +576,7 @@ export const ShareCloseButton = styled(BaseShareCloseButton)({
 
   "@media (hover: hover) and (pointer: fine)": {
     "&:hover": {
-      backgroundColor: "#E2E6E9",
+      backgroundColor: "var(--color-surface-gray)",
     },
   },
 });
@@ -584,15 +584,15 @@ export const ShareCloseButton = styled(BaseShareCloseButton)({
 export const PreviewModalBody = styled.div({
   display: "flex",
   flexDirection: "column",
-  gap: "20px",
-  padding: "20px 24px 24px",
+  gap: "var(--space-5)",
+  padding: "var(--space-5) var(--space-6) var(--space-6)",
   minHeight: 0,
   overscrollBehavior: "contain",
   overflowY: "auto",
 
   "@media (max-width: 767px)": {
-    gap: "16px",
-    padding: "16px 14px calc(20px + env(safe-area-inset-bottom))",
+    gap: "var(--space-4)",
+    padding: "var(--space-4) 14px calc(20px + env(safe-area-inset-bottom))",
   },
 });
 
@@ -604,7 +604,7 @@ export const PreviewSection = styled.section({
 
 export const PreviewTitle = styled.h3({
   color: "#0C293D",
-  fontSize: "13px",
+  fontSize: "var(--font-size-caption)",
   fontWeight: 700,
 });
 
@@ -613,8 +613,8 @@ export const PreviewThumbnail = styled.div({
   height: "210px",
   overflow: "hidden",
   border: "1px solid #E1EAE8",
-  borderRadius: "10px",
-  backgroundColor: "#F6FAF9",
+  borderRadius: "var(--radius-md)",
+  backgroundColor: "var(--color-surface-mint)",
   padding: "10px",
 
   "@media (max-width: 767px)": {
@@ -627,8 +627,8 @@ export const ThumbnailCanvas = styled.div({
   width: "100%",
   height: "100%",
   overflow: "hidden",
-  borderRadius: "6px",
-  backgroundColor: "#FFFFFF",
+  borderRadius: "var(--radius-md)",
+  backgroundColor: "var(--color-white)",
   boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
 });
 
@@ -636,12 +636,12 @@ export const ThumbnailHeader = styled.div({
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
-  padding: "8px 12px",
+  padding: "var(--space-2) var(--space-3)",
   backgroundColor: "#E9FFF7",
-  color: "#005259",
+  color: "var(--color-primary-strong)",
 
   strong: {
-    fontSize: "11px",
+    fontSize: "var(--font-size-caption)",
   },
 
   span: {
@@ -649,7 +649,7 @@ export const ThumbnailHeader = styled.div({
   },
 
   "@media (max-width: 767px)": {
-    padding: "8px",
+    padding: "var(--space-2)",
 
     strong: {
       fontSize: "9px",
@@ -685,11 +685,11 @@ export const ThumbnailDayTitle = styled.div({
   flexDirection: "column",
   alignItems: "center",
   gap: "3px",
-  padding: "8px 2px",
+  padding: "var(--space-2) 2px",
   borderBottom: "1px solid #EDF1F2",
 
   strong: {
-    color: "#005259",
+    color: "var(--color-primary-strong)",
     fontSize: "9px",
   },
 
@@ -716,7 +716,7 @@ export const ThumbnailPlaces = styled.div({
   display: "flex",
   flexDirection: "column",
   gap: "5px",
-  padding: "6px 4px",
+  padding: "6px var(--space-1)",
   overflow: "hidden",
 });
 
@@ -737,8 +737,8 @@ export const ThumbnailPlace = styled.div<{ $color: number }>(({ $color }) => {
     flexDirection: "column",
     gap: "3px",
     minWidth: 0,
-    padding: "6px 4px",
-    borderRadius: "4px",
+    padding: "6px var(--space-1)",
+    borderRadius: "var(--radius-sm)",
     backgroundColor: color.bg,
 
     span: {
@@ -756,7 +756,7 @@ export const ThumbnailPlace = styled.div<{ $color: number }>(({ $color }) => {
     },
 
     "@media (max-width: 767px)": {
-      padding: "4px 2px",
+      padding: "var(--space-1) 2px",
 
       span: {
         fontSize: "6px",
@@ -783,14 +783,14 @@ export const ShareActionButton = styled.button({
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  gap: "8px",
+  gap: "var(--space-2)",
   minHeight: "45px",
   padding: "10px",
   border: "1px solid #C5EEE5",
-  borderRadius: "8px",
+  borderRadius: "var(--radius-md)",
   backgroundColor: "#E1FAF3",
-  color: "#005259",
-  fontSize: "13px",
+  color: "var(--color-primary-strong)",
+  fontSize: "var(--font-size-caption)",
   fontWeight: 700,
 
   "&:hover": {
@@ -805,7 +805,7 @@ export const ShareActionButton = styled.button({
   "@media (max-width: 767px)": {
     gap: "5px",
     padding: "9px 5px",
-    fontSize: "11px",
+    fontSize: "var(--font-size-caption)",
 
     "& svg": {
       width: "16px",

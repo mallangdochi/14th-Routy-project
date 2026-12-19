@@ -1,5 +1,5 @@
+import { useTourPhoto } from "../../api/useTourPhoto";
 import {
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -20,7 +20,6 @@ import Breadcrumb from "../../components/MainSidebar/mainHeader/Breadcrumb";
 import MainSidebar from "../../components/MainSidebar/MainSidebar";
 import MobileHeader from "../../components/mobileBanner/MobileHeader";
 import MobileNav from "../../components/mobileBanner/MobileFooter";
-// import EmptySaved from "../../components/emptyUI/saved/EmptySaved";
 import Dropdown from "../../components/dropdown/Dropdown";
 import Pagination from "../../components/common/pagination/Pagination";
 import Scrollbar from "../../components/scrollbar/Scrollbar";
@@ -35,7 +34,6 @@ import { useSavedPlaces } from "../../contexts/SavedPlacesContext";
 // mockSavedPlaces는 가져오지 않음.
 import type { SavedPlace } from "../../data/saved";
 
-// import SearchMascot from "../../assets/SearchMascot.webp";
 import SearchMascot from "../../assets/z2.webp";
 import { PageInner, SavedPageStyle } from "./SavedStyle";
 import Loader from "../../components/loader/Loader";
@@ -50,7 +48,8 @@ const PAGE_SIZE = {
 } as const;
 
 function getPageSize() {
-  if (window.matchMedia("(min-width: 1024px)").matches) return PAGE_SIZE.desktop;
+  if (window.matchMedia("(min-width: 1024px)").matches)
+    return PAGE_SIZE.desktop;
   if (window.matchMedia("(min-width: 768px)").matches) return PAGE_SIZE.tablet;
   return PAGE_SIZE.mobile;
 }
@@ -88,124 +87,26 @@ type ServerSavedPlace = {
   createdAt: string;
 };
 
-// 기존 저장 데이터에는 imageUrl이 비어 있을 수 있습니다.
-// 검색 페이지와 동일한 사진 API로 실제 장소 사진을 다시 조회합니다.
-const savedPhotoCache = new globalThis.Map<string, Promise<string | null>>();
-
-function verifiedPhotoUrl(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  try {
-    return new URL(value).protocol === "https:" ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function resolveSavedPhoto(place: ServerSavedPlace, preferDaum = false) {
-  const key = JSON.stringify([
-    place.name,
-    place.address,
-    place.latitude,
-    place.longitude,
-    preferDaum,
-  ]);
-  const cached = savedPhotoCache.get(key);
-  if (cached) return cached;
-
-  const params = new URLSearchParams({
-    name: place.name,
-    address: place.address,
-  });
-  if (typeof place.latitude === "number" && Number.isFinite(place.latitude)) {
-    params.set("lat", String(place.latitude));
-  }
-  if (typeof place.longitude === "number" && Number.isFinite(place.longitude)) {
-    params.set("lng", String(place.longitude));
-  }
-  if (preferDaum) params.set("prefer", "daum");
-
-  const pending = fetch(`/api/tour/photos?${params.toString()}`)
-    .then(async (response): Promise<string | null> => {
-      if (!response.ok) return null;
-      const data: unknown = await response.json();
-      return verifiedPhotoUrl(
-        data && typeof data === "object"
-          ? (data as { image?: unknown }).image
-          : null,
-      );
-    })
-    .catch((): null => null);
-
-  if (savedPhotoCache.size >= 200) savedPhotoCache.clear();
-  savedPhotoCache.set(key, pending);
-  return pending;
-}
-
 function SavedPlacePhoto({ place }: { place: ServerSavedPlace }) {
-  const key = JSON.stringify([place.provider, place.placeId, place.imageUrl]);
-  const storedPhoto = verifiedPhotoUrl(place.imageUrl);
-  const [resolved, setResolved] = useState<{
-    key: string;
-    url: string | null;
-  } | null>(null);
-  const [alternate, setAlternate] = useState<{
-    key: string;
-    url: string | null;
-  } | null>(null);
-  const [broken, setBroken] = useState<{ key: string; urls: string[] } | null>(
-    null,
+  const [imageNode, setImageNode] = useState<HTMLImageElement | null>(null);
+  const photo = useTourPhoto(
+    {
+      name: place.name,
+      address: place.address,
+      category: place.category,
+      lat: place.latitude,
+      lng: place.longitude,
+      fallback: place.imageUrl,
+    },
+    { lazy: true, target: imageNode },
   );
-  const brokenUrls = broken?.key === key ? broken.urls : [];
-  const storedBroken = Boolean(storedPhoto && brokenUrls.includes(storedPhoto));
-
-  useEffect(() => {
-    if (storedPhoto && !storedBroken) return;
-    let active = true;
-    void resolveSavedPhoto(place).then((url) => {
-      if (active) setResolved({ key, url });
-    });
-    return () => {
-      active = false;
-    };
-    // Key covers the saved identity; storedBroken lets a failed stored URL retry TourAPI.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, storedPhoto, storedBroken]);
-
-  const first = resolved?.key === key ? resolved.url : null;
-  const second = alternate?.key === key ? alternate.url : null;
-  const isBroken = (url: string | null) =>
-    Boolean(url && brokenUrls.includes(url));
-  const image =
-    storedPhoto && !isBroken(storedPhoto)
-      ? storedPhoto
-      : second && !isBroken(second)
-        ? second
-        : first && !isBroken(first)
-          ? first
-          : SearchMascot;
-
   return (
     <C.PlaceImage
-      src={image}
+      ref={setImageNode}
+      src={photo.image ?? SearchMascot}
       alt={place.name}
       loading="lazy"
-      onError={() => {
-        if (image === SearchMascot) return;
-        setBroken((previous) => ({
-          key,
-          urls: [
-            ...new Set([
-              ...(previous?.key === key ? previous.urls : []),
-              image,
-            ]),
-          ],
-        }));
-        if (first === image && !second) {
-          void resolveSavedPhoto(place, true).then((url) =>
-            setAlternate({ key, url }),
-          );
-        }
-      }}
+      onError={() => photo.onError()}
     />
   );
 }
@@ -440,7 +341,10 @@ export default function SavedPage() {
     pagination.key === paginationKey ? pagination.page : 1,
     totalPages,
   );
-  const pagePlaces = filteredPlaces.slice((page - 1) * pageSize, page * pageSize);
+  const pagePlaces = filteredPlaces.slice(
+    (page - 1) * pageSize,
+    page * pageSize,
+  );
 
   const changePage = (nextPage: number) => {
     setPagination({ key: paginationKey, page: nextPage });
@@ -504,7 +408,7 @@ export default function SavedPage() {
       </div>
 
       <Scrollbar className="page-content" role="main" ref={scrollRef}>
-        <PageInner>
+        <PageInner className="saved-page-inner">
           <header className="page-header">
             <div className="trips-breadcrumb" aria-label="현재 위치">
               <Breadcrumb />

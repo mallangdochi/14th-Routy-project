@@ -14,14 +14,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ message: "GET 요청만 허용됩니다." });
   }
   const name = typeof req.query.name === "string" ? req.query.name.trim() : "";
-  const lat = numeric(req.query.lat);
-  const lng = numeric(req.query.lng);
+  const rawLat = numeric(req.query.lat);
+  const rawLng = numeric(req.query.lng);
+  const validCoords = rawLat !== undefined && rawLng !== undefined &&
+    Number.isFinite(rawLat) && Number.isFinite(rawLng) &&
+    rawLat >= 33 && rawLat <= 43 && rawLng >= 124 && rawLng <= 132;
+  const lat = validCoords ? rawLat : undefined;
+  const lng = validCoords ? rawLng : undefined;
   const preferDaum = req.query.prefer === "daum";
   if (
     !name ||
-    name.length > 80 ||
-    (lat !== undefined && (!Number.isFinite(lat) || lat < 33 || lat > 43)) ||
-    (lng !== undefined && (!Number.isFinite(lng) || lng < 124 || lng > 132))
+    name.length > 80
   ) {
     return res
       .status(400)
@@ -37,10 +40,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const result = await lookupRegionPhoto(name, lat, lng, preferDaum);
     res.setHeader(
       "Cache-Control",
-      "public, s-maxage=300, stale-while-revalidate=1800",
+      result.image && result.source === "한국관광공사 TourAPI" ? "public, s-maxage=300" : "no-store",
     );
     return res.status(200).json(result);
-  } catch {
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "";
+    const safeReason = /^(?:DAUM_IMAGE_HTTP_\d{3}|PHOTO_SERVICE_NOT_CONFIGURED|REGION_IMAGE_SERVICE_NOT_CONFIGURED|KAKAO_REST_API_KEY_MISSING)$/.test(reason)
+      ? reason : error instanceof Error ? error.name : "UnknownError";
+    console.error("[tour photo lookup]", safeReason);
+    res.setHeader("Cache-Control", "no-store");
+    if (reason === "DAUM_IMAGE_HTTP_429") {
+      return res.status(429).json({ message: "이미지 조회 요청이 많습니다. 잠시 후 다시 시도해 주세요." });
+    }
     return res
       .status(502)
       .json({ message: "관광공사/다음 지역 이미지 조회에 실패했습니다." });

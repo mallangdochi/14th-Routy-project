@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 
 // 공통 색상
-const teal = "#0A414B";
+const teal = "var(--color-primary)";
 const yellow = "#F5C71D";
 const paper = "#FBFAF6";
 const border = "#D8DFEB";
@@ -416,7 +416,7 @@ export const SubmitButton = styled.button`
   border: none;
   border-radius: 5px;
 
-  background: linear-gradient(100deg, #0a414b 0%, #00646d 100%);
+  background: linear-gradient(100deg, var(--color-primary) 0%, var(--color-primary) 100%);
 
   color: #ffffff;
 
@@ -503,7 +503,7 @@ export const TextButton = styled.button`
 
 // 회원가입 버튼
 export const SignUpButton = styled(TextButton)`
-  color: #00646d;
+  color: var(--color-primary);
 
   font-size: 15px;
   font-weight: 800;

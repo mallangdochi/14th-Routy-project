@@ -43,7 +43,7 @@ export const DropdownStyle = styled.div({
   },
 
   "& button:focus-visible": {
-    outline: "2px solid #005358",
+    outline: "2px solid var(--color-primary)",
     outlineOffset: "-2px",
   },
 
@@ -76,6 +76,12 @@ export const DropdownPositioner = styled.div({
   minWidth: "min(170px, calc(100vw - 24px))",
   maxWidth: "calc(100vw - 24px)",
 
+  '&[data-match-trigger-width="true"]': {
+    minWidth: 0,
+    maxWidth: "none",
+    "& .sort-dropdown": { boxSizing: "border-box" },
+  },
+
   "& .sort-dropdown": {
     ...dropdownAnimation,
     display: "flex",
@@ -106,19 +112,19 @@ export const DropdownPositioner = styled.div({
 
   "& .sort-dropdown button.is-selected": {
     backgroundColor: "#eaf7f4",
-    color: "#005358",
+    color: "var(--color-primary)",
     fontWeight: 700,
   },
 
   "& button:focus-visible": {
-    outline: "2px solid #005358",
+    outline: "2px solid var(--color-primary)",
     outlineOffset: "-2px",
   },
 
   "@media (hover: hover) and (pointer: fine)": {
     "& .sort-dropdown button:hover": {
       backgroundColor: "#eaf7f4",
-      color: "#005358",
+      color: "var(--color-primary)",
     },
   },
 });

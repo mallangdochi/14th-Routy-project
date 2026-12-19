@@ -1,9 +1,9 @@
 import styled from "@emotion/styled";
 
-const green = "var(--color-primary, #0b444e)";
+const green = "var(--color-primary, var(--color-primary))";
 const navy = "#172C40";
 const muted = "#75899C";
-const greenHover = "#0d5963";
+const greenHover = "var(--color-primary)";
 const greenSoft = "#edf8f5";
 
 const media = {
@@ -247,6 +247,39 @@ export const ToggleButton = styled.button<{ $checked: boolean }>(
   }),
 );
 
+export const ServiceToggleButton = styled(ToggleButton)(({ $checked }) => ({
+  display: "none",
+
+  [media.mobile]: {
+    display: "block",
+    width: 44,
+    height: 44,
+    backgroundColor: "transparent",
+
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      inset: "9px 0 10px",
+      borderRadius: "var(--radius-full, 9999px)",
+      backgroundColor: $checked ? green : "#dce3e5",
+      transition: "background-color 0.2s",
+    },
+
+    "&::after": {
+      top: 12,
+      width: 19,
+      height: 19,
+      transform: $checked ? "translateX(19px)" : "translateX(0)",
+      boxShadow: "none",
+    },
+
+    "&:disabled": {
+      opacity: 0.55,
+      cursor: "wait",
+    },
+  },
+}));
+
 export const PermissionPanel = styled.div({
   display: "flex",
   alignItems: "center",
@@ -349,6 +382,12 @@ export const ChoiceGroup = styled.div({
   [media.tablet]: {
     width: 220,
     minHeight: "var(--mypage-control-height, 44px)",
+  },
+});
+
+export const ServiceChoiceGroup = styled(ChoiceGroup)({
+  [media.mobile]: {
+    display: "none",
   },
 });
 

@@ -8,7 +8,6 @@ const focusRing = {
 
 export const CreateTripPageStyle = styled.div({
   "--page-font-size": "18px",
-  "--color-primary": "#075653",
   "--color-text": "#34445F",
   "--color-muted": "#788BA1",
   "--color-border": "#DAE3EC",
@@ -380,7 +379,7 @@ export const CreateTripPageStyle = styled.div({
       },
 
       "&:hover": {
-        backgroundColor: "#064744",
+        backgroundColor: "var(--color-primary)",
       },
     },
   },
@@ -476,7 +475,7 @@ export const CreateTripPageStyle = styled.div({
     color: "#FFFFFF",
 
     "&:hover": {
-      backgroundColor: "#064744",
+      backgroundColor: "var(--color-primary)",
     },
   },
 
@@ -651,7 +650,7 @@ export const CreateTripPageStyle = styled.div({
     pointerEvents: "none",
     transition: "display 240ms allow-discrete",
     scrollbarWidth: "thin",
-    scrollbarColor: "#075653 #FEFBF5",
+    scrollbarColor: "var(--color-primary) #FEFBF5",
 
     "&::-webkit-scrollbar": {
       width: "8px",
@@ -663,13 +662,13 @@ export const CreateTripPageStyle = styled.div({
     },
 
     "&::-webkit-scrollbar-thumb": {
-      backgroundColor: "#075653",
+      backgroundColor: "var(--color-primary)",
       border: "2px solid #FEFBF5",
       borderRadius: "8px",
     },
 
     "&::-webkit-scrollbar-thumb:hover": {
-      backgroundColor: "#064744",
+      backgroundColor: "var(--color-primary)",
     },
 
     "&::-webkit-scrollbar-button": {
@@ -712,7 +711,7 @@ export const CreateTripPageStyle = styled.div({
 
       "&.is-selected": {
         backgroundColor: "#eaf7f4",
-        color: "#005358",
+        color: "var(--color-primary)",
         fontWeight: 700,
       },
     },
@@ -915,9 +914,11 @@ export const CreateTripPageStyle = styled.div({
     lineHeight: 1.4,
   },
 
-  "& .picker-control-only :is(label, span, p):empty": {
-    display: "none",
-  },
+  // 비어 있는 라벨만 숨긴다. 달력의 빈 칸(aria-hidden)까지 숨기면 요일이 밀린다
+  '& .picker-control-only :is(label, span, p):empty:not([aria-hidden="true"])':
+    {
+      display: "none",
+    },
 
   "& .region-name.is-placeholder": {
     color: "#637484",

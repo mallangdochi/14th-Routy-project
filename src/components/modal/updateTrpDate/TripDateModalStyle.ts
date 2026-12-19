@@ -125,7 +125,7 @@ export const CloseButton = styled.button({
     "&:hover:not(:disabled)": {
       transform: "translateY(-1px)",
       backgroundColor: "#EDF7F4",
-      color: "#005358",
+      color: "var(--color-primary)",
     },
 
     "&:active:not(:disabled)": {
@@ -220,7 +220,7 @@ export const DayBadge = styled.span({
   padding: "7px 10px",
   borderRadius: "8px",
   background: "#EDF7F4",
-  color: "#005358",
+  color: "var(--color-primary)",
   fontSize: "0.875em",
   fontWeight: 700,
   whiteSpace: "nowrap",
@@ -440,7 +440,7 @@ export const AddButton = styled.button({
   padding: "10px 16px",
   border: "1px solid #B9D2CC",
   background: "#EDF7F4",
-  color: "#005358",
+  color: "var(--color-primary)",
   flexShrink: 0,
 
   [hoverMedia]: {
@@ -521,15 +521,15 @@ export const ConfirmButton = styled.button({
 
   minHeight: "44px",
   padding: "10px 24px",
-  border: "1px solid #005358",
+  border: "1px solid var(--color-primary)",
   color: "#fff",
-  background: "#005358",
+  background: "var(--color-primary)",
 
   [hoverMedia]: {
     "&:hover:not(:disabled)": {
       transform: "translateY(-1px)",
-      backgroundColor: "#003F43",
-      borderColor: "#003F43",
+      backgroundColor: "var(--color-primary)",
+      borderColor: "var(--color-primary)",
       boxShadow: "0 4px 10px rgb(0 83 88 / 18%)",
     },
 

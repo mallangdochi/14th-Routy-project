@@ -5,10 +5,13 @@ import { keyframes } from "@emotion/react";
 // 공통 색상과 애니메이션
 // ====================================
 
-const teal = "#0A414B";
+const teal = "var( --color-primary)";
 const yellow = "#F5C71D";
-const paper = "#FBFAF6";
-const border = "#D8DFEB";
+const paper = "var(--color-background)";
+const border = "#CFE6E6";
+const error = "#FF5F5F";
+
+const fontColor = "#1C1C1C";
 
 const easing = "cubic-bezier(0.22, 0.62, 0.20, 1)";
 
@@ -52,13 +55,19 @@ const hintGlow = keyframes({
 // ====================================
 
 export const Stage = styled.main({
-  "--page-width": "min(700px, calc((100vw - 64px) / 2))",
-  "--page-height": "min(870px, calc(100dvh - 64px))",
+  // 실제 스테이지의 가로·세로를 기준으로 한 면 700:870 비율 유지.
+  // 스크롤바 예약 공간과 브라우저 높이 변화도 자동 반영합니다.
+  "--page-width":
+    "min(700px, calc((100cqw - var(--page-padding) * 2) / 2), calc((100cqh - var(--page-padding) * 2) * 70 / 87))",
+  "--page-height": "calc(var(--page-width) * 87 / 70)",
 
   width: "100%",
   minWidth: 0,
-  minHeight: "100dvh",
+  height: "100dvh",
+  minHeight: 0,
+  containerType: "size",
   position: "relative",
+  overflow: "hidden",
 
   display: "flex",
   justifyContent: "center",
@@ -67,23 +76,14 @@ export const Stage = styled.main({
   backgroundColor: paper,
   color: teal,
 
-  fontFamily: '"Pretendard", "Noto Sans KR", sans-serif',
-
-  fontSize: "16px",
+  font: "var(--font-body)",
 
   "&, *, *::before, *::after": {
     boxSizing: "border-box",
   },
-  // 태블릿: 화면 너비보다 큰 1440px 고정 레이아웃 해제
-  "@media (min-width: 768px) and (max-width: 1024px)": {
-    "--page-width": "min(470px, calc((100vw - 36px) / 2))",
-    "--page-height": "min(640px, calc(100dvh - 52px))",
+  "@media (min-width: 768px) and (max-width: 1199px)": {
     width: "100%",
     minWidth: 0,
-    height: "100dvh",
-    minHeight: "100dvh",
-    overflowX: "hidden",
-    overflowY: "auto",
   },
 });
 
@@ -113,7 +113,7 @@ export const Book = styled.div({
     transform: "translate(-50%, -50%)",
   },
   // 태블릿: 닫힌 여권은 살짝 왼쪽, 펼치면 정확히 정중앙
-  "@media (min-width: 768px) and (max-width: 1024px)": {
+  "@media (min-width: 768px) and (max-width: 1199px)": {
     transform: "translate(calc(-75% - 22px), -50%)",
     "&[data-open='true']": {
       transform: "translate(-50%, -50%)",
@@ -214,7 +214,7 @@ export const CoverInsideFace = styled.button({
   width: "100%",
   height: "100%",
 
-  padding: "28px",
+  padding: "var(--space-6)",
   margin: 0,
 
   border: "none",
@@ -235,8 +235,8 @@ export const CoverInsideFace = styled.button({
   "&:disabled": {
     pointerEvents: "none",
   },
-  "@media (min-width: 768px) and (max-width: 1024px)": {
-    padding: "18px",
+  "@media (min-width: 768px) and (max-width: 1199px)": {
+    padding: "var(--space-4)",
   },
 });
 
@@ -302,7 +302,7 @@ export const LoginFace = styled.div({
   width: "100%",
   height: "100%",
 
-  padding: "45px 55px",
+  padding: "var(--space-10) var(--space-8)",
 
   border: `9px solid ${teal}`,
 
@@ -321,8 +321,8 @@ export const LoginFace = styled.div({
   overflowY: "auto",
   scrollbarWidth: "thin",
   // 태블릿: 좌우 입력창에 충분한 공간 확보
-  "@media (min-width: 768px) and (max-width: 1024px)": {
-    padding: "24px 28px",
+  "@media (min-width: 768px) and (max-width: 1199px)": {
+    padding: "var(--space-6) var(--space-5)",
     borderWidth: "7px",
     overflowY: "auto",
   },
@@ -357,19 +357,20 @@ export const SignupLeftFace = styled.div({
     "-4px 8px 22px rgba(0,0,0,0.12)",
 
   overflow: "hidden",
-  "@media (min-width: 768px) and (max-width: 1024px)": {
+  "@media (min-width: 768px) and (max-width: 1199px)": {
     borderWidth: "7px",
     borderRight: "none",
     // 기존 RoutySignup의 왼쪽 폼에만 적용
     "& > div": {
-      padding: "24px 26px 20px",
+      padding: "var(--space-4) var(--space-5)",
       minWidth: 0,
     },
-    "& header": { marginBottom: "16px", minHeight: "44px", gap: "10px" },
-    "& header img": { width: "110px", maxWidth: "45%" },
-    "& header h1": { fontSize: "22px" },
-    "& input:not([type='checkbox'])": { height: "42px", fontSize: "15px" },
-    "& button": { fontSize: "15px" },
+    "& header": {
+      marginBottom: "var(--space-3)",
+      minHeight: "40px",
+      gap: "var(--space-2)",
+    },
+    "& header img": { width: "112px", maxWidth: "45%" },
   },
 });
 
@@ -397,16 +398,14 @@ export const SignupRightPage = styled.div({
   overflow: "hidden",
 
   boxShadow: "4px 8px 22px rgba(0,0,0,0.1)",
-  "@media (min-width: 768px) and (max-width: 1024px)": {
+  "@media (min-width: 768px) and (max-width: 1199px)": {
     borderWidth: "7px",
     // 기존 RoutySignup의 오른쪽 폼을 압축하고 내부 스크롤 유지
-    "& > form": {
-      padding: "28px 26px 22px",
+    "& > div": {
+      padding: "var(--space-4) var(--space-5)",
       minWidth: 0,
       overflowY: "auto",
     },
-    "& input:not([type='checkbox'])": { height: "42px", fontSize: "15px" },
-    "& button": { fontSize: "15px" },
   },
 });
 
@@ -415,18 +414,15 @@ export const SignupRightPage = styled.div({
 // ====================================
 
 export const LoginHeading = styled.h1({
-  margin: "0 0 36px",
+  margin: "0 0 var(--space-8)",
 
   color: teal,
 
-  fontSize: "30px",
-  fontWeight: 800,
-  lineHeight: 1.3,
+  font: "var(--font-title)",
 
   textAlign: "center",
-  "@media (min-width: 768px) and (max-width: 1024px)": {
-    fontSize: "27px",
-    marginBottom: "24px",
+  "@media (min-width: 768px) and (max-width: 1199px)": {
+    marginBottom: "var(--space-6)",
   },
 });
 
@@ -448,13 +444,11 @@ export const LoginForm = styled.form({
 export const InputLabel = styled.label({
   display: "block",
 
-  marginBottom: "10px",
+  marginBottom: "var(--space-2)",
 
   color: teal,
 
-  fontSize: "16px",
-  fontWeight: 700,
-  lineHeight: 1.4,
+  font: "var(--font-minititle)",
 });
 
 // ====================================
@@ -465,9 +459,9 @@ export const InputBox = styled.div({
   position: "relative",
 
   width: "100%",
-  marginBottom: "26px",
-  "@media (min-width: 768px) and (max-width: 1024px)": {
-    marginBottom: "18px",
+  marginBottom: "var(--space-6)",
+  "@media (min-width: 768px) and (max-width: 1199px)": {
+    marginBottom: "var(--space-4)",
   },
 });
 
@@ -479,7 +473,7 @@ export const InputIcon = styled.span({
   position: "absolute",
 
   top: "50%",
-  left: "15px",
+  left: "var(--space-4)",
 
   transform: "translateY(-50%)",
 
@@ -492,8 +486,8 @@ export const InputIcon = styled.span({
   pointerEvents: "none",
 
   svg: {
-    width: "20px",
-    height: "20px",
+    width: "var(--icon-md)",
+    height: "var(--icon-md)",
   },
 });
 
@@ -505,25 +499,24 @@ export const TextInput = styled.input({
   display: "block",
 
   width: "100%",
-  height: "52px",
+  height: "48px",
 
   padding: "0 46px",
 
   border: `1px solid ${border}`,
 
-  borderRadius: "6px",
+  borderRadius: "var(--radius-md)",
 
   backgroundColor: "#FFFFFF",
   color: "#243E46",
 
-  fontFamily: "inherit",
-  fontSize: "16px",
+  font: "var(--font-body)",
+  fontSize: "max(16px, 1rem)",
 
   outline: "none",
 
   "&::placeholder": {
     color: "#9CA9B8",
-    fontSize: "15px",
   },
 
   "&:focus": {
@@ -535,10 +528,6 @@ export const TextInput = styled.input({
   "&:disabled": {
     cursor: "not-allowed",
   },
-  "@media (min-width: 768px) and (max-width: 1024px)": {
-    height: "46px",
-    fontSize: "16px",
-  },
 });
 
 // ====================================
@@ -549,7 +538,7 @@ export const PasswordToggle = styled.button({
   position: "absolute",
 
   top: "50%",
-  right: "12px",
+  right: "var(--space-1)",
 
   transform: "translateY(-50%)",
 
@@ -557,8 +546,8 @@ export const PasswordToggle = styled.button({
   alignItems: "center",
   justifyContent: "center",
 
-  width: "32px",
-  height: "32px",
+  width: "44px",
+  height: "44px",
 
   padding: 0,
 
@@ -569,8 +558,8 @@ export const PasswordToggle = styled.button({
   cursor: "pointer",
 
   svg: {
-    width: "21px",
-    height: "21px",
+    width: "var(--icon-md)",
+    height: "var(--icon-md)",
   },
 
   "&:disabled": {
@@ -586,14 +575,12 @@ export const RememberLabel = styled.label({
   display: "flex",
   alignItems: "center",
 
-  gap: "10px",
-  marginBottom: "28px",
+  gap: "var(--space-2)",
+  marginBottom: "var(--space-6)",
 
   color: teal,
 
-  fontSize: "16px",
-  fontWeight: 600,
-  lineHeight: 1.4,
+  font: "var(--font-minititle)",
 
   cursor: "pointer",
 
@@ -606,8 +593,8 @@ export const RememberLabel = styled.label({
     accentColor: teal,
     cursor: "pointer",
   },
-  "@media (min-width: 768px) and (max-width: 1024px)": {
-    marginBottom: "20px",
+  "@media (min-width: 768px) and (max-width: 1199px)": {
+    marginBottom: "var(--space-4)",
   },
 });
 
@@ -621,18 +608,16 @@ export const SubmitButton = styled.button({
   justifyContent: "center",
 
   width: "100%",
-  height: "54px",
+  minHeight: "48px",
 
   border: "none",
-  borderRadius: "6px",
+  borderRadius: "var(--radius-md)",
 
-  background: "linear-gradient(100deg, #0A414B, #00646D)",
+  background: "linear-gradient(100deg, var(--color-primary), var(--color-primary))",
 
   color: "#FFFFFF",
 
-  fontFamily: "inherit",
-  fontSize: "18px",
-  fontWeight: 700,
+  font: "var(--font-button)",
 
   cursor: "pointer",
 
@@ -644,10 +629,6 @@ export const SubmitButton = styled.button({
     opacity: 0.65,
     cursor: "not-allowed",
   },
-  "@media (min-width: 768px) and (max-width: 1024px)": {
-    height: "48px",
-    fontSize: "17px",
-  },
 });
 
 // ====================================
@@ -657,11 +638,9 @@ export const SubmitButton = styled.button({
 export const Feedback = styled.p({
   margin: "14px 0 0",
 
-  color: "#BD4146",
+  color: error,
 
-  fontSize: "15px",
-  fontWeight: 500,
-  lineHeight: 1.5,
+  font: "var(--font-caption)",
 });
 
 // ====================================
@@ -671,9 +650,7 @@ export const Feedback = styled.p({
 export const FieldMessage = styled.p<{ $error?: boolean }>(({ $error }) => ({
   margin: "6px 0 0",
   color: $error ? "#D85A5A" : "#778D90",
-  fontSize: "15px",
-  fontWeight: 500,
-  lineHeight: 1.5,
+  font: "var(--font-caption)",
 }));
 
 // ====================================
@@ -686,19 +663,18 @@ export const AccountLinks = styled.nav({
   alignItems: "center",
   flexWrap: "wrap",
 
-  columnGap: "10px",
-  rowGap: "10px",
+  columnGap: "var(--space-2)",
+  rowGap: "var(--space-2)",
 
-  marginTop: "32px",
+  marginTop: "var(--space-8)",
 
-  fontSize: "15px",
-  lineHeight: 1.4,
+  font: "var(--font-body)",
 
   span: {
     color: "#8D9B9D",
   },
-  "@media (min-width: 768px) and (max-width: 1024px)": {
-    marginTop: "23px",
+  "@media (min-width: 768px) and (max-width: 1199px)": {
+    marginTop: "var(--space-6)",
     columnGap: "8px",
   },
 });
@@ -715,9 +691,7 @@ export const TextButton = styled.button({
 
   color: "#243B40",
 
-  fontFamily: "inherit",
-  fontSize: "12px",
-  fontWeight: 400,
+  font: "var(--font-body)",
 
   whiteSpace: "nowrap",
   cursor: "pointer",
@@ -742,7 +716,7 @@ export const SignUpButton = styled(TextButton)({
 
   gap: "5px",
 
-  color: "#00646D",
+  color: teal,
   fontWeight: 700,
 });
 
@@ -890,7 +864,7 @@ export const Hint = styled.button({
     },
   },
   // 태블릿 닫힌 여권 오른쪽에서 글자가 잘리지 않게 조정
-  "@media (min-width: 768px) and (max-width: 1024px)": {
+  "@media (min-width: 768px) and (max-width: 1199px)": {
     left: "calc(50% + var(--page-width) / 2 + 16px)",
     fontSize: "17px",
     fontWeight: 800,
@@ -908,6 +882,8 @@ export const Hint = styled.button({
 export const DesktopOnly = styled.div({
   display: "block",
   width: "100%",
+  height: "100dvh",
+  overflow: "hidden",
   "@media (max-width: 767px)": { display: "none" },
 });
 
@@ -924,18 +900,17 @@ export const MobileShell = styled.main({
     boxSizing: "border-box",
     backgroundColor: "#FBFAF6",
     color: teal,
-    fontFamily: '"Pretendard", "Noto Sans KR", sans-serif',
-    fontSize: "18px",
+    font: "var(--font-body)",
     // 모바일 전체 하위 요소도 padding과 border를 너비에 포함
     "& *, & *::before, & *::after": { boxSizing: "border-box" },
     "& .picker-trigger": {
-      minHeight: "58px",
-      fontSize: "18px",
+      minHeight: "48px",
+      font: "var(--font-body)",
     },
-    "& .picker-popup": { fontSize: "16px" },
+    "& .picker-popup": { font: "var(--font-body)" },
     "& .picker-day, & .picker-week, & .picker-option, & .picker-heading, & .picker-footer, & .picker-text-button, & .picker-confirm":
       {
-        fontSize: "16px",
+        font: "var(--font-body)",
       },
   },
 });
@@ -947,7 +922,8 @@ export const MobileTopBar = styled.div({
   "@media (max-width: 767px)": {
     display: "block",
     width: "100%",
-    height: "30px",
+    // height: "30px",
+    height: 16,
     flexShrink: 0,
     backgroundColor: teal,
   },
@@ -959,20 +935,20 @@ export const MobileHeader = styled.header({
   alignItems: "center",
   flexShrink: 0,
   width: "100%",
-  height: "86px",
-  padding: "10px 23px",
+  height: "72px",
+  padding: "var(--space-2) var(--page-padding)",
 
   "@media (max-width: 359px)": {
-    height: "78px",
-    padding: "10px 24px",
+    height: "64px",
+    padding: "var(--space-2) var(--page-padding)",
   },
 });
 export const MobileLogo = styled.img({
-  width: "100px",
-  height: "60px",
+  width: "112px",
+  height: "44px",
   maxWidth: "calc(100vw - 116px)",
   objectFit: "contain",
-  "@media (max-width: 359px)": { width: "114px", height: "36px" },
+  "@media (max-width: 359px)": { width: "104px", height: "40px" },
   filter: "none",
 });
 
@@ -980,8 +956,8 @@ export const MobileBack = styled.button({
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
-  width: "36px",
-  height: "36px",
+  width: "44px",
+  height: "44px",
   padding: 0,
   border: "none",
   backgroundColor: "transparent",
@@ -996,8 +972,9 @@ export const MobileContent = styled.section({
   minHeight: 0,
   minWidth: 0,
   width: "100%",
-  maxWidth: "100%",
-  padding: "24px 27px 26px",
+  maxWidth: "480px",
+  marginInline: "auto",
+  padding: "var(--space-6) var(--page-padding)",
   overflowX: "hidden",
   overflowY: "auto",
   scrollbarWidth: "none",
@@ -1007,17 +984,12 @@ export const MobileContent = styled.section({
   },
   "&[data-cover='true']": {
     alignItems: "center",
-    paddingTop: "44px",
+    paddingTop: "var(--space-10)",
   },
   "&[data-step='true']": {
-    gap: "8px",
-    paddingTop: "28px",
+    gap: "var(--space-2)",
+    paddingTop: "var(--space-6)",
     overflowY: "auto",
-  },
-
-  "@media (max-width: 767px)": {
-    paddingLeft: "24px",
-    paddingRight: "24px",
   },
 });
 
@@ -1027,9 +999,7 @@ export const MobileCoverPrompt = styled.h1({
   width: "100%",
   margin: "0",
   color: teal,
-  fontSize: "24px",
-  lineHeight: 1.4,
-  fontWeight: 800,
+  font: "var(--font-title)",
   textAlign: "center",
   opacity: 1,
   transition: "opacity 250ms ease, transform 250ms ease",
@@ -1060,10 +1030,10 @@ export const MobileCoverOverlay = styled.section({
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  gap: "24px",
+  gap: "var(--space-6)",
   width: "100%",
   maxWidth: "100%",
-  padding: "24px 27px",
+  padding: "var(--space-6) var(--page-padding)",
   boxSizing: "border-box",
   backgroundColor: "#FBFAF6",
   // 여권을 크게 확대해도 모바일 화면 밖으로 삐져나오지 않도록 합니다.
@@ -1121,22 +1091,27 @@ export const MobileCoverButton = styled.button({
 
 export const MobileTitle = styled.h1({
   color: teal,
-  fontSize: "32px",
-  fontWeight: 700,
-  lineHeight: 1.4,
-  "@media (max-width: 359px)": { fontSize: "24px" },
-  "&[data-login='true']": { textAlign: "center", margin: "28px 0 32px" },
+  font: "var(--font-title)",
+  margin: "0 0 var(--space-6)",
+  "&[data-login='true']": {
+    textAlign: "center",
+    margin: "var(--space-6) 0 var(--space-6)",
+  },
 });
 
 export const MobileProgress = styled.div({
   display: "flex",
   flexShrink: 0,
-  gap: "6px",
-  padding: "4px 24px 0",
+  gap: "var(--space-2)",
+  width: "100%",
+  maxWidth: "480px",
+  marginInline: "auto",
+  padding: "var(--space-1) var(--page-padding) 0",
 });
 
 export const MobileProgressPart = styled.span({
-  height: "5px",
+  width: 49,
+  height: 6,
   flex: 1,
   borderRadius: "4px",
   backgroundColor: "#D9E3E2",
@@ -1146,43 +1121,35 @@ export const MobileProgressPart = styled.span({
 export const MobileForm = styled.form({
   display: "flex",
   flexDirection: "column",
-  gap: "22px",
+  gap: "var(--space-6)",
   width: "100%",
   minWidth: 0,
   maxWidth: "100%",
 
   "&[data-signup='true']": { flex: 1, minHeight: 0, gap: 0 },
-
-  "@media (max-width: 767px)": {
-    gap: "0px",
-  },
 });
 
 export const MobileField = styled.div({
   display: "flex",
   flexDirection: "column",
-  gap: "13px",
+  gap: "var(--space-2)",
   width: "100%",
   minWidth: 0,
 
   "@media (max-width: 767px)": {
-    gap: "8px",
-
     "&.email-field": {
-      marginBottom: "16px",
+      marginBottom: "var(--space-4)",
     },
 
     "&.password-field": {
-      marginBottom: "32px",
+      marginBottom: "var(--space-8)",
     },
   },
 });
 
 export const MobileLabel = styled.label({
   color: teal,
-  fontSize: "24px",
-  fontWeight: 700,
-  lineHeight: 1.45,
+  font: "var(--font-minititle)",
 });
 
 export const MobileInput = styled.input({
@@ -1191,18 +1158,17 @@ export const MobileInput = styled.input({
   width: "100%",
   minWidth: 0,
   maxWidth: "100%",
-  height: "52px",
-  minHeight: "52px",
+  height: "48px",
+  minHeight: "48px",
   padding: "0 14px",
   border: "1px solid #DCE5E6",
-  borderRadius: "8px",
+  borderRadius: "var(--radius-md)",
   outline: "none",
   backgroundColor: "#FFFFFF",
   color: teal,
-  fontFamily: "inherit",
+  font: "var(--font-body)",
   fontSize: "16px",
-  fontWeight: 400,
-  "&::placeholder": { color: "#A1AAAC", fontSize: "17px" },
+  "&::placeholder": { color: "#A1AAAC" },
   "&:focus": { borderColor: teal, boxShadow: "0 0 0 2px rgba(10,65,75,0.08)" },
   "&:disabled": { backgroundColor: "#EFF1F0", cursor: "not-allowed" },
 });
@@ -1211,29 +1177,143 @@ export const MobileInputRow = styled.div({
   display: "flex",
   alignItems: "stretch",
   gap: "8px",
+  paddingTop: 4,
   width: "100%",
   minWidth: 0,
   "& input": {
     flex: "1 1 0%",
-    width: 0,
-    minWidth: 0,
+    width: 239,
+    // minWidth: 0,
+    height: 52,
+    padding: "18px 16px",
+    fontSize: 16,
+    fontWeight: 500,
   },
+});
+
+export const MobileStatus = styled.div({
+  height: 16,
+  width: "100%",
 });
 
 export const MobileMiniButton = styled.button({
   flexShrink: 0,
   minWidth: "88px",
-  minHeight: "52px",
+  minHeight: "48px",
   padding: "0 12px",
   border: "none",
-  borderRadius: "8px",
+  borderRadius: "var(--radius-md)",
   backgroundColor: teal,
   color: "white",
-  fontFamily: "inherit",
-  fontSize: "16px",
-  fontWeight: 700,
+  font: "var(--font-button)",
   cursor: "pointer",
   "&:disabled": { opacity: 0.55, cursor: "not-allowed" },
+});
+
+// 휴대전화 인증 단계 전용 스타일
+export const MobileCarrierBox = styled.div({
+  position: "relative",
+  flex: "0 0 auto",
+  // minWidth: 84,
+  // maxWidth: "48%",
+  width: 84,
+  height: 52,
+  "& > div": { width: "100%", minWidth: 0 },
+  "& .sort-trigger": {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 4,
+    width: "100%",
+    minWidth: 84,
+    height: 52,
+    padding: "16px 14px",
+    border: `1px solid ${border}`,
+    borderRadius: 8,
+    backgroundColor: "#FFFFFF",
+    color: fontColor,
+    fontFamily: "inherit",
+    fontSize: 16,
+    fontWeight: 500,
+    "& > span:first-of-type": {
+      minWidth: 0,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap",
+    },
+    "& .dropdown-trigger-icon": {
+      display: "flex",
+      flexShrink: 0,
+      color: "#A1AAAC",
+      "& svg": { width: 8, height: 13 },
+    },
+    "&:focus-visible": {
+      borderColor: teal,
+      boxShadow: "0 0 0 2px rgba(10,65,75,0.08)",
+    },
+    "&:disabled": { cursor: "not-allowed" },
+  },
+});
+
+export const MobilePhoneButton = styled(MobileMiniButton)({
+  width: 335,
+  height: 52,
+  // width: "100%",
+  minWidth: 0,
+  fontSize: 16,
+  fontWeight: 600,
+});
+
+export const MobilePhoneOverlay = styled.div({
+  position: "fixed",
+  inset: 0,
+  zIndex: 1000,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "24px 28px",
+  backgroundColor: "rgba(0,0,0,0.36)",
+});
+
+export const MobilePhoneDialog = styled.div({
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: 8,
+  width: "100%",
+  maxWidth: 319,
+  padding: 24,
+  borderRadius: 24,
+  backgroundColor: "#FFFFFF",
+  textAlign: "center",
+  "& button": { width: 271, height: 48, fontSize: 16, fontWeight: 600 },
+});
+
+export const MobilePhoneSuccessIcon = styled.div({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  width: 56,
+  height: 56,
+  borderRadius: "50%",
+  backgroundColor: "#D9E3E2",
+  color: teal,
+  marginBottom: 4,
+});
+
+export const MobilePhoneDialogTitle = styled.h2({
+  color: teal,
+  fontSize: 22,
+  fontWeight: 700,
+  lineHeight: 1.4,
+});
+
+export const MobilePhoneDialogText = styled.p({
+  paddingBottom: 16,
+  fontSize: 14,
+  fontWeight: 500,
+  lineHeight: 1.5,
+  color: fontColor,
 });
 
 export const MobilePasswordBox = styled.div({
@@ -1241,7 +1321,7 @@ export const MobilePasswordBox = styled.div({
   width: "100%",
   minWidth: 0,
   maxWidth: "100%",
-  fontSize: "16px",
+  font: "var(--font-body)",
   input: { width: "100%", paddingRight: "54px" },
 });
 
@@ -1264,18 +1344,15 @@ export const MobileEyeButton = styled.button({
 export const MobileHelp = styled.p({
   margin: 0,
   color: "#718588",
-  fontSize: "18px",
-  lineHeight: 1.55,
+  font: "var(--font-body)",
 });
-
-export const MobileStatus = styled.p({
+export const MobileGuide = styled.div({
   display: "flex",
   alignItems: "center",
   gap: "6px",
   margin: 0,
   color: "#C55252",
-  fontSize: "17px",
-  lineHeight: 1.5,
+  font: "var(--font-caption)",
   "&[data-valid='true']": { color: "#2B9876" },
 });
 
@@ -1284,9 +1361,7 @@ export const MobileCheck = styled.label({
   alignItems: "flex-start",
   gap: "10px",
   color: teal,
-  fontSize: "16px",
-  fontWeight: 400,
-  lineHeight: 1.5,
+  font: "var(--font-body)",
   cursor: "pointer",
   input: {
     width: "18px",
@@ -1295,7 +1370,10 @@ export const MobileCheck = styled.label({
     margin: "2px 0 0",
     accentColor: teal,
   },
-  "&[data-all='true']": { fontWeight: 800, marginBottom: "10px" },
+  "&[data-all='true']": {
+    font: "var(--font-minititle)",
+    marginBottom: "var(--space-2)",
+  },
 
   "@media (max-width: 767px)": {
     marginBottom: "8px",
@@ -1307,25 +1385,26 @@ export const MobileAction = styled.div({
   bottom: 0,
   display: "flex",
   alignItems: "center",
-  gap: "8px",
+  gap: "var(--space-2)",
   flexShrink: 0,
   width: "100%",
-  padding: "16px 24px 24px",
+  maxWidth: "480px",
+  marginInline: "auto",
+  padding:
+    "var(--space-4) var(--page-padding) calc(var(--space-4) + env(safe-area-inset-bottom, 0px))",
   backgroundColor: "#FBFAF6",
 });
 
 export const MobilePrevious = styled.button({
   flex: "1",
   minWidth: 0,
-  height: "52px",
+  minHeight: "48px",
   padding: "0 16px",
   border: `1px solid ${teal}`,
-  borderRadius: "8px",
+  borderRadius: "var(--radius-md)",
   backgroundColor: "transparent",
   color: teal,
-  fontFamily: "inherit",
-  fontSize: "18px",
-  fontWeight: 700,
+  font: "var(--font-button)",
   cursor: "pointer",
 
   "&:disabled": {
@@ -1339,25 +1418,18 @@ export const MobilePrimary = styled.button({
   width: "100%",
   maxWidth: "100%",
   minWidth: 0,
-  minHeight: "52px",
+  minHeight: "48px",
   padding: "12px 20px",
   border: "none",
-  borderRadius: "8px",
+  borderRadius: "var(--radius-md)",
   backgroundColor: teal,
   color: "#FFFFFF",
-  fontFamily: "inherit",
-  fontSize: "18px",
-  fontWeight: 700,
+  font: "var(--font-button)",
   cursor: "pointer",
 
   "&:disabled": {
     opacity: 0.6,
     cursor: "not-allowed",
-  },
-
-  "@media (max-width: 767px)": {
-    transform: "none",
-    marginTop: "0px",
   },
 });
 
@@ -1366,10 +1438,10 @@ export const MobileLinks = styled.nav({
   justifyContent: "center",
   alignItems: "center",
   flexWrap: "wrap",
-  gap: "8px",
-  marginTop: "12px",
+  gap: "var(--space-2)",
+  marginTop: "var(--space-3)",
   color: "#7A8A8B",
-  fontSize: "12px",
+  font: "var(--font-body)",
 
   "@media (max-width: 767px)": {
     "& .signup-link": {
@@ -1383,8 +1455,7 @@ export const MobileTextButton = styled.button({
   padding: 0,
   backgroundColor: "transparent",
   color: teal,
-  fontFamily: "inherit",
-  fontSize: "12px",
+  font: "var(--font-body)",
   cursor: "pointer",
   "&:disabled": { opacity: 0.4, cursor: "not-allowed" },
 });
@@ -1396,7 +1467,8 @@ export const MobileFooterStripe = styled.div({
   "@media (max-width: 767px)": {
     display: "block",
     width: "100%",
-    height: "30px",
+    // height: "30px",
+    height: 16,
     flexShrink: 0,
     backgroundColor: teal,
   },

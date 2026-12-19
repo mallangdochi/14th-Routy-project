@@ -104,7 +104,7 @@ export const RegionSelectStyle = styled.div({
   },
   "& .search-field:focus-within": {
     outline: "3px solid rgba(0,84,87,0.18)",
-    borderColor: "#005457",
+    borderColor: "var(--color-primary)",
   },
   "& .search-field input": {
     flex: 1,
@@ -140,7 +140,7 @@ export const RegionSelectStyle = styled.div({
     overscrollBehavior: "contain",
     scrollbarGutter: "stable",
     scrollbarWidth: "thin",
-    scrollbarColor: "#075653 #FEFBF5",
+    scrollbarColor: "var(--color-primary) #FEFBF5",
     "&::-webkit-scrollbar": {
       width: "8px",
     },
@@ -149,11 +149,11 @@ export const RegionSelectStyle = styled.div({
       borderRadius: "8px",
     },
     "&::-webkit-scrollbar-thumb": {
-      backgroundColor: "#075653",
+      backgroundColor: "var(--color-primary)",
       borderRadius: "8px",
     },
     "&::-webkit-scrollbar-thumb:hover": {
-      backgroundColor: "#064744",
+      backgroundColor: "var(--color-primary)",
     },
     "&::-webkit-scrollbar-button": {
       display: "none",
@@ -191,10 +191,10 @@ export const RegionSelectStyle = styled.div({
   },
   '& .region-result[data-selected="true"]': {
     backgroundColor: "#E5F4F0",
-    color: "#005457",
+    color: "var(--color-primary)",
   },
   '& .region-result[data-selected="true"] > svg': {
-    color: "#005457",
+    color: "var(--color-primary)",
   },
   "& .region-result:focus-within": {
     // outline: "3px solid #D97861",
@@ -234,8 +234,8 @@ export const RegionSelectStyle = styled.div({
     },
   },
   '& .region-result[data-selected="true"] .selection-indicator': {
-    color: "#005457",
-    borderColor: "#005457",
+    color: "var(--color-primary)",
+    borderColor: "var(--color-primary)",
     backgroundColor: "#FFFFFF",
   },
   "& .region-map": {
@@ -261,7 +261,7 @@ export const RegionSelectStyle = styled.div({
     gap: "16px",
     padding: "24px",
     textAlign: "center",
-    color: "#005457",
+    color: "var(--color-primary)",
     backgroundImage:
       "linear-gradient(30deg, transparent 48%, #FFFFFF99 49%, #FFFFFF99 51%, transparent 52%), linear-gradient(120deg, transparent 48%, #FFFFFF99 49%, #FFFFFF99 51%, transparent 52%)",
     backgroundSize: "90px 110px",
@@ -301,7 +301,7 @@ export const RegionSelectStyle = styled.div({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-    color: "#005457",
+    color: "var(--color-primary)",
     fontSize: "20px",
   },
   '& .selected-copy strong[data-empty="true"]': {
@@ -327,12 +327,12 @@ export const RegionSelectStyle = styled.div({
     backgroundColor: "#F5F3EC",
   },
   "& .confirm-button": {
-    border: "1px solid #005457",
-    backgroundColor: "#005457",
+    border: "1px solid var(--color-primary)",
+    backgroundColor: "var(--color-primary)",
     color: "#FFFFFF",
   },
   "& .confirm-button:hover:not(:disabled)": {
-    backgroundColor: "#003F42",
+    backgroundColor: "var(--color-primary)",
   },
   "& .confirm-button:disabled": {
     borderColor: "#CFD6DD",
@@ -346,7 +346,7 @@ export const RegionSelectStyle = styled.div({
     gap: "8px",
     minHeight: "40px",
     borderRadius: "6px",
-    color: "#005457",
+    color: "var(--color-primary)",
   },
   "& .search-again:hover": {
     backgroundColor: "#F3F0EA",

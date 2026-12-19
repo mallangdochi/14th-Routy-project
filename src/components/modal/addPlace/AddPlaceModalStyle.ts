@@ -239,7 +239,7 @@ export const AddPlaceModalStyle = styled("div")({
     overscrollBehavior: "contain",
     scrollbarGutter: "stable",
     scrollbarWidth: "thin",
-    scrollbarColor: "#0D3E41 #EDF3F0",
+    scrollbarColor: "var(--color-primary) #EDF3F0",
 
     "&::-webkit-scrollbar": {
       width: 6,
@@ -252,11 +252,11 @@ export const AddPlaceModalStyle = styled("div")({
 
     "&::-webkit-scrollbar-thumb": {
       borderRadius: 999,
-      backgroundColor: "#0D3E41",
+      backgroundColor: "var(--color-primary)",
     },
 
     "&::-webkit-scrollbar-thumb:hover": {
-      backgroundColor: "#17625E",
+      backgroundColor: "var(--color-primary)",
     },
   },
 
@@ -297,7 +297,7 @@ export const AddPlaceModalStyle = styled("div")({
       width: 20,
       height: 20,
       margin: 0,
-      accentColor: "#0D666A",
+      accentColor: "var(--color-primary)",
       cursor: "pointer",
 
       "&:focus-visible": {
@@ -469,11 +469,11 @@ export const AddPlaceModalStyle = styled("div")({
   },
 
   "& .primary-button": {
-    backgroundColor: "#0D5558",
+    backgroundColor: "var(--color-primary)",
     color: "#FFFFFF",
 
     "&:hover:not(:disabled)": {
-      backgroundColor: "#0D3E41",
+      backgroundColor: "var(--color-primary)",
     },
 
     "&:disabled": {
@@ -662,12 +662,14 @@ export const AddPlaceModalStyle = styled("div")({
       maxHeight: 280,
     },
 
+    // 라디오 | 썸네일 | 여행 정보(제목·날짜) + 상태 배지 3열 배치
     "& .trip-option": {
       display: "grid",
-      gridTemplateColumns: "20px minmax(0, 1fr)",
-      columnGap: 8,
-      rowGap: 6,
-      padding: 10,
+      gridTemplateColumns: "20px 52px minmax(0, 1fr)",
+      gridTemplateRows: "auto auto",
+      columnGap: 10,
+      rowGap: 4,
+      padding: 12,
 
       "& > input": {
         gridColumn: 1,
@@ -685,9 +687,9 @@ export const AddPlaceModalStyle = styled("div")({
     },
 
     "& .trip-info": {
-      gridColumn: 2,
+      gridColumn: 3,
       gridRow: 1,
-      gap: 4,
+      gap: 2,
 
       "&>span": {
         display: "block",
@@ -700,7 +702,7 @@ export const AddPlaceModalStyle = styled("div")({
     },
 
     "& .trip-status": {
-      gridColumn: 2,
+      gridColumn: 3,
       gridRow: 2,
       justifySelf: "start",
       padding: "2px 8px",

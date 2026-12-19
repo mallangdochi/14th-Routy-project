@@ -2,8 +2,8 @@ import styled from "@emotion/styled";
 import { menuAnimation } from "../../styles/animation";
 
 const colors = {
-  primary: "#005358",
-  primaryDark: "#00474c",
+  primary: "var(--color-primary)",
+  primaryDark: "var(--color-primary)",
   ink: "#172c3d",
   muted: "#697d8f",
   line: "#e7ebee",
@@ -67,7 +67,7 @@ export const PlaceDetailPageStyle = styled.div({
     gap: 8,
     marginTop: 18,
     padding: "12px 16px",
-    border: "1px solid #0A414B",
+    border: "1px solid var(--color-primary)",
     borderRadius: 9,
     color: "#0A414B",
     fontSize: 16,
@@ -864,7 +864,8 @@ export const PlaceDetailPageStyle = styled.div({
       display: "block",
     },
     "& .detail-inner": {
-      padding: "72px 16px 135px",
+      padding:
+        "var(--mobile-header-height, 0px) 16px var(--mobile-footer-height, 0px)",
     },
     "& .breadcrumb": {
       gap: "6px",
@@ -879,6 +880,7 @@ export const PlaceDetailPageStyle = styled.div({
       minHeight: 0,
       padding: 0,
       borderRadius: "9px",
+      marginTop: 8,
     },
     "& .hero-image-card img": {
       height: "auto",

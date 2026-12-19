@@ -20,7 +20,7 @@ export const SchedulePageLayout = styled.div({
   },
 
   "& .page-mobile-header": {
-    height: "var(--mobile-header-height, 80px)",
+    height: "var(--mobile-header-height, 0px)",
     flexShrink: 0,
   },
   "& .trips-breadcrumb": {
@@ -62,7 +62,7 @@ export const SchedulePageStyle = styled.section({
   fontSize: "var(--body-size)",
   overflowY: "auto",
   "& a:focus-visible, & button:focus-visible": {
-    outline: "2px solid #0D5053",
+    outline: "2px solid var(--color-primary)",
     outlineOffset: "2px",
     boxShadow: "0 0 0 4px rgba(13,80,83,.12)",
   },
@@ -237,7 +237,7 @@ export const SchedulePageStyle = styled.section({
   "& [data-outside='true']": { color: "#ABB3C2" },
   "& [data-selected='true']": { backgroundColor: "#F3F8F7" },
   "& [aria-current='date'] .day-number": {
-    backgroundColor: "#0D5053",
+    backgroundColor: "var(--color-primary)",
     color: "#FFF",
   },
   "& .day-button:hover": { backgroundColor: "rgba(13,80,83,.04)" },
@@ -288,7 +288,7 @@ export const SchedulePageStyle = styled.section({
     "--button-size": "16px",
     "--caption-size": "14px",
     "--event-height": "34px",
-    padding: "12px 12px 24px",
+    padding: "12px 12px calc(24px + var(--mobile-footer-height, 0px))",
     "& .schedule-header": {
       flexDirection: "column",
       gap: "20px",
@@ -315,13 +315,13 @@ export const SchedulePageStyle = styled.section({
       minHeight: "44px",
       padding: "8px 12px",
       borderRadius: "10px",
-      backgroundColor: "#075357",
+      backgroundColor: "var(--color-primary)",
       color: "#FFF",
       fontSize: "var(--button-size)",
       fontWeight: 600,
       whiteSpace: "nowrap",
     },
-    "& .create-trip:hover": { backgroundColor: "#0C4145" },
+    "& .create-trip:hover": { backgroundColor: "var(--color-primary)" },
     "& .create-trip svg": { width: "18px", height: "18px" },
     // "& .calendar-toolbar": { width: "100%", paddingTop: 0, gap: "10px" },
     // "& .month-navigation": { flex: 1, minWidth: 0 },

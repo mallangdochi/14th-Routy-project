@@ -131,7 +131,7 @@ const createScheduleImage = async (days: TripDay[]) => {
   ctx.fillRect(0, 0, width, height);
 
   roundedRect(ctx, padding, 25, width - padding * 2, 105, 14, "#E9FFF7");
-  ctx.fillStyle = "#005259";
+  ctx.fillStyle = "#00565B";
   ctx.font = "bold 30px sans-serif";
   ctx.fillText("Routy 여행 시간표", padding + 24, 72);
   ctx.fillStyle = "#63827C";

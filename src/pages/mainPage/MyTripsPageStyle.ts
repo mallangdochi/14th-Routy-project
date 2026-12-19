@@ -17,8 +17,6 @@ export const MyTripsPageStyle = styled.div(
     "--trips-empty-max-width": "460px",
     "--trips-card-min-height": "250px",
     "--trips-mobile-create-min-height": "180px",
-    "--trips-mobile-header-offset": "80px",
-    "--trips-mobile-footer-offset": "84px",
 
     display: "flex",
     alignItems: "stretch",
@@ -118,7 +116,7 @@ export const MyTripsPageStyle = styled.div(
       padding: "0 var(--space-5, 20px)",
       gap: "var(--space-2, 8px)",
       borderRadius: "var(--radius-md, 8px)",
-      backgroundColor: "var(--color-primary, #0b444e)",
+      backgroundColor: "var(--color-primary, var(--color-primary))",
       color: "#ffffff",
       boxShadow: "none",
       font: "var(--font-button)",
@@ -133,7 +131,7 @@ export const MyTripsPageStyle = styled.div(
       },
 
       "&:focus-visible": {
-        outline: "2px solid var(--color-primary, #0b444e)",
+        outline: "2px solid var(--color-primary, var(--color-primary))",
         outlineOffset: "3px",
       },
     },
@@ -173,12 +171,12 @@ export const MyTripsPageStyle = styled.div(
         ...menuAnimation.button,
 
         "&.active": {
-          color: "var(--color-primary, #0b444e)",
-          borderBottomColor: "var(--color-primary, #0b444e)",
+          color: "var(--color-primary, var(--color-primary))",
+          borderBottomColor: "var(--color-primary, var(--color-primary))",
         },
 
         "&:focus-visible": {
-          outline: "2px solid var(--color-primary, #0b444e)",
+          outline: "2px solid var(--color-primary, var(--color-primary))",
           outlineOffset: "-4px",
         },
       },
@@ -196,7 +194,7 @@ export const MyTripsPageStyle = styled.div(
         width: 0,
         height: "3px",
         borderRadius: "4px 4px 0 0",
-        backgroundColor: "var(--color-primary, #0b444e)",
+        backgroundColor: "var(--color-primary, var(--color-primary))",
         pointerEvents: "none",
         zIndex: 1,
       },
@@ -266,7 +264,7 @@ export const MyTripsPageStyle = styled.div(
         color: "#8293a0",
 
         '&[aria-pressed="true"]': {
-          color: "var(--color-primary, #0b444e)",
+          color: "var(--color-primary, var(--color-primary))",
         },
       },
 
@@ -317,7 +315,7 @@ export const MyTripsPageStyle = styled.div(
       border: "1px dashed #c9dce0",
       borderRadius: "var(--radius-lg, 12px)",
       backgroundColor: "var(--trips-surface)",
-      color: "var(--color-primary, #0b444e)",
+      color: "var(--color-primary, var(--color-primary))",
 
       "& strong": {
         font: "var(--font-minititle)",
@@ -482,12 +480,12 @@ export const MyTripsPageStyle = styled.div(
       },
 
       "& .trips-tabs button:hover": {
-        color: "var(--color-primary, #0b444e)",
+        color: "var(--color-primary, var(--color-primary))",
       },
 
       "& .create-trip-card:hover": {
         backgroundColor: "#f4faf9",
-        borderColor: "var(--color-primary, #0b444e)",
+        borderColor: "var(--color-primary, var(--color-primary))",
       },
     },
 
@@ -604,13 +602,13 @@ export const MyTripsPageStyle = styled.div(
 
       "& .trips-page-inner": {
         padding:
-          "var(--trips-mobile-header-offset) var(--page-padding, 16px) calc(var(--trips-mobile-footer-offset) + env(safe-area-inset-bottom))",
+          "var(--mobile-header-height, 0px) var(--page-padding, 16px) var(--mobile-footer-height, 0px)",
       },
 
       // 모바일 하단 고정 내비게이션 높이를 제외한 영역을 중앙 정렬 기준으로 사용합니다.
       '& .page-content[data-filtered-empty="true"] .trips-page-inner': {
         paddingBottom:
-          "calc(var(--trips-mobile-footer-offset) + env(safe-area-inset-bottom))",
+          "var(--mobile-footer-height, 0px)",
       },
 
       "& .trips-header": {

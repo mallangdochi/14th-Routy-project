@@ -75,7 +75,7 @@ export const Panel = styled.div(modalAnimation, {
     padding: "5px 12px",
     borderRadius: "10px",
     backgroundColor: "#E7F5F2",
-    color: "#005358",
+    color: "var(--color-primary)",
     fontSize: "var(--badge-size)",
     fontWeight: 600
   },
@@ -130,7 +130,7 @@ export const Panel = styled.div(modalAnimation, {
     whiteSpace: "nowrap"
   },
   "& .tabs > button[aria-selected=\"true\"]": {
-    color: "#005358"
+    color: "var(--color-primary)"
   },
   "& .tab-count": {
     fontSize: "var(--badge-size)"
@@ -143,7 +143,7 @@ export const Panel = styled.div(modalAnimation, {
     width: "50%",
     height: "3px",
     borderRadius: "3px 3px 0 0",
-    backgroundColor: "#005358",
+    backgroundColor: "var(--color-primary)",
     pointerEvents: "none",
     transform: "translateX(0)"
   },
@@ -209,13 +209,13 @@ export const Panel = styled.div(modalAnimation, {
     transition: "background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease"
   },
   "& .primary": {
-    backgroundColor: "#005358",
+    backgroundColor: "var(--color-primary)",
     color: "#fff",
-    border: "1px solid #005358"
+    border: "1px solid var(--color-primary)"
   },
   "& .secondary": {
     backgroundColor: "#fff",
-    color: "#005358",
+    color: "var(--color-primary)",
     border: "1px solid #B8CED2"
   },
   "& .search-button": {
@@ -242,8 +242,8 @@ export const Panel = styled.div(modalAnimation, {
     whiteSpace: "nowrap"
   },
   "& .categories button[aria-pressed=\"true\"]": {
-    backgroundColor: "#005358",
-    borderColor: "#005358",
+    backgroundColor: "var(--color-primary)",
+    borderColor: "var(--color-primary)",
     color: "#fff"
   },
   "& .results": {
@@ -330,7 +330,7 @@ export const Panel = styled.div(modalAnimation, {
     width: "30px",
     height: "32px",
     borderRadius: "7px",
-    color: "#005358",
+    color: "var(--color-primary)",
     transition: "background-color 180ms ease, transform 180ms ease"
   },
   "& .place-name-line h4": {
@@ -354,7 +354,7 @@ export const Panel = styled.div(modalAnimation, {
     padding: "2px 9px",
     borderRadius: "999px",
     backgroundColor: "#E2F3EF",
-    color: "#005358",
+    color: "var(--color-primary)",
     fontSize: "var(--badge-size)",
     fontWeight: 500,
     whiteSpace: "nowrap"
@@ -386,13 +386,13 @@ export const Panel = styled.div(modalAnimation, {
     width: "42px",
     height: "42px",
     margin: "0 5px",
-    border: "1px solid #005358",
+    border: "1px solid var(--color-primary)",
     borderRadius: "50%",
-    color: "#005358",
+    color: "var(--color-primary)",
     transition: "background-color 180ms ease, color 180ms ease, transform 180ms ease"
   },
   "& .select-button[data-selected=\"true\"]": {
-    backgroundColor: "#005358",
+    backgroundColor: "var(--color-primary)",
     color: "#fff"
   },
   "& .existing-label": {
@@ -480,7 +480,7 @@ export const Panel = styled.div(modalAnimation, {
     padding: "3px 10px",
     borderRadius: "999px",
     backgroundColor: "#DFF4EF",
-    color: "#005358",
+    color: "var(--color-primary)",
     fontSize: "var(--badge-size)",
     fontWeight: 700
   },
@@ -735,7 +735,7 @@ export const Panel = styled.div(modalAnimation, {
     padding: "10px 12px",
     borderRadius: "9px",
     backgroundColor: "#E4F5F1",
-    color: "#005358",
+    color: "var(--color-primary)",
     fontSize: "var(--badge-size)",
     fontWeight: 600
   },
@@ -773,7 +773,7 @@ export const Panel = styled.div(modalAnimation, {
     width: "30px",
     height: "32px",
     paddingLeft: "7px",
-    color: "#005358"
+    color: "var(--color-primary)"
   },
   "& .schedule-card-trigger .schedule-card-info strong": {
     fontSize: "var(--place-title-size)",
@@ -869,19 +869,19 @@ export const Panel = styled.div(modalAnimation, {
   "@media (hover: hover) and (pointer: fine)": {
     "& .icon-button:hover:not(:disabled)": {
       backgroundColor: "#EDF5F3",
-      color: "#005358"
+      color: "var(--color-primary)"
     },
     "& .tabs > button:hover": {
       backgroundColor: "#F5FAF8",
-      color: "#005358"
+      color: "var(--color-primary)"
     },
     "& .categories button:hover:not([aria-pressed=\"true\"])": {
       backgroundColor: "#EDF5F3",
       borderColor: "#A9C7C0"
     },
     "& .primary:hover:not(:disabled)": {
-      backgroundColor: "#08666B",
-      borderColor: "#08666B",
+      backgroundColor: "var(--color-primary)",
+      borderColor: "var(--color-primary)",
       boxShadow: "0 4px 10px rgba(0, 83, 88, 0.14)",
       transform: "translateY(-1px)"
     },
@@ -903,7 +903,7 @@ export const Panel = styled.div(modalAnimation, {
       transform: "scale(1.06)"
     },
     "& .select-button[data-selected=\"true\"]:hover:not(:disabled)": {
-      backgroundColor: "#08666B",
+      backgroundColor: "var(--color-primary)",
       transform: "scale(1.06)"
     },
     "& .selection-reset-button:hover:not(:disabled), & .selection-remove-button:hover:not(:disabled)": {

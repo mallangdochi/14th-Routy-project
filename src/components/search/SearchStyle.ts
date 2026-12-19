@@ -124,7 +124,7 @@ export const SearchForm = styled.form({
   borderRadius: "var(--radius-md, 8px)",
   backgroundColor: "#FFFFFF",
   boxShadow: "0 2px 5px rgba(22, 42, 53, 0.035)",
-  color: "var(--color-primary, #0B444E)",
+  color: "var(--color-primary, var(--color-primary))",
   transition: "border-color 0.2s ease, box-shadow 0.2s ease",
 
   "& > svg": {
@@ -134,7 +134,7 @@ export const SearchForm = styled.form({
   },
 
   "&:focus-within": {
-    borderColor: "var(--color-primary, #0B444E)",
+    borderColor: "var(--color-primary, var(--color-primary))",
     boxShadow: "0 0 0 3px rgba(11, 68, 78, 0.09)",
   },
 
@@ -191,7 +191,7 @@ export const ClearButton = styled.button({
 
   "&:hover": {
     backgroundColor: "#F0F5F5",
-    color: "var(--color-primary, #0B444E)",
+    color: "var(--color-primary, var(--color-primary))",
   },
 });
 
@@ -229,7 +229,7 @@ export const CategoryButton = styled.button<{
   borderBottom: "3px solid transparent",
   borderRadius: 0,
   backgroundColor: "transparent",
-  color: $active ? "var(--color-primary, #0b444e)" : "#718596",
+  color: $active ? "var(--color-primary, var(--color-primary))" : "#718596",
   font: "var(--font-tab)",
   letterSpacing: "var(--letter-spacing-default, 0)",
   whiteSpace: "nowrap",
@@ -238,11 +238,11 @@ export const CategoryButton = styled.button<{
   transition: "color 0.2s ease",
 
   "&:hover": {
-    color: "var(--color-primary, #0b444e)",
+    color: "var(--color-primary, var(--color-primary))",
   },
 
   "&:focus-visible": {
-    outline: "2px solid var(--color-primary, #0b444e)",
+    outline: "2px solid var(--color-primary, var(--color-primary))",
     outlineOffset: "-4px",
   },
 
@@ -257,7 +257,7 @@ export const CategoryIndicator = styled.span({
   left: 0,
   height: "3px",
   borderRadius: "3px 3px 0 0",
-  backgroundColor: "var(--color-primary, #0B444E)",
+  backgroundColor: "var(--color-primary, var(--color-primary))",
   pointerEvents: "none",
   zIndex: 1,
   willChange: "transform",
@@ -355,7 +355,7 @@ export const ResultsCount = styled.p({
 
   "& strong": {
     fontWeight: 700,
-    color: "var(--color-primary, #0B444E)",
+    color: "var(--color-primary, var(--color-primary))",
   },
 });
 
@@ -547,7 +547,7 @@ export const FavoriteButton = styled.button<{
   border: 0,
   borderRadius: "var(--radius-full, 9999px)",
   backgroundColor: "transparent",
-  color: $active ? "var(--color-primary, #0B444E)" : "#7484AC",
+  color: $active ? "var(--color-primary, var(--color-primary))" : "#7484AC",
   transition: "color 0.2s ease, transform 0.2s ease",
   cursor: "pointer",
 
@@ -595,7 +595,7 @@ export const MapButton = styled.button({
   border: "1px solid #DCE5F0",
   borderRadius: "var(--radius-md, 8px)",
   backgroundColor: "#FFFFFF",
-  color: "var(--color-primary, #0B444E)",
+  color: "var(--color-primary, var(--color-primary))",
   font: "var(--font-caption)",
   fontWeight: 600,
   whiteSpace: "nowrap",
@@ -623,7 +623,7 @@ export const AddButton = styled.button<{
   padding: "0 var(--space-3, 12px)",
   border: 0,
   borderRadius: "var(--radius-md, 8px)",
-  backgroundColor: $added ? "#317C78" : "var(--color-primary, #0B444E)",
+  backgroundColor: $added ? "#317C78" : "var(--color-primary, var(--color-primary))",
   color: "#FFFFFF",
   font: "var(--font-caption)",
   fontWeight: 600,
@@ -631,7 +631,7 @@ export const AddButton = styled.button<{
   cursor: "pointer",
 
   "&:hover": {
-    backgroundColor: "#003E43",
+    backgroundColor: "var(--color-primary)",
   },
 
   "@media (max-width: 767px)": {

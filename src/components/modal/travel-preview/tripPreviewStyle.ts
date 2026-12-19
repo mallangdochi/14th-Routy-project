@@ -29,7 +29,7 @@ export const TripPreviewStyle = styled.dialog({
     gap: 20,
     padding: "30px 25px",
     scrollbarWidth: "thin",
-    scrollbarColor: "#075653 #fff",
+    scrollbarColor: "var(--color-primary) #fff",
     "&::-webkit-scrollbar": {
       width: "8px",
     },
@@ -37,11 +37,11 @@ export const TripPreviewStyle = styled.dialog({
       borderRadius: "8px",
     },
     "&::-webkit-scrollbar-thumb": {
-      backgroundColor: "#075653",
+      backgroundColor: "var(--color-primary)",
       borderRadius: "8px",
     },
     "&::-webkit-scrollbar-thumb:hover": {
-      backgroundColor: "#064744",
+      backgroundColor: "var(--color-primary)",
     },
     "&::-webkit-scrollbar-button": {
       display: "none",

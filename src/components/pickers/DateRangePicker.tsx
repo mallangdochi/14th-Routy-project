@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -6,7 +7,9 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
+  ArrowLeft,
   CalendarDays,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Minus,
@@ -40,6 +43,15 @@ const getMobile = () => window.matchMedia("(max-width: 767px)").matches;
 const getServerMobile = () => false;
 
 type Field = "start" | "end";
+
+// 달력 → 월 선택 → 연도 선택 순서로 한 단계씩 들어가고 나온다
+type View = "days" | "months" | "years";
+
+const Triangle = ({ up }: { up?: boolean }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <path d={up ? "M12 7l6 9H6z" : "M12 17l-6-9h12z"} fill="currentColor" />
+  </svg>
+);
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -97,6 +109,14 @@ export default function DateRangePicker({
   });
   const [hoverDate, setHoverDate] = useState("");
 
+  const [view, setView] = useState<View>("days");
+  // 연·월 선택을 연 달력 칸(0: 왼쪽, 1: 오른쪽)
+  const [viewOffset, setViewOffset] = useState(0);
+  const [pickYear, setPickYear] = useState(() => new Date().getFullYear());
+  const [decade, setDecade] = useState(
+    () => Math.floor(new Date().getFullYear() / 10) * 10,
+  );
+
   const [baseMonth, setBaseMonth] = useState(() => {
     const date = parse(value.startDate) ?? parse(min) ?? new Date();
     return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -136,6 +156,7 @@ export default function DateRangePicker({
 
   const close = () => {
     setOpen(false);
+    setView("days");
     setHoverDate("");
   };
 
@@ -154,6 +175,7 @@ export default function DateRangePicker({
     setBaseMonth(new Date(date.getFullYear(), date.getMonth(), 1));
     setActive(startDate && !endDate ? "end" : "start");
     setHoverDate("");
+    setView("days");
     setMounted(true);
     setOpen(true);
   };
@@ -176,6 +198,49 @@ export default function DateRangePicker({
         new Date(previous.getFullYear(), previous.getMonth() + step, 1),
     );
 
+  const today = new Date();
+  const minYear = parse(min ?? "")?.getFullYear();
+  const maxYear = parse(max ?? "")?.getFullYear();
+
+  // 그 달 전체가 선택 가능 범위 밖이면 막는다
+  const monthDisabled = (year: number, month: number) =>
+    (!!min && toValue(new Date(year, month + 1, 0)) < min) ||
+    (!!max && toValue(new Date(year, month, 1)) > max);
+
+  const yearDisabled = (year: number) =>
+    (minYear !== undefined && year < minYear) ||
+    (maxYear !== undefined && year > maxYear);
+
+  const openMonthView = (offset: number) => {
+    const date = new Date(
+      baseMonth.getFullYear(),
+      baseMonth.getMonth() + offset,
+      1,
+    );
+
+    setViewOffset(offset);
+    setPickYear(date.getFullYear());
+    setView("months");
+  };
+
+  const openYearView = () => {
+    setDecade(Math.floor(pickYear / 10) * 10);
+    setView("years");
+  };
+
+  const pickMonth = (month: number) => {
+    // 고른 달이 연·월 선택을 연 달력 칸에 오도록 기준 달을 맞춘다
+    setBaseMonth(new Date(pickYear, month - (mobile ? 0 : viewOffset), 1));
+    setView("days");
+  };
+
+  const pickYearValue = (year: number) => {
+    setPickYear(year);
+    setView("months");
+  };
+
+  const goBack = () => setView(view === "years" ? "months" : "days");
+
   const apply = () => {
     if (!complete) return;
 
@@ -191,24 +256,48 @@ export default function DateRangePicker({
 
     if (!dialog) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = previousOverflow;
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflowY;
+    const previousGutter = root.style.scrollbarGutter;
+    const hasScrollbar = window.innerWidth > root.clientWidth;
 
-    if (!dialog.open) dialog.showModal();
+    if (hasScrollbar && getComputedStyle(root).scrollbarGutter === "auto") {
+      root.style.scrollbarGutter = "stable";
+    }
+    root.style.overflowY = "hidden";
 
-    dialog
-      .querySelector<HTMLButtonElement>(".range-close")
-      ?.focus({ preventScroll: true });
+    if (!dialog.open) {
+      if (getMobile()) {
+        // Keep native autofocus on the stationary dialog during the slide.
+        dialog.setAttribute("autofocus", "");
+        dialog.showModal();
+        dialog.removeAttribute("autofocus");
+        dialog
+          .querySelector<HTMLButtonElement>(".range-close")
+          ?.focus({ preventScroll: true });
+      } else {
+        dialog.showModal();
+      }
+    }
 
     return () => {
-      dialog.close();
-      document.body.style.overflow = previousOverflow;
+      if (dialog.open) dialog.close();
+      root.style.overflowY = previousOverflow;
+      root.style.scrollbarGutter = previousGutter;
 
       if (trigger?.isConnected) {
         trigger.focus({ preventScroll: true });
       }
     };
   }, [mounted]);
+
+  useEffect(() => {
+    if (!mounted || open) return;
+
+    // Release the dialog even if the exit animation is interrupted.
+    const timeout = window.setTimeout(() => setMounted(false), 300);
+    return () => window.clearTimeout(timeout);
+  }, [mounted, open]);
 
   return (
     <DateRangePickerStyle className={className}>
@@ -291,84 +380,15 @@ export default function DateRangePicker({
           data-open={open}
           onCancel={(event) => {
             event.preventDefault();
+            if (view !== "days") {
+              goBack();
+              return;
+            }
             close();
           }}
           onClick={(event) => {
             if (event.target === event.currentTarget) close();
           }}
-          // onKeyDown={(event) => {
-          //   if (event.key === "Escape") {
-          //     event.preventDefault();
-          //     close();
-          //   }
-
-          //   if (event.key === "Tab") {
-          //     const buttons = Array.from(
-          //       event.currentTarget.querySelectorAll<HTMLButtonElement>(
-          //         "button:not(:disabled)",
-          //       ),
-          //     );
-
-          //     const first = buttons[0];
-          //     const last = buttons[buttons.length - 1];
-
-          //     if (event.shiftKey && document.activeElement === first) {
-          //       event.preventDefault();
-          //       last?.focus();
-          //     } else if (!event.shiftKey && document.activeElement === last) {
-          //       event.preventDefault();
-          //       first?.focus();
-          //     }
-          //   }
-
-          //   const target = event.target;
-
-          //   if (
-          //     !(target instanceof HTMLButtonElement) ||
-          //     !target.matches(".range-day")
-          //   ) {
-          //     return;
-          //   }
-
-          //   const steps: Record<string, number> = {
-          //     ArrowLeft: -1,
-          //     ArrowRight: 1,
-          //     ArrowUp: -7,
-          //     ArrowDown: 7,
-          //   };
-
-          //   const step = steps[event.key];
-
-          //   if (!step) return;
-
-          //   event.preventDefault();
-
-          //   const current = parse(target.dataset.date ?? "");
-
-          //   if (!current) return;
-
-          //   current.setDate(current.getDate() + step);
-
-          //   const next = toValue(current);
-
-          //   if (!allowed(next)) return;
-
-          //   const dialog = event.currentTarget;
-
-          //   const focusDay = () =>
-          //     dialog
-          //       .querySelector<HTMLButtonElement>(`[data-date="${next}"]`)
-          //       ?.focus();
-
-          //   if (dialog.querySelector(`[data-date="${next}"]`)) {
-          //     focusDay();
-          //   } else {
-          //     setBaseMonth(
-          //       new Date(current.getFullYear(), current.getMonth(), 1),
-          //     );
-          //     requestAnimationFrame(focusDay);
-          //   }
-          // }}
           onKeyDown={(event) => {
             if (
               !open ||
@@ -381,11 +401,15 @@ export default function DateRangePicker({
             if (event.key === "Escape") {
               event.preventDefault();
               event.stopPropagation();
+              if (view !== "days") {
+                goBack();
+                return;
+              }
               close();
               return;
             }
 
-            if (event.key === "Enter" && complete) {
+            if (event.key === "Enter" && complete && view === "days") {
               event.preventDefault();
               event.stopPropagation();
 
@@ -397,41 +421,6 @@ export default function DateRangePicker({
             }
 
             const dialog = event.currentTarget;
-
-            if (event.key === "Tab") {
-              const buttons = Array.from(
-                dialog.querySelectorAll<HTMLButtonElement>(
-                  "button:not(:disabled)",
-                ),
-              ).filter(
-                (button) =>
-                  button.getClientRects().length > 0 &&
-                  !button.closest("[inert]"),
-              );
-
-              const first = buttons[0];
-              const last = buttons[buttons.length - 1];
-
-              if (!first || !last) {
-                event.preventDefault();
-                dialog.focus();
-                return;
-              }
-
-              if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-              } else if (
-                !event.shiftKey &&
-                (document.activeElement === last ||
-                  document.activeElement === dialog)
-              ) {
-                event.preventDefault();
-                first.focus();
-              }
-
-              return;
-            }
 
             const target = event.target;
 
@@ -510,7 +499,11 @@ export default function DateRangePicker({
             </div>
 
             <p className="range-guide" id={`${id}-guide`} aria-live="polite">
-              {active === "start" ? startLabel : endLabel}을 선택해주세요
+              {view === "months"
+                ? "월을 선택해주세요"
+                : view === "years"
+                  ? "연도를 선택해주세요"
+                  : `${active === "start" ? startLabel : endLabel}을 선택해주세요`}
             </p>
 
             <div className="range-selection">
@@ -548,123 +541,285 @@ export default function DateRangePicker({
               </span>
             </div>
 
-            <div className="range-months">
-              {(mobile ? [0] : [0, 1]).map((offset) => {
-                const date = new Date(
-                  baseMonth.getFullYear(),
-                  baseMonth.getMonth() + offset,
-                  1,
-                );
-
-                const year = date.getFullYear();
-                const month = date.getMonth();
-                const firstDay = date.getDay();
-                const count = new Date(year, month + 1, 0).getDate();
-
-                return (
-                  <section key={offset} aria-label={`${year}년 ${month + 1}월`}>
-                    <div className="range-month-header">
-                      {offset === 0 ? (
-                        <button
-                          className="range-nav"
-                          type="button"
-                          aria-label="이전 달"
-                          onClick={() => move(-1)}
-                        >
-                          <ChevronLeft size={20} aria-hidden="true" />
-                        </button>
-                      ) : (
-                        <span className="range-nav-space" />
-                      )}
-
-                      <strong className="range-month-title">
-                        {year}년 {month + 1}월
-                      </strong>
-
-                      {mobile || offset === 1 ? (
-                        <button
-                          className="range-nav"
-                          type="button"
-                          aria-label="다음 달"
-                          onClick={() => move(1)}
-                        >
-                          <ChevronRight size={20} aria-hidden="true" />
-                        </button>
-                      ) : (
-                        <span className="range-nav-space" />
-                      )}
-                    </div>
-
-                    <div className="range-week" aria-hidden="true">
-                      {["일", "월", "화", "수", "목", "금", "토"].map((day) => (
-                        <span key={day}>{day}</span>
-                      ))}
-                    </div>
-
-                    <div
-                      className="range-days"
-                      onPointerLeave={() => setHoverDate("")}
+            <div className="range-months" data-view={view}>
+              {view === "months" && (
+                <div
+                  className="range-ym"
+                  role="group"
+                  aria-label={`${pickYear}년 월 선택`}
+                >
+                  <div className="range-ym-head">
+                    <button
+                      type="button"
+                      className="range-ym-back"
+                      aria-label="달력으로 돌아가기"
+                      onClick={goBack}
                     >
-                      {Array.from(
-                        {
-                          length: mobile
-                            ? Math.ceil((firstDay + count) / 7) * 7
-                            : 42,
-                        },
-                        (_, index) => {
-                          const day = index - firstDay + 1;
+                      <ArrowLeft size={20} aria-hidden="true" />
+                    </button>
 
-                          if (day < 1 || day > count) {
-                            return <span key={index} aria-hidden="true" />;
-                          }
+                    <button
+                      type="button"
+                      className="range-ym-title"
+                      aria-label={`${pickYear}년, 연도 바꾸기`}
+                      onClick={openYearView}
+                    >
+                      {pickYear}년
+                    </button>
 
-                          const candidate = toValue(new Date(year, month, day));
-
-                          const inRange = Boolean(
-                            draft.startDate &&
-                            rangeEnd &&
-                            candidate > draft.startDate &&
-                            candidate < rangeEnd,
-                          );
-
-                          const hasRange = Boolean(
-                            draft.startDate && rangeEnd > draft.startDate,
-                          );
-
-                          return (
-                            <button
-                              key={index}
-                              className="range-day"
-                              type="button"
-                              data-date={candidate}
-                              aria-label={`${year}년 ${month + 1}월 ${day}일`}
-                              aria-pressed={
-                                candidate === draft.startDate ||
-                                candidate === draft.endDate
-                              }
-                              disabled={!allowed(candidate)}
-                              data-in-range={inRange}
-                              data-range-start={
-                                hasRange && candidate === draft.startDate
-                              }
-                              data-range-end={
-                                hasRange && candidate === rangeEnd
-                              }
-                              data-preview={
-                                !draft.endDate && candidate === rangeEnd
-                              }
-                              onPointerEnter={() => setHoverDate(candidate)}
-                              onClick={() => choose(candidate)}
-                            >
-                              <span>{day}</span>
-                            </button>
-                          );
-                        },
-                      )}
+                    <div className="range-ym-steps">
+                      <button
+                        type="button"
+                        className="range-nav"
+                        aria-label="이전 연도"
+                        disabled={yearDisabled(pickYear - 1)}
+                        onClick={() => setPickYear(pickYear - 1)}
+                      >
+                        <Triangle up />
+                      </button>
+                      <button
+                        type="button"
+                        className="range-nav"
+                        aria-label="다음 연도"
+                        disabled={yearDisabled(pickYear + 1)}
+                        onClick={() => setPickYear(pickYear + 1)}
+                      >
+                        <Triangle />
+                      </button>
                     </div>
-                  </section>
-                );
-              })}
+                  </div>
+
+                  <div className="range-ym-grid">
+                    {Array.from({ length: 12 }, (_, month) => {
+                      const shown = new Date(
+                        baseMonth.getFullYear(),
+                        baseMonth.getMonth() + viewOffset,
+                        1,
+                      );
+
+                      return (
+                        <button
+                          key={month}
+                          type="button"
+                          className="range-ym-cell"
+                          aria-label={`${pickYear}년 ${month + 1}월`}
+                          aria-pressed={
+                            shown.getFullYear() === pickYear &&
+                            shown.getMonth() === month
+                          }
+                          data-today={
+                            today.getFullYear() === pickYear &&
+                            today.getMonth() === month
+                          }
+                          disabled={monthDisabled(pickYear, month)}
+                          onClick={() => pickMonth(month)}
+                        >
+                          <span>{month + 1}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {view === "years" && (
+                <div className="range-ym" role="group" aria-label="연도 선택">
+                  <div className="range-ym-head">
+                    <button
+                      type="button"
+                      className="range-ym-back"
+                      aria-label="월 선택으로 돌아가기"
+                      onClick={goBack}
+                    >
+                      <ArrowLeft size={20} aria-hidden="true" />
+                    </button>
+
+                    <strong className="range-ym-title">
+                      {decade} - {decade + 9}
+                    </strong>
+
+                    <div className="range-ym-steps">
+                      <button
+                        type="button"
+                        className="range-nav"
+                        aria-label="이전 10년"
+                        disabled={yearDisabled(decade - 1)}
+                        onClick={() => setDecade(decade - 10)}
+                      >
+                        <Triangle up />
+                      </button>
+                      <button
+                        type="button"
+                        className="range-nav"
+                        aria-label="다음 10년"
+                        disabled={yearDisabled(decade + 10)}
+                        onClick={() => setDecade(decade + 10)}
+                      >
+                        <Triangle />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="range-ym-grid">
+                    {Array.from({ length: 16 }, (_, index) => {
+                      const year = decade - 2 + index;
+
+                      return (
+                        <button
+                          key={year}
+                          type="button"
+                          className="range-ym-cell"
+                          aria-label={`${year}년`}
+                          aria-pressed={year === pickYear}
+                          data-today={year === today.getFullYear()}
+                          data-outside={year < decade || year > decade + 9}
+                          disabled={yearDisabled(year)}
+                          onClick={() => pickYearValue(year)}
+                        >
+                          <span>{year}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {view === "days" &&
+                (mobile ? [0] : [0, 1]).map((offset) => {
+                  const date = new Date(
+                    baseMonth.getFullYear(),
+                    baseMonth.getMonth() + offset,
+                    1,
+                  );
+
+                  const year = date.getFullYear();
+                  const month = date.getMonth();
+                  const firstDay = date.getDay();
+                  const count = new Date(year, month + 1, 0).getDate();
+
+                  return (
+                    <section
+                      key={offset}
+                      aria-label={`${year}년 ${month + 1}월`}
+                    >
+                      <div className="range-month-header">
+                        {offset === 0 ? (
+                          <button
+                            className="range-nav"
+                            type="button"
+                            aria-label="이전 달"
+                            onClick={() => move(-1)}
+                          >
+                            <ChevronLeft size={20} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <span
+                            className="range-nav-space"
+                            aria-hidden="true"
+                          />
+                        )}
+
+                        <button
+                          type="button"
+                          className="range-month-title"
+                          aria-label={`${year}년 ${month + 1}월, 연도와 월 바꾸기`}
+                          onClick={() => openMonthView(offset)}
+                        >
+                          {year}년 {month + 1}월
+                          <ChevronDown size={16} aria-hidden="true" />
+                        </button>
+
+                        {mobile || offset === 1 ? (
+                          <button
+                            className="range-nav"
+                            type="button"
+                            aria-label="다음 달"
+                            onClick={() => move(1)}
+                          >
+                            <ChevronRight size={20} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <span
+                            className="range-nav-space"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </div>
+
+                      <div className="range-week" aria-hidden="true">
+                        {["일", "월", "화", "수", "목", "금", "토"].map(
+                          (day) => (
+                            <span key={day}>{day}</span>
+                          ),
+                        )}
+                      </div>
+
+                      <div
+                        className="range-days"
+                        onPointerLeave={() => setHoverDate("")}
+                      >
+                        {Array.from(
+                          {
+                            length: mobile
+                              ? Math.ceil((firstDay + count) / 7) * 7
+                              : 42,
+                          },
+                          (_, index) => {
+                            const day = index - firstDay + 1;
+
+                            if (day < 1 || day > count) {
+                              return <span key={index} aria-hidden="true" />;
+                            }
+
+                            const candidate = toValue(
+                              new Date(year, month, day),
+                            );
+
+                            const inRange = Boolean(
+                              draft.startDate &&
+                              rangeEnd &&
+                              candidate > draft.startDate &&
+                              candidate < rangeEnd,
+                            );
+
+                            const hasRange = Boolean(
+                              draft.startDate && rangeEnd > draft.startDate,
+                            );
+
+                            return (
+                              <button
+                                key={index}
+                                className="range-day"
+                                type="button"
+                                data-date={candidate}
+                                aria-label={`${year}년 ${month + 1}월 ${day}일`}
+                                aria-pressed={
+                                  candidate === draft.startDate ||
+                                  candidate === draft.endDate
+                                }
+                                disabled={!allowed(candidate)}
+                                data-in-range={inRange}
+                                data-range-start={
+                                  hasRange && candidate === draft.startDate
+                                }
+                                data-range-end={
+                                  hasRange && candidate === rangeEnd
+                                }
+                                data-preview={
+                                  !draft.endDate && candidate === rangeEnd
+                                }
+                                onPointerEnter={() => setHoverDate(candidate)}
+                                onClick={() => choose(candidate)}
+                              >
+                                <span>{day}</span>
+                              </button>
+                            );
+                          },
+                        )}
+                      </div>
+                    </section>
+                  );
+                })}
             </div>
 
             <div className="range-bottom">

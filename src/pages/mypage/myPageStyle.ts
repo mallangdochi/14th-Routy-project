@@ -1,8 +1,9 @@
 import { keyframes } from "@emotion/react";
 import styled from "@emotion/styled";
 import { Link } from "react-router";
+import { modalAnimation } from "../../styles/animation";
 
-const green = "var(--color-primary, #0b444e)";
+const green = "var(--color-primary, var(--color-primary))";
 const navy = "#172C40";
 const muted = "#75899C";
 
@@ -607,11 +608,29 @@ export const AvatarModal = styled.div({
   },
 });
 
+export const AvatarPickerModal = styled(AvatarModal)(modalAnimation);
+
 export const AvatarModalHeader = styled.div({
-  display: "flex",
-  justifyContent: "flex-start",
-  alignItems: "center",
-  gap: 12,
+  position: "relative",
+  paddingRight: 44,
+});
+
+export const AvatarModalCloseButton = styled.button({
+  position: "absolute",
+  top: "50%",
+  right: -8,
+  transform: "translateY(-50%)",
+  display: "grid",
+  placeItems: "center",
+  width: 44,
+  height: 44,
+  borderRadius: 8,
+  color: navy,
+
+  "&:focus-visible": {
+    outline: `2px solid ${green}`,
+    outlineOffset: -4,
+  },
 });
 
 export const AvatarModalTitle = styled.h2({
@@ -664,36 +683,6 @@ export const AvatarOption = styled.button<{
     borderRadius: "50%",
   },
 }));
-
-export const AvatarModalFooter = styled.div({
-  display: "flex",
-  justifyContent: "flex-end",
-  marginTop: 24,
-});
-
-export const ModalConfirmButton = styled.button({
-  font: "var(--font-button)",
-  minWidth: 180,
-  minHeight: 44,
-  padding: "0 var(--space-5, 20px)",
-  border: "2px solid #d4deeb",
-  borderRadius: 9,
-  backgroundColor: "#ffffff",
-  color: navy,
-
-  transition: "background-color 0.2s, color 0.2s, border-color 0.2s",
-
-  "&:hover": {
-    backgroundColor: green,
-    borderColor: green,
-    color: "#ffffff",
-  },
-
-  "@media (max-width: 760px)": {
-    minWidth: 134,
-    minHeight: 47,
-  },
-});
 
 export const SaveToast = styled.div({
   font: "var(--font-body)",

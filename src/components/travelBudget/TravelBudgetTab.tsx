@@ -3,7 +3,6 @@ import { useNavigate, useParams } from "react-router";
 import type { FormEvent } from "react";
 import {
   BarChart3,
-  // CheckCheck,
   CheckCircle,
   ChevronRight,
   Pencil,
@@ -283,9 +282,16 @@ function BudgetContents({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMounted, setModalMounted] = useState(false);
+  const [dateSheetOpen, setDateSheetOpen] = useState(false);
+  const dateHeadingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!dateSheetOpen) return;
+    dateHeadingRef.current?.focus({ preventScroll: true });
+  }, [dateSheetOpen]);
   const closeModal = () => {
     if (document.activeElement instanceof HTMLElement)
       document.activeElement.blur();
+    setDateSheetOpen(false);
     setModalOpen(false);
   };
   useEffect(() => {
@@ -386,11 +392,13 @@ function BudgetContents({
   useEffect(() => {
     if (!modalOpen) return;
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setModalOpen(false);
+      if (event.key !== "Escape") return;
+      if (dateSheetOpen) setDateSheetOpen(false);
+      else setModalOpen(false);
     };
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
-  }, [modalOpen]);
+  }, [modalOpen, dateSheetOpen]);
 
   const openNew = () => {
     if (!canEdit) return;
@@ -424,7 +432,7 @@ function BudgetContents({
   };
   const submitForm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!canEdit || busyRef.current) return;
+    if (dateSheetOpen || !canEdit || busyRef.current) return;
     const member = members.find((item) => item.userId === form.payer);
     const normalized: ExpenseForm = {
       title: form.title.trim(),
@@ -512,7 +520,6 @@ function BudgetContents({
   if (loading)
     return (
       <TravelBudgetTabStyle className="is-loading">
-        {/* <p role="status">가계부 정보를 불러오고 있습니다.</p> */}
         <Loader />
       </TravelBudgetTabStyle>
     );
@@ -601,6 +608,7 @@ function BudgetContents({
                     ...groups.map(({ key, label }) => ({ value: key, label })),
                   ]}
                   onChange={setFilter}
+                  matchTriggerWidth
                 />
               )}
               {canEdit && expenses.length === 0 && (
@@ -964,24 +972,35 @@ function BudgetContents({
           className="budget-dialog-overlay"
           data-open={modalOpen}
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeModal();
+            if (event.target !== event.currentTarget) return;
+            if (dateSheetOpen) setDateSheetOpen(false);
+            else closeModal();
           }}
         >
           <section
             className="budget-dialog"
             data-open={modalOpen}
+            data-date-step={dateSheetOpen}
             role="dialog"
             aria-modal="true"
             aria-labelledby="expense-dialog-title"
           >
-            <header>
-              <h2 id="expense-dialog-title">
-                {editingId ? "비용 수정" : "비용 추가"}
-              </h2>
-              <button type="button" onClick={closeModal} aria-label="닫기">
-                <X size={21} />
-              </button>
-            </header>
+            {dateSheetOpen ? (
+              <header className="budget-date-step-header">
+                <h2 id="expense-dialog-title" ref={dateHeadingRef} tabIndex={-1}>
+                  날짜 선택
+                </h2>
+              </header>
+            ) : (
+              <header>
+                <h2 id="expense-dialog-title">
+                  {editingId ? "비용 수정" : "비용 추가"}
+                </h2>
+                <button type="button" onClick={closeModal} aria-label="닫기">
+                  <X size={21} />
+                </button>
+              </header>
+            )}
             <form onSubmit={submitForm}>
               <label>
                 사용 내역
@@ -1002,12 +1021,18 @@ function BudgetContents({
                   value={form.date}
                   onChange={(date) => setForm((prev) => ({ ...prev, date }))}
                   placement="bottom"
+                  sheet={{
+                    open: dateSheetOpen,
+                    onOpenChange: setDateSheetOpen,
+                  }}
                 />
               </div>
               <div className="form-two-cols">
                 <div className="budget-form-field">
                   <span className="budget-field-label">카테고리</span>
                   <Dropdown<Category>
+                    matchTriggerWidth
+                    preferAboveOnMobile
                     label="카테고리"
                     value={form.category}
                     options={[
@@ -1026,6 +1051,8 @@ function BudgetContents({
                 <div className="budget-form-field">
                   <span className="budget-field-label">결제한 사람</span>
                   <Dropdown<Member>
+                    matchTriggerWidth
+                    preferAboveOnMobile
                     label="결제한 사람"
                     value={form.payer}
                     options={[

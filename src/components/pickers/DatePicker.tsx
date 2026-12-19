@@ -7,8 +7,10 @@ import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { PickerStyle } from "./PickerStyle";
 import { usePicker, type Placement } from "./usePicker";
 
-const teal = "#0A414B";
-const paper = "#FFFEFA";
+// const teal = "#00565B";
+// const paper = "#FFFEFA";
+const teal = "var(--color-primary)";
+const paper = "var(--color-background)";
 
 const sheetSlideUp = keyframes({
   from: { transform: "translateY(100%)", opacity: 0.95 },
@@ -22,7 +24,6 @@ const ModalDialog = styled.dialog({
   maxHeight: "calc(100dvh - 36px)",
   margin: "auto",
   padding: "22px",
-  border: "none",
   borderRadius: "16px",
   boxShadow: "0 18px 55px rgba(0, 0, 0, 0.25)",
   backgroundColor: paper,
@@ -30,9 +31,7 @@ const ModalDialog = styled.dialog({
   fontFamily: '"Pretendard", "Noto Sans KR", sans-serif',
   fontSize: "16px",
   overflowY: "auto",
-  boxSizing: "border-box",
   "&::backdrop": { backgroundColor: "rgba(10, 35, 39, 0.52)" },
-  "&, & *": { boxSizing: "border-box" },
   "@media (max-width: 767px)": {
     top: "auto",
     right: 0,
@@ -41,7 +40,6 @@ const ModalDialog = styled.dialog({
     width: "100%",
     maxWidth: "100%",
     maxHeight: "min(82dvh, 720px)",
-    margin: 0,
     padding: "12px 20px calc(20px + env(safe-area-inset-bottom, 0px))",
     borderRadius: "22px 22px 0 0",
     boxShadow: "0 -10px 32px rgba(0, 0, 0, 0.16)",
@@ -81,12 +79,8 @@ const ModalClose = styled.button({
   placeItems: "center",
   width: "38px",
   height: "38px",
-  padding: 0,
-  border: "none",
   borderRadius: "50%",
-  backgroundColor: "transparent",
   color: teal,
-  cursor: "pointer",
   "&:hover": { backgroundColor: "#E7F3F1" },
 });
 
@@ -108,13 +102,9 @@ const ModalHeading = styled.div({
   fontWeight: 800,
   "& button": {
     padding: "6px 3px",
-    border: "none",
-    backgroundColor: "transparent",
     color: teal,
-    fontFamily: "inherit",
     fontSize: "20px",
     fontWeight: 800,
-    cursor: "pointer",
   },
 });
 
@@ -123,13 +113,11 @@ const ModalNav = styled.button({
   placeItems: "center",
   width: "38px",
   height: "38px",
-  padding: 0,
   border: "1px solid #DCE5E6",
   borderRadius: "8px",
   backgroundColor: "#FFFFFF",
   color: teal,
-  cursor: "pointer",
-  "&:disabled": { opacity: 0.3, cursor: "not-allowed" },
+  "&:disabled": { opacity: 0.3 },
 });
 
 const ModalGrid = styled.div({
@@ -153,21 +141,16 @@ const ModalDay = styled.button({
   width: "100%",
   aspectRatio: "1 / 1",
   minHeight: "34px",
-  padding: 0,
-  border: "none",
   borderRadius: "8px",
-  backgroundColor: "transparent",
   color: teal,
-  fontFamily: "inherit",
   fontSize: "16px",
-  cursor: "pointer",
   "&:hover:not(:disabled)": { backgroundColor: "#E6F3F1" },
   "&[data-selected='true']": {
     backgroundColor: teal,
     color: "#FFFFFF",
     fontWeight: 800,
   },
-  "&:disabled": { color: "#B7C6C8", cursor: "not-allowed" },
+  "&:disabled": { color: "#B7C6C8" },
 });
 
 const ModalOptions = styled.div({
@@ -183,12 +166,10 @@ const ModalOption = styled.button({
   borderRadius: "8px",
   backgroundColor: "#FFFFFF",
   color: teal,
-  fontFamily: "inherit",
   fontSize: "16px",
-  cursor: "pointer",
   "&[data-selected='true']": { backgroundColor: teal, color: "#FFFFFF" },
   "&:hover:not(:disabled)": { borderColor: teal },
-  "&:disabled": { opacity: 0.35, cursor: "not-allowed" },
+  "&:disabled": { opacity: 0.35 },
 });
 
 const ModalFooter = styled.div({
@@ -202,13 +183,9 @@ const ModalFooter = styled.div({
   borderTop: "1px solid #E5EDEC",
   "& button": {
     padding: "6px",
-    border: "none",
-    backgroundColor: "transparent",
     color: teal,
-    fontFamily: "inherit",
     fontSize: "15px",
     fontWeight: 800,
-    cursor: "pointer",
   },
   "& span": { color: "#778D90", fontSize: "15px" },
 });
@@ -224,6 +201,7 @@ export type DatePickerProps = {
   className?: string;
   name?: string;
   modal?: boolean;
+  sheet?: { open: boolean; onOpenChange: (open: boolean) => void };
 };
 const pad = (n: number) => String(n).padStart(2, "0");
 const dateValue = (date: Date) =>
@@ -244,11 +222,12 @@ function StandardDatePicker({
   disabled = false,
   className,
   name,
+  sheet,
 }: DatePickerProps) {
   const id = useId();
   const {
-    open,
-    mounted,
+    open: popupOpen,
+    mounted: popupMounted,
     rootRef,
     triggerRef,
     popupRef,
@@ -257,6 +236,17 @@ function StandardDatePicker({
     handleBlur,
     handleKeyDown,
   } = usePicker(disabled);
+  const sheetOpen = sheet?.open ?? false;
+  const open = sheetOpen || popupOpen;
+  const mounted = sheetOpen || popupMounted;
+  const wasSheetOpen = useRef(false);
+  useEffect(() => {
+    if (wasSheetOpen.current && !sheetOpen) {
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+    wasSheetOpen.current = sheetOpen;
+  }, [sheetOpen, triggerRef]);
+
   const today = dateValue(new Date());
   const minDate = parse(min);
   const maxDate = parse(max);
@@ -285,7 +275,8 @@ function StandardDatePicker({
   const confirm = () => {
     if (draft && !allowed(draft)) return;
     onChange(draft);
-    close(true);
+    if (sheetOpen) sheet?.onOpenChange(false);
+    else close(true);
   };
   const toggle = () => {
     if (!open) {
@@ -295,6 +286,10 @@ function StandardDatePicker({
       setYearStart(current.getFullYear() - (current.getFullYear() % 12));
       setDraft(value);
       setView("day");
+    }
+    if (sheet) {
+      sheet.onOpenChange(!sheetOpen);
+      return;
     }
     togglePicker();
   };
@@ -335,8 +330,8 @@ function StandardDatePicker({
       data-open={open}
       data-present={mounted}
       data-placement={placement}
-      onBlur={handleBlur}
-      onKeyDown={handleKeyDown}
+      onBlur={sheetOpen ? undefined : handleBlur}
+      onKeyDown={sheetOpen ? undefined : handleKeyDown}
     >
       <span id={`${id}-label`} className="picker-label">
         {label}
@@ -368,20 +363,11 @@ function StandardDatePicker({
           ref={popupRef}
           className="picker-popup"
           id={`${id}-popup`}
-          role="dialog"
-          aria-labelledby={`${id}-label`}
+          role={sheetOpen ? "group" : "dialog"}
+          aria-label={sheetOpen ? label : undefined}
+          aria-labelledby={sheetOpen ? undefined : `${id}-label`}
         >
           <div className="picker-header">
-            {/* <button
-              type="button"
-              className="picker-nav"
-              aria-label={view === "year" ? "이전 12년" : view === "month" ? "이전 연도" : "이전 달"}
-              disabled={!canMove(-1)}
-              onClick={() => move(-1)}
-            >
-              <ChevronLeft size={20} aria-hidden="true" />
-            </button> */}
-
             {view !== "month" && (
               <button
                 type="button"
@@ -416,21 +402,6 @@ function StandardDatePicker({
                 {month + 1}월
               </button>
             </div>
-            {/* <button
-              type="button"
-              className="picker-nav"
-              aria-label={
-                view === "year"
-                  ? "다음 12년"
-                  : view === "month"
-                    ? "다음 연도"
-                    : "다음 달"
-              }
-              disabled={!canMove(1)}
-              onClick={() => move(1)}
-            >
-              <ChevronRight size={20} aria-hidden="true" />
-            </button> */}
             {view !== "month" && (
               <button
                 type="button"
@@ -516,40 +487,56 @@ function StandardDatePicker({
               </div>
             </>
           )}
-          {view === "day" && (
+          {(view === "day" || sheetOpen) && (
             <div className="picker-footer picker-date-footer">
-              <span aria-live="polite">
-                {draft ? draft.replaceAll("-", ". ") : "날짜를 선택해주세요"}
-              </span>
+              {!sheetOpen && (
+                <span aria-live="polite">
+                  {draft ? draft.replaceAll("-", ". ") : "날짜를 선택해주세요"}
+                </span>
+              )}
               <div className="picker-date-actions">
-                <button
-                  type="button"
-                  className="picker-text-button"
-                  onClick={() => {
-                    const current = parse(today);
+                {view === "day" && (
+                  <button
+                    type="button"
+                    className="picker-text-button"
+                    onClick={() => {
+                      const current = parse(today);
 
-                    setDraft("");
-                    onChange("");
-                    setYear(current.getFullYear());
-                    setMonth(current.getMonth());
-                    setYearStart(
-                      current.getFullYear() - (current.getFullYear() % 12),
-                    );
-                    setView("day");
-                  }}
-                >
-                  초기화
-                </button>
-                <button
-                  type="button"
-                  className="picker-confirm picker-date-confirm"
-                  disabled={
-                    draft === value || Boolean(draft && !allowed(draft))
-                  }
-                  onClick={confirm}
-                >
-                  확인
-                </button>
+                      setDraft("");
+                      if (!sheetOpen) onChange("");
+                      setYear(current.getFullYear());
+                      setMonth(current.getMonth());
+                      setYearStart(
+                        current.getFullYear() - (current.getFullYear() % 12),
+                      );
+                      setView("day");
+                    }}
+                  >
+                    초기화
+                  </button>
+                )}
+                {sheetOpen && (
+                  <button
+                    type="button"
+                    className="picker-date-back"
+                    onClick={() => sheet?.onOpenChange(false)}
+                  >
+                    이전
+                  </button>
+                )}
+                {view === "day" && (
+                  <button
+                    type="button"
+                    className="picker-confirm picker-date-confirm"
+                    disabled={
+                      (!sheetOpen && draft === value) ||
+                      Boolean(draft && !allowed(draft))
+                    }
+                    onClick={confirm}
+                  >
+                    {sheetOpen ? "선택 완료" : "확인"}
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -599,15 +586,21 @@ function ModalDatePicker({
 
   useEffect(() => {
     if (!open) return;
+
     const dialog = dialogRef.current;
+    const trigger = triggerRef.current;
+
     if (!dialog) return;
+
     const oldOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     if (!dialog.open) dialog.showModal();
+
     return () => {
       if (dialog.open) dialog.close();
       document.body.style.overflow = oldOverflow;
-      triggerRef.current?.focus({ preventScroll: true });
+      trigger?.focus({ preventScroll: true });
     };
   }, [open]);
 

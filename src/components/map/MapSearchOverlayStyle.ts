@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 
-const teal = "#0A414B";
+const teal = "var(--color-primary)";
 const border = "#DCE5E6";
 
 export const Root = styled.section({
@@ -13,13 +13,13 @@ export const Root = styled.section({
   display: "flex",
   flexDirection: "column",
   gap: 9,
-  padding: 12,
+  padding: "var(--space-3)",
   color: teal,
-  borderRadius: 12,
+  borderRadius: "var(--radius-lg)",
   border: `1px solid ${border}`,
   background: "#FFFEFA",
   boxShadow: "0 5px 20px rgba(0,0,0,.13)",
-  "@media (max-width: 600px)": {
+  "@media (max-width: 767px)": {
     top: 8,
     left: 8,
     width: "calc(100% - 16px)",
@@ -35,20 +35,20 @@ export const Input = styled.input({
   minWidth: 0,
   minHeight: 40,
   border: `1px solid ${border}`,
-  borderRadius: 9,
+  borderRadius: "var(--radius-md)",
   padding: "0 10px",
   color: teal,
   background: "white",
-  fontSize: 15,
+  fontSize: "var(--font-size-body)",
 });
 export const Button = styled.button({
   minHeight: 40,
-  padding: "0 12px",
+  padding: "0 var(--space-3)",
   border: 0,
-  borderRadius: 9,
+  borderRadius: "var(--radius-md)",
   background: teal,
-  color: "#FFFFFF",
-  fontSize: 15,
+  color: "var(--color-white)",
+  fontSize: "var(--font-size-body)",
   fontWeight: 600,
   cursor: "pointer",
   flexShrink: 0,
@@ -58,14 +58,14 @@ export const Button = styled.button({
 export const NearbyRow = styled.div({ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap" });
 export const NearbyButton = styled(Button)<{ $active?: boolean }>(({ $active }) => ({
   minHeight: 36,
-  padding: "0 8px",
+  padding: "0 var(--space-2)",
   color: teal,
   background: $active ? "#BCE8E1" : "#E8F3F1",
   fontWeight: $active ? 700 : 500,
 }));
 export const Status = styled.p<{ $error?: boolean }>(({ $error }) => ({
   margin: 0,
-  fontSize: 15,
+  fontSize: "var(--font-size-body)",
   lineHeight: 1.5,
   color: $error ? "#B54444" : "#526D70",
 }));
@@ -78,7 +78,7 @@ export const ResultList = styled.div({
 export const ResultItem = styled.div({
   display: "flex",
   alignItems: "center",
-  gap: 8,
+  gap: "var(--space-2)",
   padding: "9px 0",
   borderBottom: "1px solid #EDF2F2",
 });
@@ -91,7 +91,7 @@ export const PlaceButton = styled.button({
   color: teal,
   border: 0,
   cursor: "pointer",
-  fontSize: 15,
-  "& strong": { display: "block", fontSize: 15, lineHeight: 1.45 },
-  "& span": { display: "block", fontSize: 15, color: "#778D90", lineHeight: 1.4 },
+  fontSize: "var(--font-size-body)",
+  "& strong": { display: "block", fontSize: "var(--font-size-body)", lineHeight: 1.45 },
+  "& span": { display: "block", fontSize: "var(--font-size-body)", color: "#778D90", lineHeight: 1.4 },
 });

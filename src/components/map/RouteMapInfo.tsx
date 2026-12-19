@@ -133,7 +133,7 @@ export const durationLabel = (seconds?: number) => {
 // Preserve the existing call signature while using one color for every transport mode.
 export const routeColor = (mode?: TravelMode) => {
   void mode;
-  return "#0D5C52";
+  return "#00565B";
 };
 
 /** PC 경로선 호버 강조: 색상과 두께만 변경하고 실제 경로 데이터는 유지합니다. */

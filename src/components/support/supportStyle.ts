@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 
-const green = "var(--color-primary, #0b444e)";
+const green = "var(--color-primary, var(--color-primary))";
 const navy = "#172C40";
 const muted = "#75899C";
 const greenSoft = "#edf8f5";

@@ -34,6 +34,7 @@ import {
   Avatar,
   UserName,
   Navigation,
+  MenuIndicator,
   MenuButton,
   Footer,
   Divider,
@@ -186,6 +187,10 @@ export default function Sidebar({
     ? menuItems
     : menuItems.filter((item) => item.id === "support");
 
+  const activeMenuIndex = visibleMenuItems.findIndex(
+    (item) => item.id === activeMenu,
+  );
+
   const handleMenuClick = (id: MenuId): void => {
     if (onNavigate) {
       onNavigate(id);
@@ -267,6 +272,9 @@ export default function Sidebar({
       </UserSection>
 
       <Navigation aria-label="계정 메뉴">
+        {activeMenuIndex >= 0 && (
+          <MenuIndicator $index={activeMenuIndex} aria-hidden="true" />
+        )}
         {visibleMenuItems.map(({ id, label, icon: Icon, strokeWidth }) => (
           <MenuButton
             key={id}

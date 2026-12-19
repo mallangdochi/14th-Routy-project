@@ -10,8 +10,6 @@ export const Page = styled.div({
   color: "#172C40",
   font: "var(--font-body)",
   "--notification-sidebar-width": "var(--sidebar-width, 256px)",
-  "--notification-header-height": "64px",
-  "--notification-nav-height": "80px",
 });
 
 export const DesktopNavigation = styled.div({
@@ -131,7 +129,7 @@ export const Main = styled.main({
   },
 
   "& [role='tablist'] > [role='tab'][aria-selected='true']": {
-    color: "var(--color-primary, #0B444E)",
+    color: "var(--color-primary, var(--color-primary))",
     font: "var(--font-tab)",
   },
 
@@ -147,7 +145,7 @@ export const Main = styled.main({
     width: "var(--notification-indicator-width, 0px)",
     height: "3px",
     borderRadius: "3px 3px 0 0",
-    backgroundColor: "var(--color-primary, #0B444E)",
+    backgroundColor: "var(--color-primary, var(--color-primary))",
     transform: "translateX(var(--notification-indicator-left, 0px))",
     pointerEvents: "none",
     zIndex: 2,
@@ -193,7 +191,7 @@ export const Main = styled.main({
 
   "& p[aria-live='polite'] strong": {
     fontWeight: 700,
-    color: "var(--color-primary, #0B444E)",
+    color: "var(--color-primary, var(--color-primary))",
   },
 
   "& [role='group'][aria-label='초대 요청 처리 상태']": {
@@ -373,8 +371,8 @@ export const Main = styled.main({
 
   "@media (max-width: 767px)": {
     marginLeft: 0,
-    top: "var(--notification-header-height)",
-    bottom: "var(--notification-nav-height)",
+    top: "max(0px, calc(var(--mobile-header-height, 0px) - 24px))",
+    bottom: "var(--mobile-footer-height, 0px)",
     scrollbarGutter: "auto",
 
     "& > section": {

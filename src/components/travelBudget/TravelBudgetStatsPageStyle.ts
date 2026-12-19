@@ -16,7 +16,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
   background: "#fafaf8",
   color: "#0c1d4d",
   "& button:focus-visible, & input:focus-visible": {
-    outline: "2px solid #006e70",
+    outline: "2px solid var(--color-primary)",
     outlineOffset: 2,
   },
   "& .stats-sidebar": {
@@ -42,13 +42,12 @@ export const TravelBudgetStatsPageStyle = styled.div({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    margin: "0 0 16px",
+    margin: "0 0 var(--space-4)",
     minHeight: 38,
   },
   "& .stats-topline h1": {
     fontSize: 23,
     fontWeight: 800,
-    margin: 0,
   },
   "& .back-arrow": {
     position: "absolute",
@@ -57,21 +56,19 @@ export const TravelBudgetStatsPageStyle = styled.div({
     alignItems: "center",
     justifyContent: "center",
     padding: 6,
-    border: 0,
-    background: "transparent",
     color: "#122a62",
   },
   "& .trip-banner, & .stats-card": {
-    background: "#fff",
+    background: "var(--color-white)",
     border: "1px solid #edf0f5",
-    borderRadius: 14,
+    borderRadius: "var(--radius-lg)",
     boxShadow: "0 2px 17px #15385208",
   },
   "& .trip-banner": {
     display: "flex",
     alignItems: "center",
     gap: 18,
-    padding: 16,
+    padding: "var(--space-4)",
     marginBottom: 14,
     minWidth: 0,
   },
@@ -80,8 +77,8 @@ export const TravelBudgetStatsPageStyle = styled.div({
     height: 75,
     flexShrink: 0,
     objectFit: "cover",
-    borderRadius: 9,
-    background: "#eff3f6",
+    borderRadius: "var(--radius-md)",
+    background: "var(--color-surface-gray)",
   },
   "& .trip-cover-placeholder": {
     display: "grid",
@@ -91,7 +88,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
   "& .trip-details": {
     display: "flex",
     flexDirection: "column",
-    gap: 8,
+    gap: "var(--space-2)",
     minWidth: 0,
     flex: 1,
   },
@@ -102,7 +99,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     overflowWrap: "anywhere",
   },
   "& .trip-details span": {
-    fontSize: 15,
+    fontSize: "var(--font-size-body)",
     color: "#8092b9",
   },
   "& .back-budget": {
@@ -111,16 +108,15 @@ export const TravelBudgetStatsPageStyle = styled.div({
     justifyContent: "center",
     gap: 9,
     background: "#007b76",
-    color: "#fff",
-    border: 0,
-    padding: "12px 22px",
-    borderRadius: 9,
-    fontSize: 15,
+    color: "var(--color-white)",
+    padding: "var(--space-3) 22px",
+    borderRadius: "var(--radius-md)",
+    fontSize: "var(--font-size-body)",
     fontWeight: 750,
     whiteSpace: "nowrap",
   },
   "& .back-budget:hover": {
-    background: "#005e5c",
+    background: "var(--color-primary)",
   },
   "& .stats-layout": {
     display: "grid",
@@ -132,7 +128,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     display: "flex",
     flexDirection: "column",
     minWidth: 0,
-    gap: 12,
+    gap: "var(--space-3)",
   },
   "& .stats-card": {
     minWidth: 0,
@@ -141,10 +137,10 @@ export const TravelBudgetStatsPageStyle = styled.div({
   "& .stats-card h2": {
     display: "flex",
     alignItems: "center",
-    gap: 8,
+    gap: "var(--space-2)",
     margin: "0 0 18px",
     color: "#0a2856",
-    fontSize: 18,
+    fontSize: "var(--font-size-subtitle)",
     fontWeight: 800,
   },
   "& .stats-card h2 svg, & .teal-icon": {
@@ -159,7 +155,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
   },
   "& .total-card > strong": {
     display: "block",
-    marginTop: 20,
+    marginTop: "var(--space-5)",
     fontSize: "clamp(30px, 4vw, 54px)",
     letterSpacing: "-.045em",
     fontWeight: 850,
@@ -168,24 +164,21 @@ export const TravelBudgetStatsPageStyle = styled.div({
   "& .total-card > p": {
     margin: "7px 0 0",
     color: "#7890b3",
-    fontSize: 15,
+    fontSize: "var(--font-size-body)",
   },
   "& .card-heading": {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: 8,
+    gap: "var(--space-2)",
     marginBottom: 14,
     flexWrap: "wrap",
-  },
-  "& .card-heading h2": {
-    margin: 0,
   },
   "& .funds-numbers": {
     display: "grid",
     gridTemplateColumns: "1fr 1fr",
     gap: 15,
-    marginBottom: 12,
+    marginBottom: "var(--space-3)",
   },
   "& .funds-numbers > div": {
     display: "flex",
@@ -200,7 +193,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
   "& .funds-numbers span": {
     width: "100%",
     color: "#8799b9",
-    fontSize: 13,
+    fontSize: "var(--font-size-caption)",
     marginBottom: 2,
   },
   "& .funds-numbers strong": {
@@ -217,18 +210,18 @@ export const TravelBudgetStatsPageStyle = styled.div({
   },
   "& .funds-numbers small": {
     color: "#8699ba",
-    fontSize: 12,
+    fontSize: "var(--font-size-caption)",
   },
   "& .progress-track": {
     height: 12,
-    background: "#edf0f1",
-    borderRadius: 99,
+    background: "var(--color-surface-gray)",
+    borderRadius: "var(--radius-full)",
     overflow: "hidden",
   },
   "& .progress-track > div": {
     height: "100%",
     background: "linear-gradient(90deg,#17b69b,#00a68f)",
-    borderRadius: 99,
+    borderRadius: "var(--radius-full)",
     transition: "width .3s ease",
     transformOrigin: "left",
     animation: `${budgetBarX} 850ms cubic-bezier(0.22, 1, 0.36, 1) both`,
@@ -237,11 +230,11 @@ export const TravelBudgetStatsPageStyle = styled.div({
     display: "flex",
     justifyContent: "space-between",
     color: "#8095b6",
-    fontSize: 12,
+    fontSize: "var(--font-size-caption)",
     marginTop: 7,
   },
   "& .members-card": {
-    paddingBottom: 16,
+    paddingBottom: "var(--space-4)",
     flex: 1,
   },
   "& .categories-card": {
@@ -252,10 +245,10 @@ export const TravelBudgetStatsPageStyle = styled.div({
   "& .member-line": {
     display: "grid",
     gridTemplateColumns: "27px 70px minmax(40px,1fr) 92px 44px",
-    gap: 8,
+    gap: "var(--space-2)",
     alignItems: "center",
     margin: "10px 0",
-    fontSize: 12,
+    fontSize: "var(--font-size-caption)",
   },
   "& .member-line img": {
     width: 25,
@@ -267,43 +260,43 @@ export const TravelBudgetStatsPageStyle = styled.div({
     whiteSpace: "nowrap",
   },
   "& .member-line strong": {
-    fontSize: 12,
+    fontSize: "var(--font-size-caption)",
     textAlign: "right",
     whiteSpace: "nowrap",
   },
   "& .member-line small": {
     color: "#91a1bd",
     textAlign: "right",
-    fontSize: 11,
+    fontSize: "var(--font-size-caption)",
   },
   "& .mini-track": {
     height: 11,
-    borderRadius: 12,
-    background: "#ecf0f3",
+    borderRadius: "var(--radius-lg)",
+    background: "var(--color-surface-gray)",
     overflow: "hidden",
   },
   "& .mini-track > div": {
     height: "100%",
-    borderRadius: 12,
+    borderRadius: "var(--radius-lg)",
     transformOrigin: "left",
     animation: `${budgetBarX} 850ms cubic-bezier(0.22, 1, 0.36, 1) both`,
   },
   "& .settlement-note": {
     borderTop: "1px solid #edf1f4",
     marginTop: 15,
-    paddingTop: 12,
-    fontSize: 12,
+    paddingTop: "var(--space-3)",
+    fontSize: "var(--font-size-caption)",
   },
   "& .settlement-note > strong": {
     display: "block",
     marginBottom: 9,
-    color: "#006f6a",
+    color: "var(--color-primary-accent)",
   },
   "& .settlement-note > div": {
     display: "flex",
     justifyContent: "space-between",
-    gap: 8,
-    padding: "4px 0",
+    gap: "var(--space-2)",
+    padding: "var(--space-1) 0",
   },
   "& .settlement-note .receive": {
     color: "#008b7d",
@@ -315,9 +308,9 @@ export const TravelBudgetStatsPageStyle = styled.div({
   },
   "& .settlement-note small": {
     display: "block",
-    marginTop: 8,
+    marginTop: "var(--space-2)",
     color: "#8b9db5",
-    fontSize: 11,
+    fontSize: "var(--font-size-caption)",
   },
   "& .member-0": {
     background: "#4e9dfc",
@@ -330,22 +323,20 @@ export const TravelBudgetStatsPageStyle = styled.div({
   },
   "& .mode-switch": {
     display: "flex",
-    borderRadius: 8,
-    background: "#eff3f5",
+    borderRadius: "var(--radius-md)",
+    background: "var(--color-surface-gray)",
     padding: 3,
     gap: 2,
   },
   "& .mode-switch button": {
-    padding: "6px 12px",
-    fontSize: 12,
+    padding: "6px var(--space-3)",
+    fontSize: "var(--font-size-caption)",
     color: "#8091b2",
     fontWeight: 750,
-    border: 0,
-    background: "transparent",
-    borderRadius: 6,
+    borderRadius: "var(--radius-md)",
   },
   "& .mode-switch button.active": {
-    color: "#fff",
+    color: "var(--color-white)",
     background: "#00827c",
   },
   "& .category-inside": {
@@ -375,17 +366,17 @@ export const TravelBudgetStatsPageStyle = styled.div({
     justifyContent: "center",
     alignItems: "center",
     textAlign: "center",
-    background: "#fff",
-    padding: 4,
+    background: "var(--color-white)",
+    padding: "var(--space-1)",
     position: "relative",
   },
   "& .donut-hole span, & .donut-hole small": {
     color: "#8194b7",
-    fontSize: 11,
+    fontSize: "var(--font-size-caption)",
   },
   "& .donut-hole strong": {
     margin: "3px 0",
-    fontSize: 16,
+    fontSize: "var(--font-size-subtitle)",
     fontWeight: 850,
     whiteSpace: "nowrap",
   },
@@ -402,29 +393,29 @@ export const TravelBudgetStatsPageStyle = styled.div({
     gridTemplateColumns: "9px minmax(48px,1fr) auto auto",
     gap: 9,
     alignItems: "center",
-    fontSize: 12,
+    fontSize: "var(--font-size-caption)",
   },
   "& .legend-line i": {
     width: 9,
     height: 9,
-    borderRadius: 99,
+    borderRadius: "var(--radius-full)",
   },
   "& .legend-line span": {
     whiteSpace: "nowrap",
   },
   "& .legend-line strong": {
     whiteSpace: "nowrap",
-    fontSize: 12,
+    fontSize: "var(--font-size-caption)",
     textAlign: "right",
   },
   "& .legend-line small": {
     color: "#8ca2c0",
     textAlign: "right",
-    fontSize: 11,
+    fontSize: "var(--font-size-caption)",
   },
   "& .no-data": {
     color: "#98a7bc",
-    fontSize: 13,
+    fontSize: "var(--font-size-caption)",
   },
   "& .daily-card": {
     minHeight: 244,
@@ -440,24 +431,24 @@ export const TravelBudgetStatsPageStyle = styled.div({
   },
   "& .day-column": {
     minWidth: 80,
-    padding: "0 8px",
+    padding: "0 var(--space-2)",
     flex: 1,
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
     textAlign: "center",
-    gap: 4,
+    gap: "var(--space-1)",
     borderRight: "1px solid #e7edf2",
   },
   "& .day-column:last-child": {
     borderRight: "none",
   },
   "& .day-heading": {
-    fontSize: 13,
+    fontSize: "var(--font-size-caption)",
     fontWeight: 700,
   },
   "& .day-date": {
-    fontSize: 11,
+    fontSize: "var(--font-size-caption)",
     color: "#93a3bf",
   },
   "& .bar-space": {
@@ -467,65 +458,65 @@ export const TravelBudgetStatsPageStyle = styled.div({
     flexDirection: "column",
     justifyContent: "flex-end",
     height: 100,
-    padding: "0 4px",
+    padding: "0 var(--space-1)",
   },
   "& .daily-bar": {
     width: "100%",
     minHeight: 0,
     background: "linear-gradient(180deg,#50ceae,#45bea6)",
-    borderRadius: "7px 7px 3px 3px",
+    borderRadius: "var(--radius-md) var(--radius-md) var(--radius-sm) var(--radius-sm)",
     transformOrigin: "bottom",
     animation: `${budgetBarY} 850ms cubic-bezier(0.22, 1, 0.36, 1) both`,
   },
   "& .day-column strong": {
-    fontSize: 14,
+    fontSize: "var(--font-size-body)",
     whiteSpace: "nowrap",
   },
   "& .day-column small": {
     color: "#8da1c4",
-    fontSize: 11,
+    fontSize: "var(--font-size-caption)",
   },
   "& .highlights": {
     display: "grid",
     gridTemplateColumns: "repeat(3,minmax(0,1fr))",
-    marginTop: 12,
-    padding: "14px 8px",
+    marginTop: "var(--space-3)",
+    padding: "14px var(--space-2)",
   },
   "& .highlights > div": {
     minWidth: 0,
-    padding: "8px 20px",
+    padding: "var(--space-2) var(--space-5)",
     borderRight: "1px solid #dee6ee",
   },
   "& .highlights > div:last-child": { borderRight: "none" },
   "& .highlights h3": {
     display: "flex",
     alignItems: "center",
-    gap: 8,
-    fontSize: 14,
+    gap: "var(--space-2)",
+    fontSize: "var(--font-size-body)",
     fontWeight: 700,
     marginBottom: 13,
   },
   "& .highlights h3 svg": { flexShrink: 0, color: "#00897e" },
-  "& .highlights ul": { display: "flex", flexDirection: "column", gap: 8 },
+  "& .highlights ul": { display: "flex", flexDirection: "column", gap: "var(--space-2)" },
   "& .highlights li": {
     display: "flex",
     flexWrap: "wrap",
     alignItems: "baseline",
-    gap: "3px 8px",
+    gap: "3px var(--space-2)",
     position: "relative",
-    fontSize: 13,
+    fontSize: "var(--font-size-caption)",
   },
-  "& .highlights li > span": { color: "#718596", flexShrink: 0 },
+  "& .highlights li > span": { color: "var(--color-text-muted)", flexShrink: 0 },
   "& .highlights strong": {
-    fontSize: 16,
+    fontSize: "var(--font-size-subtitle)",
     fontWeight: 800,
     overflowWrap: "anywhere",
   },
   "& .stats-data-note": {
     color: "#8b9ab2",
-    fontSize: 11,
+    fontSize: "var(--font-size-caption)",
     lineHeight: 1.6,
-    padding: "10px 4px",
+    padding: "10px var(--space-1)",
   },
   "& .stats-summary-row": {
     display: "grid",
@@ -558,41 +549,41 @@ export const TravelBudgetStatsPageStyle = styled.div({
       },
     },
   },
-  "@media (max-width: 1023px)": {
+  "@media (max-width: 1199px)": {
     "& .stats-main": {
-      padding: "18px 16px 34px",
+      padding: "18px var(--space-4) 34px",
     },
     "& .trip-details strong": {
-      fontSize: 18,
+      fontSize: "var(--font-size-subtitle)",
     },
     "& .stats-card": {
       padding: 14,
     },
     "& .category-inside": {
-      gap: 8,
+      gap: "var(--space-2)",
     },
     "& .legend-line": {
       gridTemplateColumns: "7px minmax(38px,1fr) auto",
-      gap: 4,
+      gap: "var(--space-1)",
     },
     "& .legend-line small": {
       display: "none",
     },
     "& .donut-hole strong": {
-      fontSize: 11,
+      fontSize: "var(--font-size-caption)",
     },
     "& .funds-numbers strong": {
-      fontSize: 17,
+      fontSize: "var(--font-size-subtitle)",
     },
     "& .member-line": {
       gridTemplateColumns: "24px 70px minmax(25px, 1fr) 70px",
-      gap: 4,
+      gap: "var(--space-1)",
     },
     "& .member-line small": {
       display: "none",
     },
     "& .highlights strong": {
-      fontSize: 14,
+      fontSize: "var(--font-size-body)",
     },
   },
   "@media (max-width: 767px)": {
@@ -621,25 +612,25 @@ export const TravelBudgetStatsPageStyle = styled.div({
       marginBottom: 9,
     },
     "& .stats-topline h1": {
-      fontSize: 17,
+      fontSize: "var(--font-size-subtitle)",
     },
     "& .trip-banner": {
       display: "grid",
       gridTemplateColumns: "85px minmax(0,1fr)",
-      gap: "12px 13px",
+      gap: "var(--space-3) 13px",
       padding: 11,
-      marginBottom: 12,
-      borderRadius: 11,
+      marginBottom: "var(--space-3)",
+      borderRadius: "var(--radius-lg)",
     },
     "& .trip-cover": {
       width: 85,
       height: 77,
     },
     "& .trip-details strong": {
-      fontSize: 16,
+      fontSize: "var(--font-size-subtitle)",
     },
     "& .trip-details span": {
-      fontSize: 11,
+      fontSize: "var(--font-size-caption)",
       whiteSpace: "normal",
       lineHeight: 1.4,
     },
@@ -647,13 +638,13 @@ export const TravelBudgetStatsPageStyle = styled.div({
       gridColumn: "1 / -1",
       width: "100%",
       minHeight: 43,
-      fontSize: 13,
-      padding: "9px 12px",
+      fontSize: "var(--font-size-caption)",
+      padding: "9px var(--space-3)",
     },
     "& .stats-layout": {
       display: "flex",
       flexDirection: "column",
-      gap: 12,
+      gap: "var(--space-3)",
     },
     "& .stats-left, & .stats-right": {
       display: "contents",
@@ -672,23 +663,23 @@ export const TravelBudgetStatsPageStyle = styled.div({
       order: 4,
     },
     "& .daily-card": {
-      marginTop: 12,
+      marginTop: "var(--space-3)",
     },
     "& .stats-card": {
       width: "100%",
-      borderRadius: 10,
+      borderRadius: "var(--radius-md)",
       padding: 13,
     },
     "& .stats-card h2": {
-      fontSize: 14,
-      marginBottom: 12,
+      fontSize: "var(--font-size-body)",
+      marginBottom: "var(--space-3)",
     },
     "& .total-card > strong": {
       marginTop: 3,
       fontSize: 30,
     },
     "& .total-card > p": {
-      fontSize: 12,
+      fontSize: "var(--font-size-caption)",
     },
     "& .category-inside": {
       gap: 10,
@@ -697,7 +688,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
       width: "min(70%, 200px)",
     },
     "& .donut-hole strong": {
-      fontSize: 12,
+      fontSize: "var(--font-size-caption)",
     },
     "& .donut-hole span, & .donut-hole small": {
       fontSize: 9,
@@ -714,14 +705,14 @@ export const TravelBudgetStatsPageStyle = styled.div({
       marginBottom: 11,
     },
     "& .funds-numbers strong": {
-      fontSize: 17,
+      fontSize: "var(--font-size-subtitle)",
     },
     "& .funds-numbers small": {
       fontSize: 10,
     },
     "& .member-line": {
       gridTemplateColumns: "25px 70px minmax(12px, 1fr) 75px 35px",
-      gap: 4,
+      gap: "var(--space-1)",
       fontSize: 10,
     },
     "& .member-line strong": {
@@ -734,7 +725,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
       minWidth: 68,
     },
     "& .day-column strong": {
-      fontSize: 11,
+      fontSize: "var(--font-size-caption)",
     },
     "& .highlights": {
       display: "flex",
@@ -744,7 +735,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
       marginTop: 11,
     },
     "& .highlights > div": {
-      padding: "11px 12px",
+      padding: "11px var(--space-3)",
       borderRight: 0,
       borderBottom: "1px solid #e8eef2",
     },
@@ -752,11 +743,11 @@ export const TravelBudgetStatsPageStyle = styled.div({
       borderBottom: 0,
     },
     "& .highlights strong": {
-      fontSize: 14,
+      fontSize: "var(--font-size-body)",
     },
     "& .stats-summary-row": {
       gridTemplateColumns: "minmax(0,1fr)",
-      gap: 12,
+      gap: "var(--space-3)",
     },
   },
 });

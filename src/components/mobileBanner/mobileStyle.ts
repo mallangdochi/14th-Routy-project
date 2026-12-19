@@ -197,7 +197,7 @@ export const NavStyle = styled.nav({
     maxWidth: "calc(100% - 16px)",
     padding: "11px 14px",
     borderRadius: 14,
-    backgroundColor: "#0D3E41",
+    backgroundColor: "var(--color-primary)",
     color: "#FFFFFF",
     boxShadow: "0 4px 16px rgba(13, 62, 65, 0.16)",
     fontSize: 14,
@@ -215,7 +215,7 @@ export const NavStyle = styled.nav({
       height: 0,
       borderLeft: "7px solid transparent",
       borderRight: "7px solid transparent",
-      borderTop: "8px solid #0D3E41",
+      borderTop: "8px solid var(--color-primary)",
     },
 
     '&[data-target="trip"]': {
@@ -375,7 +375,7 @@ export const LinkStyle = styled(Link)({
   transition: "color 0.15s ease, font-weight 0.15s ease",
 
   "&:active, &.is-selected": {
-    color: "#014D52",
+    color: "var(--color-primary)",
     fontWeight: 600,
   },
 });
@@ -387,7 +387,7 @@ export const MobileProfile = styled.div({
   alignItems: "center",
 
   padding: 8,
-  backgroundColor: "#005358",
+  backgroundColor: "var(--color-primary)",
 
   width: 45,
   aspectRatio: "1/1",
@@ -431,7 +431,7 @@ export const UpdateButton = styled.button({
     "background-color 0.15s ease, color 0.15s ease, font-weight 0.15s ease",
 
   "&:active": {
-    color: "#014D52",
+    color: "var(--color-primary)",
     fontWeight: 600,
   },
 });

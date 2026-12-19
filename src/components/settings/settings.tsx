@@ -182,6 +182,11 @@ export default function Settings({
     }
   };
 
+  const handleLocationDisallow = () => {
+    setBooleanSetting("locationServiceAllowed", false);
+    setLocationMessage("위치서비스를 끄려면 설정을 저장해 주세요.");
+  };
+
   const requestBrowserNotifications = async () => {
     if (requestingPermission || checkingPush) return;
     if (pushConnected) {
@@ -404,7 +409,20 @@ export default function Settings({
                 현재 위치를 이용한 장소 추천을 허용할까요?
               </S.SettingDescription>
             </S.SettingText>
-            <S.ChoiceGroup role="group" aria-label="위치서비스">
+            <S.ServiceToggleButton
+              type="button"
+              role="switch"
+              aria-label="위치서비스"
+              aria-checked={draft.locationServiceAllowed}
+              $checked={draft.locationServiceAllowed}
+              disabled={locating}
+              onClick={
+                draft.locationServiceAllowed
+                  ? handleLocationDisallow
+                  : () => void handleLocationAllow()
+              }
+            />
+            <S.ServiceChoiceGroup role="group" aria-label="위치서비스">
               <S.ChoiceButton
                 type="button"
                 $selected={draft.locationServiceAllowed}
@@ -419,16 +437,11 @@ export default function Settings({
                 $selected={!draft.locationServiceAllowed}
                 aria-pressed={!draft.locationServiceAllowed}
                 disabled={locating}
-                onClick={() => {
-                  setBooleanSetting("locationServiceAllowed", false);
-                  setLocationMessage(
-                    "위치서비스를 끄려면 설정을 저장해 주세요.",
-                  );
-                }}
+                onClick={handleLocationDisallow}
               >
                 허용 안 함
               </S.ChoiceButton>
-            </S.ChoiceGroup>
+            </S.ServiceChoiceGroup>
           </S.SettingRow>
           {locating && (
             <S.Feedback role="status">현재 위치 확인 중...</S.Feedback>
@@ -449,7 +462,17 @@ export default function Settings({
                 이벤트와 혜택 소식 수신에 동의할까요?
               </S.SettingDescription>
             </S.SettingText>
-            <S.ChoiceGroup role="group" aria-label="마케팅 수신">
+            <S.ServiceToggleButton
+              type="button"
+              role="switch"
+              aria-label="마케팅 수신"
+              aria-checked={draft.marketingAllowed}
+              $checked={draft.marketingAllowed}
+              onClick={() =>
+                setBooleanSetting("marketingAllowed", !draft.marketingAllowed)
+              }
+            />
+            <S.ServiceChoiceGroup role="group" aria-label="마케팅 수신">
               <S.ChoiceButton
                 type="button"
                 $selected={draft.marketingAllowed}
@@ -466,7 +489,7 @@ export default function Settings({
               >
                 허용 안 함
               </S.ChoiceButton>
-            </S.ChoiceGroup>
+            </S.ServiceChoiceGroup>
           </S.SettingRow>
         </S.SettingsCard>
 
