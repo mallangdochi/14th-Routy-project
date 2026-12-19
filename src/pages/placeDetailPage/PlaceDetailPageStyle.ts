@@ -864,7 +864,8 @@ export const PlaceDetailPageStyle = styled.div({
       display: "block",
     },
     "& .detail-inner": {
-      padding: "72px 16px 135px",
+      padding:
+        "var(--mobile-header-height, 0px) 16px var(--mobile-footer-height, 0px)",
     },
     "& .breadcrumb": {
       gap: "6px",
@@ -879,6 +880,7 @@ export const PlaceDetailPageStyle = styled.div({
       minHeight: 0,
       padding: 0,
       borderRadius: "9px",
+      marginTop: 8,
     },
     "& .hero-image-card img": {
       height: "auto",

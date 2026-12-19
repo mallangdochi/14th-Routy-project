@@ -25,7 +25,7 @@ export const BadgeNum = styled.span<{
   height: $placement === "header" ? 18 : 21,
   paddingInline: 5,
   borderRadius: 999,
-  backgroundColor: "var(--color-primary)",
+  backgroundColor: "#0D3E41",
   color: "#FFFFFF",
   fontSize: 11,
   fontWeight: 700,
@@ -42,7 +42,7 @@ export const BadgeNum = styled.span<{
 
 export const BreadcrumbRow = styled.div({
   marginBottom: 24,
-  "@media (max-width: 767px)": { display: "none" },
+  "@media (max-width: 767px)": { display: "none !important" },
 });
 export const Title = styled.h1({
   fontSize: 36,
@@ -95,7 +95,7 @@ export const Indicator = styled.span({
   width: "calc(100% / 4)",
   height: 3,
   borderRadius: "3px 3px 0 0",
-  backgroundColor: "var(--color-primary)",
+  backgroundColor: "#00565B",
   pointerEvents: "none",
 });
 export const Panel = styled.div({
@@ -243,19 +243,19 @@ export const ActionButton = styled.button({
   fontSize: 14,
   fontWeight: 600,
   border: "1px solid #D5DEE1",
-  color: "var(--color-primary)",
+  color: "#005259",
   backgroundColor: "#FFFFFF",
   '&[data-primary="true"]': {
     color: "#FFFFFF",
-    backgroundColor: "var(--color-primary)",
-    borderColor: "var(--color-primary)",
+    backgroundColor: "#00565B",
+    borderColor: "#00565B",
   },
   "&:disabled": { opacity: 0.5 },
   "&:focus-visible": { outline: "2px solid #527F79", outlineOffset: 3 },
   "@media (hover: hover) and (pointer: fine)": {
     "&:hover:not(:disabled)": { backgroundColor: "#ECF8F5" },
     '&[data-primary="true"]:hover:not(:disabled)': {
-      backgroundColor: "var(--color-primary)",
+      backgroundColor: "#0D3E41",
     },
   },
 });
@@ -350,7 +350,7 @@ export const SwipeDelete = styled.button({
   gap: 4,
   fontSize: 12,
   backgroundColor: "#EB654B",
-  "&:focus-visible": { outline: "2px solid var(--color-primary)", outlineOffset: -5 },
+  "&:focus-visible": { outline: "2px solid #0D3E41", outlineOffset: -5 },
 });
 export const DesktopDelete = styled.button({
   // position: "absolute",
@@ -494,7 +494,7 @@ export const StatusOption = styled.button({
   },
 });
 export const EventIcon = styled(Avatar)({
-  color: "var(--color-primary)",
+  color: "#00565B",
   backgroundColor: "#E0F6EE",
   '&[data-start="true"]': { color: "#EB654B", backgroundColor: "#FFE9E2" },
 });

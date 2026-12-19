@@ -57,7 +57,32 @@ export const SavedPageStyle = styled(SearchS.Page)({
 
   "@media (max-width: 767px)": {
     "& .page-sidebar": { display: "none" },
-    "& .page-content": { width: "100%", height: "100dvh" },
+    "& .page-content": {
+      width: "100%",
+      height: "100dvh",
+
+      // 여백은 콘텐츠 내부 padding 대신 스크롤 영역의 실제 flex 항목으로 확보합니다.
+      "&::before, &::after": {
+        content: '""',
+        display: "block",
+        flexShrink: 0,
+        pointerEvents: "none",
+      },
+      "&::before": {
+        flex: "0 0 var(--mobile-header-height, 0px)",
+      },
+      "&::after": {
+        flex: "0 0 var(--mobile-footer-height, 0px)",
+      },
+      "& > .saved-page-inner": {
+        boxSizing: "border-box",
+        flex: "1 0 auto",
+        minHeight:
+          "max(0px, calc(100% - var(--mobile-header-height, 0px) - var(--mobile-footer-height, 0px)))",
+        // SearchS.Container에서 상속된 배너 보정용 padding과 중복되지 않도록 제거.
+        padding: "0 var(--page-padding, 16px)",
+      },
+    },
     "& .page-mobile-header": {
       display: "block",
       position: "absolute",

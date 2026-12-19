@@ -10,8 +10,6 @@ export const Page = styled.div({
   color: "#172C40",
   font: "var(--font-body)",
   "--notification-sidebar-width": "var(--sidebar-width, 256px)",
-  "--notification-header-height": "64px",
-  "--notification-nav-height": "80px",
 });
 
 export const DesktopNavigation = styled.div({
@@ -373,8 +371,8 @@ export const Main = styled.main({
 
   "@media (max-width: 767px)": {
     marginLeft: 0,
-    top: "var(--notification-header-height)",
-    bottom: "var(--notification-nav-height)",
+    top: "max(0px, calc(var(--mobile-header-height, 0px) - 24px))",
+    bottom: "var(--mobile-footer-height, 0px)",
     scrollbarGutter: "auto",
 
     "& > section": {

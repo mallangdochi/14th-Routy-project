@@ -17,8 +17,6 @@ export const MyTripsPageStyle = styled.div(
     "--trips-empty-max-width": "460px",
     "--trips-card-min-height": "250px",
     "--trips-mobile-create-min-height": "180px",
-    "--trips-mobile-header-offset": "80px",
-    "--trips-mobile-footer-offset": "84px",
 
     display: "flex",
     alignItems: "stretch",
@@ -604,13 +602,13 @@ export const MyTripsPageStyle = styled.div(
 
       "& .trips-page-inner": {
         padding:
-          "var(--trips-mobile-header-offset) var(--page-padding, 16px) calc(var(--trips-mobile-footer-offset) + env(safe-area-inset-bottom))",
+          "var(--mobile-header-height, 0px) var(--page-padding, 16px) var(--mobile-footer-height, 0px)",
       },
 
       // 모바일 하단 고정 내비게이션 높이를 제외한 영역을 중앙 정렬 기준으로 사용합니다.
       '& .page-content[data-filtered-empty="true"] .trips-page-inner': {
         paddingBottom:
-          "calc(var(--trips-mobile-footer-offset) + env(safe-area-inset-bottom))",
+          "var(--mobile-footer-height, 0px)",
       },
 
       "& .trips-header": {

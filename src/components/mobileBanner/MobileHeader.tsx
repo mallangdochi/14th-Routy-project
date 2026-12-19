@@ -2,13 +2,15 @@ import NotificationBadge from "../notification/NotificationBadge";
 import { usePendingNotificationCount } from "../notification/notificationCountStore";
 import { Link } from "react-router";
 import { HeaderStyle } from "./mobileStyle";
+import { useBannerHeight } from "./useBannerHeight";
 import { useAuth } from "../../contexts/AuthContext";
 
 export default function MobileHeader() {
+  const headerRef = useBannerHeight("top");
   const { user } = useAuth();
   const notificationCount = usePendingNotificationCount(user?.id);
   return (
-    <HeaderStyle>
+    <HeaderStyle ref={headerRef}>
       <Link to="/" className="logo-wrapper" aria-label="Routy 홈">
         <svg
           width="100%"

@@ -1,5 +1,26 @@
 import styled from "@emotion/styled";
 
+const MOBILE_BUTTON_SIZE = 44;
+const MOBILE_BUTTON_GAP = 6;
+const MOBILE_BUTTON_SPACE = MOBILE_BUTTON_SIZE + MOBILE_BUTTON_GAP * 2;
+
+// 모바일에서 버튼이 표시될 때만 실제 스크롤 영역의 끝에 렌더링합니다.
+export const FloatingSpace = styled.div({
+  display: "none",
+
+  "@media (max-width: 767px)": {
+    display: "block",
+    boxSizing: "border-box",
+    width: "100%",
+    height: MOBILE_BUTTON_SPACE,
+    minHeight: MOBILE_BUTTON_SPACE,
+    flex: `0 0 ${MOBILE_BUTTON_SPACE}px`,
+    gridColumn: "1 / -1",
+    overflowAnchor: "none",
+    pointerEvents: "none",
+  },
+});
+
 export const FloatingButton = styled("button", {
   shouldForwardProp: (prop) => prop !== "visible",
 })<{ visible: boolean }>(({ visible }) => ({
@@ -50,25 +71,8 @@ export const FloatingButton = styled("button", {
 
   "@media (max-width: 767px)": {
     right: 16,
-    bottom: "calc(80px + env(safe-area-inset-bottom))",
-    width: 44,
-    height: 44,
-    translate: "0 calc(-1 * var(--scroll-top-offset, 0px))",
-
-    "&[data-returning]": {
-      transition: [
-        "opacity 320ms ease",
-        "visibility 320ms ease",
-        "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
-        "background-color 320ms ease",
-        "translate 320ms cubic-bezier(0.22, 1, 0.36, 1)",
-      ].join(", "),
-    },
-
-    "@media (prefers-reduced-motion: reduce)": {
-      "&[data-returning]": {
-        transitionProperty: "opacity, visibility, transform, background-color",
-      },
-    },
+    bottom: `max(calc(16px + env(safe-area-inset-bottom, 0px)), calc(var(--mobile-footer-height, 0px) + ${MOBILE_BUTTON_GAP}px))`,
+    width: MOBILE_BUTTON_SIZE,
+    height: MOBILE_BUTTON_SIZE,
   },
 }));
