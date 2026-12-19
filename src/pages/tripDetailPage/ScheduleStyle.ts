@@ -814,9 +814,6 @@ export const ScheduleHeading = styled.div({
 
   "@media (max-width: 1199px)": {
     gap: "13px",
-    "@media (min-width: 768px)": {
-      "&& button": { fontSize: "var(--font-size-subtitle)" },
-    },
   },
 
   "@media (max-width: 767px)": {
@@ -3015,30 +3012,12 @@ export const BatchActions = styled.div({
   flexWrap: "wrap",
   "& > .add-place-action": { order: -1 },
 
+  // 태블릿도 데스크탑과 같은 한 줄 배치
   "@media (max-width: 1199px)": {
-    display: "grid",
-    gridTemplateColumns: "repeat(3, minmax(64px, 1fr))",
-    width: "max-content",
-    maxWidth: "100%",
-    minWidth: 0,
-    alignItems: "stretch",
-    gap: "10px",
-
-    "& > .add-place-action": {
-      order: 0,
-      gridColumn: "1 / -1",
-      gridRow: "2",
-      width: "100%",
-    },
-    "& > :not(.add-place-action)": {
-      gridRow: "1",
-      minWidth: 0,
-    },
+    flexWrap: "nowrap",
+    gap: "var(--space-2)",
+    "& > *": { flexShrink: 0 },
     "& > div": { padding: 0 },
-    "&& .sort-trigger": {
-      width: "100%",
-      height: "100%",
-    },
   },
 });
 
@@ -3054,7 +3033,8 @@ export const BatchButton = styled.button<{ $danger?: boolean }>(
     backgroundColor: "var(--color-white)",
     border: `1px solid ${$danger ? "#E78686" : "#00858A"}`,
     color: $danger ? "#D94E4E" : "#007A80",
-    fontSize: "var(--font-size-subtitle)",
+    fontSize: "var(--font-size-body)",
+    whiteSpace: "nowrap",
     fontWeight: 600,
     "&:disabled": { opacity: 0.4, cursor: "default" },
     "&:focus-visible": { outline: "3px solid #9ACAC5", outlineOffset: "2px" },
@@ -3077,8 +3057,9 @@ export const BatchMoveDropdown = styled.div({
     border: "1px solid #00858A",
     borderRadius: "var(--radius-md)",
     color: "#007A80",
-    fontSize: "var(--font-size-subtitle)",
+    fontSize: "var(--font-size-body)",
     fontWeight: 600,
+    whiteSpace: "nowrap",
     gap: 0,
   },
   "& .sort-trigger:disabled": { opacity: 0.4 },
