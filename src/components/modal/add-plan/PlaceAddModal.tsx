@@ -33,6 +33,7 @@ import {
 import * as S from "./placeAddModalStyle";
 import Dropdown from "../../dropdown/Dropdown";
 import { useSavedPlaces } from "../../../contexts/SavedPlacesContext";
+import { useTourPhoto } from "../../../api/useTourPhoto";
 // 프로젝트의 기존 TimePicker 경로에 맞춰 이 import만 조정하세요.
 // import TimePicker from "../../pickers/TimePicker";
 
@@ -1278,24 +1279,44 @@ function PlaceAddModalContent({
 }
 
 function PlaceImage({ place }: { place: Place }) {
-  const [failedSource, setFailedSource] = useState<string | undefined>();
   const mobile = useSyncExternalStore(subscribeMobile, getMobile, () => false);
+  const [imageNode, setImageNode] = useState<HTMLImageElement | null>(null);
+  const photo = useTourPhoto(
+    mobile
+      ? null
+      : {
+          name: place.name,
+          address: place.address,
+          category: place.category,
+          lat: place.lat,
+          lng: place.lng,
+          fallback: place.image,
+        },
+    { lazy: true, target: imageNode },
+  );
+  const image = photo.image;
 
-  // 모바일에서는 이미지 영역 자체를 렌더링하지 않습니다.
+  // 기존 모바일에서는 이미지 영역을 표시하지 않는 정책을 유지합니다.
   if (mobile) return null;
 
   return (
-    <div className="place-image">
-      {place.image && failedSource !== place.image ? (
-        <img
-          src={place.image}
-          alt=""
-          loading="lazy"
-          onError={() => setFailedSource(place.image)}
-        />
-      ) : (
-        <ImageOff size={24} aria-hidden="true" />
-      )}
+    <div className="place-image" style={{ position: "relative" }}>
+      {/* 사진이 없어도 관찰 대상은 유지해야 스크롤 시 공통 API가 조회됩니다. */}
+      <img
+        ref={setImageNode}
+        src={image ?? undefined}
+        alt=""
+        loading="lazy"
+        onError={() => {
+          if (image) photo.onError(image);
+        }}
+        style={
+          image
+            ? undefined
+            : { position: "absolute", inset: 0, width: "100%", visibility: "hidden" }
+        }
+      />
+      {!image && <ImageOff size={24} aria-hidden="true" />}
     </div>
   );
 }

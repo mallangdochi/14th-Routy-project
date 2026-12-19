@@ -1,4 +1,5 @@
 import { loadKakaoMaps } from "./kakaoSdk";
+import { REGIONS, type TravelRegion } from "../../data/regions";
 import fallbackImage from "../../assets/where.webp";
 
 /**
@@ -131,26 +132,86 @@ function parseRequest(args: unknown[]): ModalSearchRequest {
   return request;
 }
 
+// 지역 선택 데이터의 공식 명칭과 카카오 주소의 축약 명칭을 함께 비교합니다.
+const REGION_ENDING = /(특별자치도|특별자치시|광역시|특별시|자치도|자치시|도|시|군|구)$/;
+const regionKey = (value: string) =>
+  value.trim().replace(/\s+/g, "").toLowerCase();
+const regionPart = (value: string) =>
+  regionKey(value.replace(REGION_ENDING, ""));
+
+function findRegion(region: string): TravelRegion | undefined {
+  const key = regionKey(region);
+  const aliases = (item: TravelRegion) => [item.name, ...(item.keywords ?? [])];
+  const exact = REGIONS.find((item) =>
+    item.id === region || aliases(item).some((name) => regionKey(name) === key),
+  );
+  if (exact) return exact;
+
+  const shortened = (name: string) =>
+    name.trim().split(/\s+/).map(regionPart).join("");
+  const matches = REGIONS.filter((item) =>
+    aliases(item).some((name) => shortened(name) === shortened(region)) ||
+    (item.id.includes("-") &&
+      regionPart(item.name.split(" ").at(-1) ?? "") === regionPart(region)),
+  );
+  // 중구처럼 여러 시·도에 존재하는 지역을 임의로 하나 선택하지 않습니다.
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
+function matchesKnownRegion(address: string, region: TravelRegion): boolean {
+  if (region.memberRegionIds?.length) {
+    if (region.id === "jeonnamgwangju" &&
+      address.trim().split(/\s+/)[0] === "전남광주통합특별시") return true;
+    return REGIONS.some((member) =>
+      region.memberRegionIds?.includes(member.id) &&
+      matchesKnownRegion(address, member),
+    );
+  }
+
+  const rootId = region.id.split("-")[0];
+  const root = REGIONS.find((item) => item.id === rootId) ?? region;
+  const rootNames = [root.name, ...(root.keywords ?? [])].map(regionPart);
+  const [first = "", ...rest] = address.trim().split(/\s+/);
+  const area = region.name.split(" ").at(-1) ?? "";
+  const matchesArea = (word: string) =>
+    Boolean(word) && (regionPart(word) === regionPart(area) || word.startsWith(area));
+
+  if (first === "전남광주통합특별시") {
+    const combined = REGIONS.find((item) => item.id === "jeonnamgwangju");
+    if (!combined?.memberRegionIds?.includes(rootId)) return false;
+    const explicitRoot = rootNames.includes(regionPart(rest[0] ?? ""));
+    if (explicitRoot) return region.id === rootId || matchesArea(rest[1] ?? "");
+    return REGIONS.some((child) =>
+      child.id.startsWith(rootId + "-") &&
+      (region.id === rootId || child.id === region.id) &&
+      regionPart(child.name.split(" ").at(-1) ?? "") === regionPart(rest[0] ?? ""),
+    );
+  }
+
+  if (!rootNames.includes(regionPart(first))) return false;
+  if (region.id === rootId) return true;
+  // 송도·영종·청라처럼 시·군·구가 아닌 기존 지역은 하위 주소도 확인합니다.
+  return /(?:시|군|구)$/.test(area)
+    ? matchesArea(rest[0] ?? "")
+    : rest.some(matchesArea);
+}
+
 function matchesRegion(item: KakaoItem, region: string) {
-  if (!region) return true;
-  const address =
-    `${item.road_address_name || ""} ${item.address_name || ""}`.replace(
-      /\s+/g,
-      " ",
-    );
+  if (!region.trim()) return true;
+  const addresses = [item.road_address_name || "", item.address_name || ""];
+  const selected = findRegion(region);
+  if (selected) {
+    return addresses.some((address) => matchesKnownRegion(address, selected));
+  }
+
+  // 지역 목록에 없는 기존 여행 지역에는 이전 비교 방식을 유지합니다.
   const normalized = (value: string) =>
-    value
-      .replace(
-        /특별자치도|특별자치시|광역시|특별시|자치도|자치시|도|시|군|구/g,
-        "",
-      )
+    value.replace(/특별자치도|특별자치시|광역시|특별시|자치도|자치시|도|시|군|구/g, "")
       .replace(/\s+/g, "");
-  const parts = region.trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2)
-    return parts.every((part) =>
-      normalized(address).includes(normalized(part)),
-    );
-  return normalized(address).includes(normalized(region));
+  const parts = region.trim().split(/\s+/).map(normalized).filter(Boolean);
+  return addresses.some((address) =>
+    parts.length > 0 && parts.every((part) => normalized(address).includes(part)),
+  );
 }
 
 function keywordSearch(

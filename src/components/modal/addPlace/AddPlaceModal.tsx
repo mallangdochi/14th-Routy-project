@@ -7,6 +7,7 @@ import { getMyTrips, type SavedTrip } from "../../../api/trips";
 import { getTripDays } from "../../../api/tripDays";
 import { getTripPlaces, appendTripPlaces, type TripPlacesResult, type StoredStop } from "../../../api/tripPlaces";
 import defaultTripImage from "../../../assets/where.webp";
+import { useTourPhoto } from "../../../api/useTourPhoto";
 
 type TripStatus = "PLANNING" | "IN_PROGRESS" | "COMPLETED";
 type Trip = SavedTrip & { title: string; image: string; status: TripStatus };
@@ -75,6 +76,39 @@ function getScheduleCategory(value: string): StoredStop["category"] {
   return "관광지";
 }
 
+// 이미지 조회에만 사용하는 분류입니다. 일정 저장용 category는 변경하지 않습니다.
+function getPlacePhotoCategory(place: AddPlaceTarget): string {
+  const categoryPath = place.categoryPath ?? "";
+  const touristPath = /(?:^|>)\s*(?:관광\s*,\s*명소|관광명소|관광지|테마거리|카페거리|음식문화거리|도보여행|문화유적|유적지)\s*(?:>|$)/u;
+  if (touristPath.test(categoryPath) || touristPath.test(place.category)) return "관광";
+  if (/카페|커피|찻집|cafe/i.test(place.category)) return "카페";
+  if (/숙소|숙박|호텔|펜션|모텔|accommodation/i.test(place.category)) return "숙소";
+  if (/맛집|음식점|식당|restaurant/i.test(place.category)) return "음식점";
+  if (/카페|커피|찻집/.test(categoryPath)) return "카페";
+  if (/숙소|숙박|호텔|펜션|모텔/.test(categoryPath)) return "숙소";
+  if (/맛집|음식점|식당/.test(categoryPath)) return "음식점";
+  return place.category;
+}
+
+/** 내 여행 메인 카드와 동일하게 지역명으로 대표 사진을 조회합니다. */
+function TripCoverImage({ trip }: { trip: Trip }) {
+  const [imageNode, setImageNode] = useState<HTMLImageElement | null>(null);
+  const region = trip.region.trim();
+  const photo = useTourPhoto(
+    region ? { name: region, kind: "region", fallback: trip.image || defaultTripImage } : null,
+    { lazy: true, target: imageNode },
+  );
+  return (
+    <img
+      ref={setImageNode}
+      src={photo.image ?? defaultTripImage}
+      alt=""
+      loading="lazy"
+      onError={() => photo.onError()}
+    />
+  );
+}
+
 function toTripDays(tripId: string, dates: string[], schedule: TripPlacesResult): TripDay[] {
   return [...dates].sort().map((date, index) => ({
     id: `${tripId}:${date}`, tripId, day: index + 1, date,
@@ -97,6 +131,15 @@ export default function AddPlaceModal(props: AddPlaceModalProps) {
 
 function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
   const navigate = useNavigate();
+  // 카카오 검색에서 전달된 이름·주소·좌표로 공통 장소 사진을 조회합니다.
+  const placePhoto = useTourPhoto({
+    name: place.name,
+    address: place.address,
+    category: getPlacePhotoCategory(place),
+    lat: place.lat,
+    lng: place.lng,
+    fallback: place.image || defaultTripImage,
+  });
   const titleId = useId();
   const descriptionId = useId();
   const radioName = useId();
@@ -414,7 +457,11 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
         </header>
 
         <section className="place-summary" aria-label="추가할 장소">
-          <img src={place.image || defaultTripImage} alt="" />
+          <img
+            src={placePhoto.image ?? defaultTripImage}
+            alt=""
+            onError={() => placePhoto.onError()}
+          />
 
           <div className="place-info">
             <h3>{place.name}</h3>
@@ -468,7 +515,7 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
                     onChange={() => { setSelectedTripId(trip.id); setDays([]); setSelectedDayId(""); setDayError(""); }}
                   />
 
-                  <img src={trip.image} alt="" />
+                  <TripCoverImage trip={trip} />
 
                   <span className="trip-info">
                     <strong>{trip.title}</strong>
