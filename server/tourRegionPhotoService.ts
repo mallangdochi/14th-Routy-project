@@ -1,6 +1,6 @@
 /** 여행 지역 사진: 한국관광공사 → 다음 이미지 검색 순서로 조회합니다. */
 import { lookupRegionPhoto as lookupFromTourAPI } from "./tourApiRegionPhotoService.js";
-import { lookupDaumImage, EMPTY_PHOTO, type PhotoResult } from "./tourPhotoService.js";
+import { lookupDaumImage, EMPTY_PHOTO, safeImageUrl, type PhotoResult } from "./tourPhotoService.js";
 
 export type TourRegionPhoto = PhotoResult;
 const cache = new Map<string, { data: PhotoResult; expires: number }>();
@@ -14,7 +14,7 @@ export async function lookupRegionPhoto(
 ): Promise<TourRegionPhoto> {
   const trimmed = name.trim();
   if (!trimmed) return EMPTY_PHOTO;
-  const key = JSON.stringify([trimmed, lat ?? null, lng ?? null, preferDaum]);
+  const key = JSON.stringify(["common-photos-6", trimmed, lat ?? null, lng ?? null, preferDaum]);
   const current = cache.get(key);
   if (current && current.expires > Date.now()) return current.data;
   const inflight = pending.get(key);
@@ -27,9 +27,13 @@ export async function lookupRegionPhoto(
       try {
         const tour = await lookupFromTourAPI(trimmed, lat, lng);
         anyRequestSucceeded = true;
-        if (tour.image) {
-          const value: PhotoResult = { ...tour, sourceUrl: null };
-          cache.set(key, { data: value, expires: Date.now() + 6 * 60 * 60 * 1000 });
+        const image = safeImageUrl(tour.image);
+        if (image) {
+          const value: PhotoResult = { ...tour, image, sourceUrl: null,
+            candidates: (tour.images ?? [image]).map(safeImageUrl)
+              .filter((url): url is string => Boolean(url))
+              .map(url => ({ image: url, sourceUrl: null, title: tour.title })) };
+          cache.set(key, { data: value, expires: Date.now() + 60 * 60 * 1000 });
           return value;
         }
       } catch (error) { failure = error; }
@@ -39,12 +43,15 @@ export async function lookupRegionPhoto(
         const value = await lookupDaumImage(`${trimmed} 여행 명소 풍경`, { name: trimmed, address: trimmed, kind: "region" });
         anyRequestSucceeded = true;
         if (cache.size > 350) cache.clear();
-        cache.set(key, { data: value, expires: Date.now() + (value.image ? 6 * 60 * 60 * 1000 : 10 * 60 * 1000) });
-        return value;
+        if (value.image || !failure) {
+          cache.set(key, { data: value, expires: Date.now() + (value.image && value.source === "한국관광공사 TourAPI" ? 60 * 60 * 1000 : 30 * 1000) });
+          return value;
+        }
       } catch (error) { failure = error; }
     }
-    if (!anyRequestSucceeded && failure) throw new Error("REGION_IMAGE_SERVICES_UNAVAILABLE");
-    cache.set(key, { data: EMPTY_PHOTO, expires: Date.now() + 10 * 60 * 1000 });
+    if (failure) throw failure;
+    if (!anyRequestSucceeded) throw new Error("REGION_IMAGE_SERVICE_NOT_CONFIGURED");
+    cache.set(key, { data: EMPTY_PHOTO, expires: Date.now() + 30 * 1000 });
     return EMPTY_PHOTO;
   })().finally(() => pending.delete(key));
   pending.set(key, task);

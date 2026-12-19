@@ -43,6 +43,8 @@ import { PlaceCardStyle, TripDaysPageStyle } from "./timetableStyle";
 
 import type { SavedTrip } from "../../api/trips";
 import { loadKakaoMaps } from "../../api/kakao/kakaoSdk";
+import { resolveKakaoPlace } from "../../api/kakao/kakaoPlaces";
+import { resolveScheduleTransport } from "../../utils/scheduleTransport";
 import PlaceAddModal, {
   type Props as PlaceAddProps,
   type ScheduledPlace,
@@ -173,14 +175,209 @@ function formatDate(value: string) {
   return `${date.getMonth() + 1}월 ${date.getDate()}일 (${weekday})`;
 }
 
-function timeToMinutes(value?: string) {
-  if (!value || !/^\d{2}:\d{2}$/.test(value)) return null;
+// Schedule.tsx와 동일하게 DB의 시간 형식을 HH:mm으로 정규화합니다.
+function normalizeDayStartTime(value?: string | null): string | undefined {
+  const match = /^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/.exec(
+    value?.trim() ?? "",
+  );
+  return match ? `${match[1].padStart(2, "0")}:${match[2]}` : undefined;
+}
 
-  const [hour, minute] = value.split(":").map(Number);
+function timeToMinutes(value?: string | null) {
+  const normalized = normalizeDayStartTime(value);
+  if (!normalized) return null;
 
-  if (hour > 23 || minute > 59) return null;
-
+  const [hour, minute] = normalized.split(":").map(Number);
   return hour * 60 + minute;
+}
+
+// 각 날짜의 첫 일정에만 여행 생성 시 저장한 시작시간을 기본값으로 적용합니다.
+function createTimetablePlaces(
+  places: StoredStop[],
+  date: string,
+  tripStartTime?: string | null,
+): TripDay["places"] {
+  const defaultStartTime = normalizeDayStartTime(tripStartTime);
+
+  return places
+    .filter((place) => place.date === date)
+    .map((place, index) => ({
+      id: String(place.id),
+      name: place.title,
+      startTime:
+        index === 0
+          ? normalizeDayStartTime(place.time) ?? defaultStartTime
+          : normalizeDayStartTime(place.time) ?? (place.time || undefined),
+      stayMinutes: place.stayDurationMinutes,
+    }));
+}
+
+// 첫 일정의 시작시간 + 이전 장소 체류시간 + 구간별 실제 이동시간.
+function calculateTimetableDay(
+  day: TripDay,
+  durations: Array<number | undefined>,
+): TripDay {
+  if (day.places.length < 2) return day;
+
+  let minutes = timeToMinutes(day.places[0].startTime);
+  if (minutes === null) return day;
+
+  // 경로 API가 실패하더라도 이미 저장된 정상 시간표는 유지합니다.
+  // 일부만 저장된 경우에는 조회되지 않은 이동시간을 0으로 추정하지 않습니다.
+  if (
+    durations.includes(undefined) &&
+    day.places.every((place) => timeToMinutes(place.startTime) !== null)
+  ) {
+    return day;
+  }
+
+  return {
+    ...day,
+    places: day.places.map((place, index) => {
+      if (index === 0) return place;
+
+      const duration = durations[index - 1];
+      const stay = day.places[index - 1].stayMinutes ?? 60;
+      minutes =
+        minutes !== null &&
+        duration !== undefined &&
+        Number.isFinite(duration) &&
+        duration >= 0 &&
+        Number.isFinite(stay) &&
+        stay >= 0
+          ? minutes + Math.floor(stay) + Math.ceil(duration / 60)
+          : null;
+
+      // 시간표는 날짜별로 구분하므로 자정을 넘긴 시간을 같은 날에 배치하지 않습니다.
+      if (minutes !== null && minutes >= 24 * 60) minutes = null;
+
+      return {
+        ...place,
+        startTime:
+          minutes === null
+            ? undefined
+            : `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`,
+      };
+    }),
+  };
+}
+
+type TimetablePoint = { latitude: number; longitude: number };
+
+async function resolveTimetableTimes(
+  days: TripDay[],
+  stops: StoredStop[],
+  defaultTransport: string,
+  signal: AbortSignal,
+): Promise<TripDay[]> {
+  const dayStops = days.map((day) =>
+    stops.filter((stop) => stop.date === day.date),
+  );
+  const durations = dayStops.map((items) =>
+    Array<number | undefined>(Math.max(0, items.length - 1)).fill(undefined),
+  );
+
+  const jobs = dayStops.flatMap((items, dayIndex) =>
+    timeToMinutes(days[dayIndex].places[0]?.startTime) === null
+      ? []
+      : items.slice(0, -1).map((from, legIndex) => ({
+          dayIndex,
+          legIndex,
+          from,
+          to: items[legIndex + 1],
+        })),
+  );
+
+  // 좌표가 없는 장소만 Kakao SDK로 조회하고, 동일 장소 조회는 중복하지 않습니다.
+  const points = new Map<StoredStop, Promise<TimetablePoint | undefined>>();
+  const createLocationContext = async () => {
+    const sdk = await loadKakaoMaps();
+    return { sdk, places: new sdk.services.Places() };
+  };
+  let locationContext: ReturnType<typeof createLocationContext> | undefined;
+
+  const getPoint = (stop: StoredStop): Promise<TimetablePoint | undefined> => {
+    const cached = points.get(stop);
+    if (cached) return cached;
+
+    const pending = (async () => {
+      if (signal.aborted) return undefined;
+      if (
+        typeof stop.lat === "number" &&
+        Number.isFinite(stop.lat) &&
+        typeof stop.lng === "number" &&
+        Number.isFinite(stop.lng)
+      ) {
+        return { latitude: stop.lat, longitude: stop.lng };
+      }
+
+      try {
+        locationContext ??= createLocationContext();
+        const { sdk, places } = await locationContext;
+        if (signal.aborted) return undefined;
+        const point = await resolveKakaoPlace(sdk, places, {
+          id: stop.id,
+          title: stop.title,
+          address: stop.address,
+          latitude: stop.lat,
+          longitude: stop.lng,
+        });
+        return point &&
+          Number.isFinite(point.latitude) &&
+          Number.isFinite(point.longitude)
+          ? { latitude: point.latitude, longitude: point.longitude }
+          : undefined;
+      } catch {
+        return undefined;
+      }
+    })();
+
+    points.set(stop, pending);
+    return pending;
+  };
+
+  // Schedule.tsx와 동일한 교통수단 규칙 및 이동시간 API를 사용합니다.
+  // 모든 날짜를 합쳐 동시에 최대 3개 구간만 요청합니다.
+  for (let start = 0; start < jobs.length; start += 3) {
+    if (signal.aborted) break;
+    await Promise.all(
+      jobs.slice(start, start + 3).map(async ({ dayIndex, legIndex, from, to }) => {
+        try {
+          const choice = resolveScheduleTransport(from.transport, defaultTransport);
+          if (!choice.mode) return;
+          const [fromPoint, toPoint] = await Promise.all([
+            getPoint(from),
+            getPoint(to),
+          ]);
+          if (signal.aborted || !fromPoint || !toPoint) return;
+
+          const params = new URLSearchParams({
+            mode: choice.mode,
+            fromLat: String(fromPoint.latitude),
+            fromLng: String(fromPoint.longitude),
+            toLat: String(toPoint.latitude),
+            toLng: String(toPoint.longitude),
+            ...(choice.transitType ? { transitType: choice.transitType } : {}),
+          });
+          const response = await fetch(`/api/travel/route?${params}`, { signal });
+          const data = await response.json().catch(() => null);
+          if (
+            response.ok &&
+            data?.mode === choice.mode &&
+            typeof data?.durationSeconds === "number" &&
+            Number.isFinite(data.durationSeconds) &&
+            data.durationSeconds >= 0
+          ) {
+            durations[dayIndex][legIndex] = data.durationSeconds;
+          }
+        } catch {
+          // 실패 구간의 이동시간은 미정 상태로 유지합니다.
+        }
+      }),
+    );
+  }
+
+  return days.map((day, index) => calculateTimetableDay(day, durations[index]));
 }
 
 function isTimelineTime(value?: string) {
@@ -240,7 +437,41 @@ export default function TripDaysPage() {
   const isLoading = Boolean(userId && tripId) && !currentResult;
   const loadError = currentResult?.error ?? "";
   const canEditTrip = !guestView && (currentResult?.permission === "owner" || currentResult?.permission === "editor");
-  const days = useMemo(() => currentResult?.days ?? [], [currentResult]);
+  const [calculatedTimes, setCalculatedTimes] = useState<{
+    source: TimetableResult;
+    days: TripDay[];
+  } | null>(null);
+
+  const days = useMemo(
+    () =>
+      calculatedTimes && calculatedTimes.source === currentResult
+        ? calculatedTimes.days
+        : currentResult?.days ?? [],
+    [currentResult, calculatedTimes],
+  );
+
+  // 초기 조회와 장소 추가 후에 모든 날짜의 교통수단별 시간을 다시 계산합니다.
+  // 원본 응답은 변경하지 않아 재조회 반복이나 DB 자동 저장이 발생하지 않습니다.
+  useEffect(() => {
+    if (!currentResult?.trip || !currentResult.stops || currentResult.error) return;
+    if (!currentResult.days.some((day) => day.places.length > 1)) return;
+
+    const controller = new AbortController();
+    void resolveTimetableTimes(
+      currentResult.days,
+      currentResult.stops,
+      currentResult.trip.transport?.trim() || "",
+      controller.signal,
+    ).then((resolvedDays) => {
+      if (!controller.signal.aborted) {
+        setCalculatedTimes({ source: currentResult, days: resolvedDays });
+      }
+    }).catch(() => {
+      // 조회 실패 시 최초 응답으로 표시된 저장 시간을 유지합니다.
+    });
+
+    return () => controller.abort();
+  }, [currentResult]);
 
   useEffect(() => {
     if (!userId || !tripId) return;
@@ -264,14 +495,11 @@ export default function TripDaysPage() {
           tripId,
           day: index + 1,
           date,
-          places: schedule.places
-            .filter((place) => place.date === date)
-            .map((place) => ({
-              id: String(place.id),
-              name: place.title,
-              startTime: place.time || undefined,
-              stayMinutes: place.stayDurationMinutes,
-            })),
+          places: createTimetablePlaces(
+            schedule.places,
+            date,
+            detail.trip.startTime,
+          ),
         }));
         setResult({
           userId,
@@ -376,7 +604,11 @@ export default function TripDaysPage() {
                 ? `kakao-${(place.placeId ?? place.id).replace(/^kakao-/, "")}`
                 : place.id,
             title: place.name,
-            time: place.startTime,
+            time:
+              index === 0 && targetDay.places.length === 0
+                ? normalizeDayStartTime(currentResult.trip?.startTime) ??
+                  place.startTime
+                : place.startTime,
             description: place.description ?? "",
             address: place.address,
             image: place.image ?? "",
@@ -410,14 +642,11 @@ export default function TripDaysPage() {
               stops: saved.places,
               days: previous.days.map((day) => ({
                 ...day,
-                places: saved.places
-                  .filter((place) => place.date === day.date)
-                  .map((place) => ({
-                    id: String(place.id),
-                    name: place.title,
-                    startTime: place.time || undefined,
-                    stayMinutes: place.stayDurationMinutes,
-                  })),
+                places: createTimetablePlaces(
+                  saved.places,
+                  day.date,
+                  previous.trip?.startTime,
+                ),
               })),
             }
           : previous,
@@ -477,10 +706,13 @@ export default function TripDaysPage() {
     (latest, time) => Math.max(latest, time.end),
     0,
   );
+  const tripStartMinutes = timeToMinutes(currentResult?.trip?.startTime);
+  const timelineStartMinutes =
+    scheduleTimes.length > 0 ? firstMinutes : tripStartMinutes;
   const startHour =
-    scheduleTimes.length > 0
-      ? Math.max(0, Math.floor((firstMinutes - 60) / 60))
-      : 0;
+    timelineStartMinutes === null
+      ? 0
+      : Math.max(0, Math.floor((timelineStartMinutes - 60) / 60));
   const endHour =
     scheduleTimes.length > 0
       ? Math.min(24, Math.ceil((lastEndMinutes + 60) / 60))

@@ -586,12 +586,17 @@ function ModalDatePicker({
 
   useEffect(() => {
     if (!open) return;
+
     const dialog = dialogRef.current;
-    if (!dialog) return;
     const trigger = triggerRef.current;
+
+    if (!dialog) return;
+
     const oldOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     if (!dialog.open) dialog.showModal();
+
     return () => {
       if (dialog.open) dialog.close();
       document.body.style.overflow = oldOverflow;
