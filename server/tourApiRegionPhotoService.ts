@@ -1,11 +1,14 @@
 /** Server-only: search TourAPI for an attraction photo in a selected travel region. */
+import { administrativeProvince } from "./tourApiPhotoService.js";
 export type TourRegionPhoto = {
   image: string | null;
   title: string | null;
   source: "한국관광공사 TourAPI" | null;
+  images?: string[];
 };
 
 type TourItem = {
+  contentid?: string | number;
   title?: string;
   addr1?: string;
   firstimage?: string;
@@ -55,10 +58,35 @@ function keywordCandidates(regionName: string): string[] {
   return [...new Set(terms.filter((term) => term.length >= 2))];
 }
 
+function adminToken(value: string): string {
+  return value.replace(/(특별자치도|특별자치시|특별시|광역시|도|시|군|구|읍|면|동|리)$/u, "");
+}
+
+function regionAddressMatch(address: string, name: string): boolean {
+  const target = name.trim().split(/\s+/u).filter(Boolean);
+  const actual = address.trim().split(/\s+/u).filter(Boolean);
+  if (!target.length || !actual.length) return false;
+  const province = administrativeProvince(target[0]);
+  if (province) {
+    if (administrativeProvince(actual[0]) !== province) return false;
+    target.shift();
+  }
+  const actualAdmin = actual.slice(administrativeProvince(actual[0]) ? 1 : 0, 4)
+    .filter(word => /^[가-힣]{2,}(?:시|군|구|읍|면|동|리)$/u.test(word))
+    .map(adminToken);
+  let position = 0;
+  return target.every(word => {
+    const found = actualAdmin.indexOf(adminToken(word), position);
+    if (found < 0) return false;
+    position = found + 1;
+    return true;
+  });
+}
+
 function matchesRegion(item: TourItem, regionName: string, latitude?: number, longitude?: number) {
   const address = item.addr1?.trim() ?? "";
   const normalized = regionName.trim().replace(/\s+/g, " ");
-  const addressMatch = Boolean(address && (address === normalized || address.startsWith(`${normalized} `)));
+  const addressMatch = Boolean(address && regionAddressMatch(address, normalized));
   const itemLat = Number(item.mapy);
   const itemLng = Number(item.mapx);
   const validPoint = latitude !== undefined && longitude !== undefined &&
@@ -68,6 +96,8 @@ function matchesRegion(item: TourItem, regionName: string, latitude?: number, lo
     regionName.split(/\s+/).length === 2 ? 35000 : 80000;
   // For precise region names, never use images from a neighboring region.
   if (addressMatch) return true;
+  // A known administrative address in another region must not be used.
+  if (address && administrativeProvince(address.split(/\s+/u)[0])) return false;
   // Fallback only when location coordinates verify the match.
   return validPoint && distanceMeters(latitude!, longitude!, itemLat, itemLng) <= radius &&
     (regionName.split(/\s+/).length <= 2 || address.includes(regionName.split(/\s+/).at(-1)!));
@@ -79,10 +109,15 @@ export function bestRegionPhoto(items: TourItem[], regionName: string, lat?: num
     .filter((item) => matchesRegion(item, regionName, lat, lng) &&
       Boolean(safePhotoUrl(item.firstimage) || safePhotoUrl(item.firstimage2)))
     .sort((a, b) => {
-      const exactA = (a.addr1 ?? "").startsWith(`${regionName} `) ? 1 : 0;
-      const exactB = (b.addr1 ?? "").startsWith(`${regionName} `) ? 1 : 0;
+      const exactA = regionAddressMatch(a.addr1 ?? "", regionName) ? 1 : 0;
+      const exactB = regionAddressMatch(b.addr1 ?? "", regionName) ? 1 : 0;
       if (exactA !== exactB) return exactB - exactA;
-      if (lat === undefined || lng === undefined) return 0;
+      if (exactA && exactB) {
+        return String(a.contentid ?? a.title ?? "").localeCompare(String(b.contentid ?? b.title ?? ""));
+      }
+      if (lat === undefined || lng === undefined) {
+        return String(a.contentid ?? a.title ?? "").localeCompare(String(b.contentid ?? b.title ?? ""));
+      }
       const distance = (item: TourItem) => {
         const itemLat = Number(item.mapy);
         const itemLng = Number(item.mapx);
@@ -94,6 +129,8 @@ export function bestRegionPhoto(items: TourItem[], regionName: string, lat?: num
   if (!selected) return EMPTY;
   return {
     image: safePhotoUrl(selected.firstimage) ?? safePhotoUrl(selected.firstimage2),
+    images: [...new Set([safePhotoUrl(selected.firstimage), safePhotoUrl(selected.firstimage2)]
+      .filter((url): url is string => Boolean(url)))],
     title: (selected.title ?? "").replace(/<[^>]*>/g, "").trim() || null,
     source: "한국관광공사 TourAPI",
   };
@@ -150,7 +187,7 @@ export async function lookupRegionPhoto(name: string, lat?: number, lng?: number
     if (cache.size > 350) cache.clear();
     cache.set(cacheKey, {
       value,
-      expires: Date.now() + (value.image ? 12 * 60 * 60 * 1000 : 20 * 60 * 1000),
+      expires: Date.now() + (value.image ? 60 * 60 * 1000 : 30 * 1000),
     });
     return value;
   })();

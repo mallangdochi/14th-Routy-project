@@ -8,11 +8,14 @@
 import { lookupTourImage as lookupFromTourAPI } from "./tourApiPhotoService.js";
 
 export type PhotoSource = "한국관광공사 TourAPI" | "다음 이미지 검색" | null;
+export type PhotoCandidate = { image: string; sourceUrl: string | null; title: string | null };
 export type PhotoResult = {
   image: string | null;
   source: PhotoSource;
   sourceUrl: string | null;
   title: string | null;
+  candidates?: PhotoCandidate[];
+  contentId?: string;
 };
 export type TourPhotoResult = PhotoResult;
 export type DaumImageResult = PhotoResult;
@@ -35,13 +38,13 @@ export type ImageSearchContext = {
 
 export const EMPTY_PHOTO: PhotoResult = { image: null, source: null, sourceUrl: null, title: null };
 
-const POLICY_VERSION = "balanced-photos-4";
+const POLICY_VERSION = "common-photos-6";
 const cache = new Map<string, { data: PhotoResult; expires: number }>();
 const pending = new Map<string, Promise<PhotoResult>>();
 const daumCache = new Map<string, { data: PhotoResult; expires: number }>();
 const daumPending = new Map<string, Promise<PhotoResult>>();
-const SIX_HOURS = 6 * 60 * 60 * 1000;
-const TEN_MINUTES = 45 * 1000; // 빈 결과는 오래 고정하지 않음
+const IMAGE_TTL = 60 * 60 * 1000;
+const EMPTY_TTL = 30 * 1000; // 빈 결과는 오래 고정하지 않음
 
 export function isPhotoKeyConfigured(): boolean {
   return Boolean(process.env.TOUR_API_SERVICE_KEY?.trim() || process.env.KAKAO_REST_API_KEY?.trim());
@@ -56,7 +59,7 @@ function safeHttpsUrl(value: unknown): string | null {
   } catch { return null; }
 }
 /** 다음 검색에서 HTTP로 내려온 신뢰 가능한 CDN 사진 주소만 HTTPS로 올려 사용합니다. */
-function safeImageUrl(value: unknown): string | null {
+export function safeImageUrl(value: unknown): string | null {
   const secure = safeHttpsUrl(value);
   if (secure) return secure;
   if (typeof value !== "string") return null;
@@ -64,7 +67,7 @@ function safeImageUrl(value: unknown): string | null {
     const url = new URL(value);
     const domain = url.hostname.toLowerCase();
     if (url.protocol !== "http:") return null;
-    if (!/(?:^|\.)(?:daumcdn\.net|kakaocdn\.net|pstatic\.net)$/u.test(domain)) return null;
+    if (!/(?:^|\.)(?:daumcdn\.net|kakaocdn\.net|pstatic\.net|visitkorea\.or\.kr)$/u.test(domain)) return null;
     url.protocol = "https:";
     return url.toString();
   } catch { return null; }
@@ -176,13 +179,14 @@ export function selectDaumImage(
   const regionName = primaryRegion(address);
   const evidenceName = expected.replace(/\d+$/u, "");
   const partialName = evidenceName.length >= 4 ? evidenceName.slice(0, Math.max(3, Math.ceil(evidenceName.length * .7))) : "";
-  let best: { doc: DaumDocument; score: number; image: string } | null = null;
+  const ranked: { doc: DaumDocument; score: number; images: string[] }[] = [];
 
   documents.forEach((doc, index) => {
     // 원본 우선: 다음 API thumbnail_url은 작은 해상도인 경우가 있습니다.
-    const image = safeImageUrl(doc.image_url) ?? safeImageUrl(doc.thumbnail_url);
-    if (!image) return;
-    if (/\.(?:gif|svg)(?:[?#]|$)/iu.test(doc.image_url ?? "")) return;
+    const images = [...new Set([safeImageUrl(doc.image_url), safeImageUrl(doc.thumbnail_url)]
+      .filter((url): url is string => Boolean(url))
+      .filter((url) => !/\.(?:gif|svg)(?:[?#]|$)/iu.test(url)))];
+    if (!images.length) return;
     if (doc.width && doc.height && (doc.width < 240 || doc.height < 150)) return;
 
     const page = urlText(doc.doc_url);
@@ -215,23 +219,35 @@ export function selectDaumImage(
     else if (trusted && regional) score = 68;
     // 숫자 파일명/블로그 이미지에 장소명이 안 담기는 흔한 케이스 허용.
     // 단, 이름이 모호하거나 여러 경로가 같은 이름을 쓰는 코스는 채택 안 함.
-    else if (!ambiguous && index < 4) score = (kind === "region" ? 64 : 61) - index * 3;
+    else if (!ambiguous && index < 4) score = 64 - index * 3;
 
     if (ambiguous && score < 88 && kind === "place") return;
     if (score < 55) return;
     // 상위 검색 결과와 장소명/지역 관련성을 모두 고려.
     score -= Math.min(index, 20) * 0.6;
-    if (!best || score > best.score) best = { doc, score, image };
+    ranked.push({ doc, score, images });
   });
 
-  const selected = best as { doc: DaumDocument; score: number; image: string } | null;
+  ranked.sort((a, b) => b.score - a.score);
+  const candidates: PhotoCandidate[] = [];
+  const seen = new Set<string>();
+  for (const entry of ranked.slice(0, 5)) {
+    for (const image of entry.images) {
+      if (seen.has(image)) continue;
+      seen.add(image);
+      candidates.push({
+        image,
+        sourceUrl: safeSourceUrl(entry.doc.doc_url),
+        title: entry.doc.display_sitename?.trim() || null,
+      });
+    }
+  }
+  const selected = candidates[0];
   if (!selected) return EMPTY_PHOTO;
-  const chosen = selected.doc;
   return {
-    image: selected.image,
+    ...selected,
     source: "다음 이미지 검색",
-    sourceUrl: safeSourceUrl(chosen.doc_url),
-    title: chosen.display_sitename?.trim() || null,
+    candidates,
   };
 }
 
@@ -241,7 +257,7 @@ function cached(map: Map<string, { data: PhotoResult; expires: number }>, key: s
 }
 function remember(map: Map<string, { data: PhotoResult; expires: number }>, key: string, data: PhotoResult) {
   if (map.size >= 400) map.delete(map.keys().next().value ?? "");
-  map.set(key, { data, expires: Date.now() + (data.image ? SIX_HOURS : TEN_MINUTES) });
+  map.set(key, { data, expires: Date.now() + (data.image && data.source === "한국관광공사 TourAPI" ? IMAGE_TTL : EMPTY_TTL) });
 }
 
 /** 서버에서만 호출: REST API 키를 브라우저로 전달하지 않습니다. */
@@ -275,13 +291,20 @@ export async function lookupDaumImage(query: string, context?: ImageSearchContex
   return task;
 }
 
-export async function lookupDaumImageForPlace(name: string, address: string): Promise<PhotoResult> {
+export async function lookupDaumImageForPlace(name: string, address: string, category?: string): Promise<PhotoResult> {
   const place = name.trim();
   if (!place) return EMPTY_PHOTO;
   const region = address.trim().split(/\s+/u).slice(0, 2).join(" ");
-  // 장소명 우선, 시·군·구로 보조하여 검색 순위 정확도를 높입니다.
-  const query = region && !place.includes(region) ? `${place} ${region} 풍경 사진` : `${place} 풍경 사진`;
-  return lookupDaumImage(query, { name: place, address, kind: "place" });
+  const base = region && !place.includes(region) ? `${place} ${region}` : place;
+  const suffix = category === "음식점" ? "매장 사진"
+    : category === "카페" ? "카페 사진"
+    : category === "숙소" ? "숙소 외관"
+    : "풍경 사진";
+  const context: ImageSearchContext = { name: place, address, kind: "place" };
+  const first = await lookupDaumImage(`${base} ${suffix}`, context);
+  if (first.image) return first;
+  // A second, less restrictive query only when no acceptable result was found.
+  return lookupDaumImage(base, context);
 }
 
 /** preferDaum=true: 관광공사 URL 이미지 로딩 실패 후 다음을 재시도할 때만 사용 */
@@ -291,11 +314,13 @@ export async function lookupTourImage(
   lat?: number,
   lng?: number,
   preferDaum = false,
+  category?: string,
 ): Promise<TourPhotoResult> {
   if (!name.trim()) return EMPTY_PHOTO;
-  const key = JSON.stringify([POLICY_VERSION, name, address, lat ?? null, lng ?? null, preferDaum]);
+  const key = JSON.stringify([POLICY_VERSION, name, address, lat ?? null, lng ?? null, preferDaum, category ?? null]);
   const saved = cached(cache, key);
-  if (saved) return saved;
+  // A prior Daum result must not hide a newly verified TourAPI image for an alias.
+  if (saved && (preferDaum || saved.source === "한국관광공사 TourAPI" || !process.env.TOUR_API_SERVICE_KEY?.trim())) return saved;
   const running = pending.get(key);
   if (running) return running;
 
@@ -304,26 +329,35 @@ export async function lookupTourImage(
     let hadSuccess = false;
     if (!preferDaum && process.env.TOUR_API_SERVICE_KEY?.trim()) {
       try {
-        const tourist = await lookupFromTourAPI(name, address, lat, lng);
+        const tourist = await lookupFromTourAPI(name, address, lat, lng, category);
         hadSuccess = true;
-        if (tourist.image) {
+        const image = safeImageUrl(tourist.image);
+        if (image) {
           const result: PhotoResult = {
-            image: tourist.image, source: "한국관광공사 TourAPI", sourceUrl: null, title: name,
+            image, source: "한국관광공사 TourAPI", sourceUrl: null, title: name,
+            contentId: tourist.contentId,
+            candidates: (tourist.images ?? [image]).map(safeImageUrl)
+              .filter((url): url is string => Boolean(url))
+              .map(url => ({ image: url, sourceUrl: null, title: name })),
           };
           remember(cache, key, result);
           return result;
         }
       } catch (error) { firstError = error; }
     }
+    if (saved?.image && saved.source === "다음 이미지 검색") return saved;
     if (process.env.KAKAO_REST_API_KEY?.trim()) {
       try {
-        const daum = await lookupDaumImageForPlace(name, address);
+        const daum = await lookupDaumImageForPlace(name, address, category);
         hadSuccess = true;
-        remember(cache, key, daum);
-        return daum;
+        if (daum.image || !firstError) {
+          remember(cache, key, daum);
+          return daum;
+        }
       } catch (error) { firstError = error; }
     }
-    if (!hadSuccess && firstError) throw new Error("PHOTO_SERVICES_UNAVAILABLE");
+    if (firstError) throw firstError;
+    if (!hadSuccess) throw new Error("PHOTO_SERVICE_NOT_CONFIGURED");
     remember(cache, key, EMPTY_PHOTO);
     return EMPTY_PHOTO;
   })().finally(() => pending.delete(key));

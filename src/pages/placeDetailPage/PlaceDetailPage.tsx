@@ -1,3 +1,4 @@
+import { useTourPhoto } from "../../api/useTourPhoto";
 import { useEffect, useId, useMemo, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
@@ -24,7 +25,6 @@ import AddPlaceModal, {
   type AddPlaceResult,
 } from "../../components/modal/addPlace/AddPlaceModal";
 import KakaoPlaceDetailMap from "../../components/placeDetail/KakaoPlaceDetailMap";
-// import SearchMascot from "../../assets/SearchMascot.webp";
 import SearchMascot from "../../assets/z2.webp";
 import {
   findNearbyPlaces,
@@ -236,15 +236,10 @@ export default function PlaceDetailPage() {
   const [nearby, setNearby] = useState<KakaoPlaceInfo[]>([]);
   const [nearbyError, setNearbyError] = useState("");
   const [nearbyLoading, setNearbyLoading] = useState(false);
-  const [photo, setPhoto] = useState<{
-    key: string;
-    url: string | null;
-  } | null>(null);
   const [tourDetails, setTourDetails] = useState<{
     key: string;
     data: TourDetails | null;
   } | null>(null);
-  const [brokenPhotoKey, setBrokenPhotoKey] = useState<string | null>(null);
   const {
     isSaved,
     isPending,
@@ -297,34 +292,17 @@ export default function PlaceDetailPage() {
   const photoLat = place?.lat;
   const photoLng = place?.lng;
   const photoKey = `${photoName}|${photoAddress}|${photoLat ?? ""}|${photoLng ?? ""}`;
-  useEffect(() => {
-    if (!photoName || !photoAddress) return;
-    let active = true;
-    const search = new URLSearchParams({
-      name: photoName,
-      address: photoAddress,
-    });
-    if (Number.isFinite(photoLat)) search.set("lat", String(photoLat));
-    if (Number.isFinite(photoLng)) search.set("lng", String(photoLng));
-    void fetch(`/api/tour/photos?${search.toString()}`)
-      .then(async (response) =>
-        response.ok ? ((await response.json()) as { image?: unknown }) : {},
-      )
-      .then((data) => {
-        const candidate = typeof data.image === "string" ? data.image : null;
-        if (active)
-          setPhoto({
-            key: photoKey,
-            url: candidate?.startsWith("https://") ? candidate : null,
-          });
-      })
-      .catch(() => {
-        if (active) setPhoto({ key: photoKey, url: null });
-      });
-    return () => {
-      active = false;
-    };
-  }, [photoKey, photoName, photoAddress, photoLat, photoLng]);
+  const photo = useTourPhoto(
+    place
+      ? {
+          name: photoName,
+          address: photoAddress,
+          category: normalizePlaceCategory(place.category, place.categoryName),
+          lat: photoLat,
+          lng: photoLng,
+        }
+      : null,
+  );
 
   const tourCategory = place?.category;
   useEffect(() => {
@@ -476,8 +454,7 @@ export default function PlaceDetailPage() {
   };
 
   const kakaoUrl = place ? safeKakaoUrl(place) : null;
-  const picture =
-    photo?.key === photoKey && brokenPhotoKey !== photoKey ? photo.url : null;
+  const picture = photo.image;
 
   const bookmarkIdentity = getBookmarkIdentity(place);
   const bookmarkKey = bookmarkIdentity
@@ -542,8 +519,9 @@ export default function PlaceDetailPage() {
                   {picture ? (
                     <img
                       src={picture}
-                      alt={`${place.name} 사진 (한국관광공사)`}
-                      onError={() => setBrokenPhotoKey(photoKey)}
+                      alt={`${place.name} 사진`}
+                      title={photo.source ?? undefined}
+                      onError={() => photo.onError()}
                     />
                   ) : (
                     <div className="photo-placeholder">
