@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 
-const PRIMARY = "#005259";
+const PRIMARY = "var(--color-primary)";
 const TEXT = "#0C293D";
 const MUTED = "#72869A";
 
@@ -309,7 +309,7 @@ export const BannerLoginButton = styled.button({
   transition: "background-color 0.2s, transform 0.2s",
 
   "&:hover": {
-    backgroundColor: "#003E43",
+    backgroundColor: "var(--color-primary)",
     transform: "translateY(-2px)",
   },
 

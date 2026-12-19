@@ -407,7 +407,7 @@ export const CopyLinkButton = styled.button({
   flexShrink: 0,
   border: "none",
   borderRadius: "6px",
-  backgroundColor: "#00594F",
+  backgroundColor: "var(--color-primary)",
   color: "#FFFFFF",
   fontSize: "11px",
   fontWeight: 600,
@@ -603,7 +603,7 @@ export const RoomPasswordRefreshButton = styled.button({
   flexShrink: 0,
   border: "none",
   backgroundColor: "transparent",
-  color: "#255F68",
+  color: "var(--color-primary)",
 
   "&:hover:not(:disabled)": { backgroundColor: "#EDF8F4" },
   "&:disabled": { cursor: "not-allowed", opacity: 0.45 },

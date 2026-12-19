@@ -62,7 +62,7 @@ export const SearchButton = styled.button({
   border: 0,
   borderRadius: 8,
   padding: "0 13px",
-  backgroundColor: "#0A414B",
+  backgroundColor: "var(--color-primary)",
   color: "#FFF",
   fontSize: 15,
   fontWeight: 700,

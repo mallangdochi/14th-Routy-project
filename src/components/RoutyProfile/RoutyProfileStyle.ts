@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import stamp from "../../assets/stamp.svg";
 import { keyframes } from "@emotion/react";
 
-const teal = "#0A414B";
+const teal = "var(--color-primary)";
 const gold = "#F5C71D";
 const paper = "#FFFEFA";
 const muted = "#778D90";
@@ -315,7 +315,7 @@ export const MainButton = styled.button({
   fontSize: "16px",
   fontWeight: 750,
   cursor: "pointer",
-  "&:hover:not(:disabled)": { backgroundColor: "#0B626A" },
+  "&:hover:not(:disabled)": { backgroundColor: "var(--color-primary)" },
   "&:disabled": { opacity: 0.6, cursor: "not-allowed" },
 });
 

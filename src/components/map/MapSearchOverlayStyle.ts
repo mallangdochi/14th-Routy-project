@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 
-const teal = "#0A414B";
+const teal = "var(--color-primary)";
 const border = "#DCE5E6";
 
 export const Root = styled.section({

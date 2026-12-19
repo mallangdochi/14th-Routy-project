@@ -108,7 +108,7 @@ export const KakaoSavedPlaceModalStyle = styled.div({
     borderRadius: 9,
     padding: "11px 22px",
     color: "#FFFFFF",
-    backgroundColor: "#0A414B",
+    backgroundColor: "var(--color-primary)",
     fontSize: 15,
     fontWeight: 700,
     cursor: "pointer",

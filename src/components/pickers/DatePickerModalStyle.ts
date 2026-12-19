@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 
-const teal = "#0A414B";
+const teal = "var(--color-primary)";
 const paper = "#FFFEFA";
 
 export const ModalDialog = styled.dialog({

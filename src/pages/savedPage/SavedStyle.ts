@@ -22,7 +22,7 @@ export const PlaceName = styled(SearchS.PlaceName)({
     textDecoration: "none",
   },
   "& a:focus-visible": {
-    outline: "2px solid var(--color-primary, #0b444e)",
+    outline: "2px solid var(--color-primary, var(--color-primary))",
     outlineOffset: "3px",
   },
 });
@@ -205,7 +205,7 @@ export const PageInner = styled(SearchS.Container)({
   //   padding: "0 var(--space-4, 16px)",
   //   border: 0,
   //   borderRadius: "var(--radius-md, 8px)",
-  //   backgroundColor: "var(--color-primary, #0b444e)",
+  //   backgroundColor: "var(--color-primary, var(--color-primary))",
   //   color: "#FFFFFF",
   //   font: "var(--font-button)",
   //   cursor: "pointer",
@@ -216,7 +216,7 @@ export const PageInner = styled(SearchS.Container)({
   //     flexShrink: 0,
   //   },
   //   "&:focus-visible": {
-  //     outline: "2px solid var(--color-primary, #0b444e)",
+  //     outline: "2px solid var(--color-primary, var(--color-primary))",
   //     outlineOffset: "3px",
   //   },
   // },

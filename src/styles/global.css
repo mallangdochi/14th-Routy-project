@@ -41,9 +41,10 @@
   /* --color-background: #fdfcf8; */
   --color-background: #fff;
   --color-white: #ffffff;
-  --color-primary: #0b444e;
-  --color-primary-strong: #005358;
-  --color-primary-accent: #006d70;
+  /* 브랜드 그린: 버튼·활성 표시·강조는 모두 이 색 하나로 통일 */
+  --color-primary: #00565b;
+  --color-primary-strong: var(--color-primary);
+  --color-primary-accent: var(--color-primary);
   --color-text-secondary: #596d75;
   --color-text-muted: #718596;
   --color-danger: #d94e4e;

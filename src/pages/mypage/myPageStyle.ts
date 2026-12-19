@@ -3,7 +3,7 @@ import styled from "@emotion/styled";
 import { Link } from "react-router";
 import { modalAnimation } from "../../styles/animation";
 
-const green = "var(--color-primary, #0b444e)";
+const green = "var(--color-primary, var(--color-primary))";
 const navy = "#172C40";
 const muted = "#75899C";
 

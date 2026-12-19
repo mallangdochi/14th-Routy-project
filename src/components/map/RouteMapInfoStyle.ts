@@ -72,8 +72,8 @@ export const ModeButton = styled.button<{ $active: boolean }>`
   font-size: var(--font-size-body);
   line-height: 1.3;
   cursor: pointer;
-  color: ${({ $active }) => ($active ? "white" : "#0A414B")};
-  background: ${({ $active }) => ($active ? "#0A414B" : "transparent")};
+  color: ${({ $active }) => ($active ? "white" : "var(--color-primary)")};
+  background: ${({ $active }) => ($active ? "var(--color-primary)" : "transparent")};
   &:focus-visible { outline: 2px solid #26A89B; outline-offset: 2px; }
 `;
 export const DetailPanel = styled.section<{ $touch: boolean; $expanded: boolean }>`
@@ -176,7 +176,7 @@ export const Disclaimer = styled.small`
 `;
 export const ExternalLink = styled.a`
   text-decoration: underline;
-  color: #0b626a;
+  color: var(--color-primary);
   font-weight: 600;
   font-size: var(--font-size-body);
 `;

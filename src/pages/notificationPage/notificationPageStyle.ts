@@ -131,7 +131,7 @@ export const Main = styled.main({
   },
 
   "& [role='tablist'] > [role='tab'][aria-selected='true']": {
-    color: "var(--color-primary, #0B444E)",
+    color: "var(--color-primary, var(--color-primary))",
     font: "var(--font-tab)",
   },
 
@@ -147,7 +147,7 @@ export const Main = styled.main({
     width: "var(--notification-indicator-width, 0px)",
     height: "3px",
     borderRadius: "3px 3px 0 0",
-    backgroundColor: "var(--color-primary, #0B444E)",
+    backgroundColor: "var(--color-primary, var(--color-primary))",
     transform: "translateX(var(--notification-indicator-left, 0px))",
     pointerEvents: "none",
     zIndex: 2,
@@ -193,7 +193,7 @@ export const Main = styled.main({
 
   "& p[aria-live='polite'] strong": {
     fontWeight: 700,
-    color: "var(--color-primary, #0B444E)",
+    color: "var(--color-primary, var(--color-primary))",
   },
 
   "& [role='group'][aria-label='초대 요청 처리 상태']": {
