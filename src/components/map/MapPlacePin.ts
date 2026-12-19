@@ -14,7 +14,7 @@ export function closeMapPlacePins(container: HTMLElement) {
 export function createMapPlacePin(options: PinOptions): { element: HTMLElement; destroy: () => void } {
   const { stop, order, total, container } = options;
   const sdk = options.sdk as MapEvents;
-  const baseColor = order === 1 || order === total ? "#5B8F3B" : "#006D70";
+  const baseColor = order === 1 || order === total ? "#5B8F3B" : "#00565B";
   const marker = document.createElement("div");marker.className="route-map-marker";marker.dataset.routyPlacePin="true";marker.dataset.routyPinOrder=String(order);
   marker.style.cssText="position:relative;width:44px;height:54px;";
   const button=document.createElement("button");button.type="button";button.className="route-map-pin";
@@ -94,8 +94,8 @@ export function mountPlacePinLayout(options: {
       const targetX=22-dx,targetY=54-dy;
       const endX=targetX<3?3:targetX>41?41:22;
       const endY=targetY<3?3:targetY>51?51:Math.max(10,Math.min(40,targetY));
-      line.setAttribute('x1',String(22-dx));line.setAttribute('y1',String(54-dy));line.setAttribute('x2',String(endX));line.setAttribute('y2',String(endY));line.setAttribute('stroke','#0D5C52');line.setAttribute('stroke-width','1.5');
-      const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',String(22-dx));dot.setAttribute('cy',String(54-dy));dot.setAttribute('r','4');dot.setAttribute('fill','#0D5C52');dot.setAttribute('stroke','white');dot.setAttribute('stroke-width','2');svg.append(line,dot);pin.element.prepend(svg);
+      line.setAttribute('x1',String(22-dx));line.setAttribute('y1',String(54-dy));line.setAttribute('x2',String(endX));line.setAttribute('y2',String(endY));line.setAttribute('stroke','#00565B');line.setAttribute('stroke-width','1.5');
+      const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',String(22-dx));dot.setAttribute('cy',String(54-dy));dot.setAttribute('r','4');dot.setAttribute('fill','#00565B');dot.setAttribute('stroke','white');dot.setAttribute('stroke-width','2');svg.append(line,dot);pin.element.prepend(svg);
     });
     options.container.dispatchEvent(new Event('routy-pin-layout'));
   };

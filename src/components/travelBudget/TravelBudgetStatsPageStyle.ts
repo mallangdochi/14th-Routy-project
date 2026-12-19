@@ -16,7 +16,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
   background: "#fafaf8",
   color: "#0c1d4d",
   "& button:focus-visible, & input:focus-visible": {
-    outline: "2px solid #006e70",
+    outline: "2px solid var(--color-primary)",
     outlineOffset: 2,
   },
   "& .stats-sidebar": {
@@ -116,7 +116,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     whiteSpace: "nowrap",
   },
   "& .back-budget:hover": {
-    background: "#005e5c",
+    background: "var(--color-primary)",
   },
   "& .stats-layout": {
     display: "grid",

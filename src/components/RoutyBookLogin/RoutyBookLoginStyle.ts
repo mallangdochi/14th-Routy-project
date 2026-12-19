@@ -613,7 +613,7 @@ export const SubmitButton = styled.button({
   border: "none",
   borderRadius: "var(--radius-md)",
 
-  background: "linear-gradient(100deg, #0A414B, #00646D)",
+  background: "linear-gradient(100deg, var(--color-primary), var(--color-primary))",
 
   color: "#FFFFFF",
 

@@ -111,13 +111,13 @@ export const ButtonStyle = styled.button({
 
   padding: "11px 20px",
   borderRadius: "8px",
-  backgroundColor: "#005358",
+  backgroundColor: "var(--color-primary)",
   color: "#fff",
   fontWeight: 700,
   fontSize: 19,
 
   "&:hover": {
-    backgroundColor: "#00666b",
+    backgroundColor: "var(--color-primary)",
   },
   "@media (max-width:1023px)": {
     minWidth: "250px",

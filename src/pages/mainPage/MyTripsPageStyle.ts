@@ -118,7 +118,7 @@ export const MyTripsPageStyle = styled.div(
       padding: "0 var(--space-5, 20px)",
       gap: "var(--space-2, 8px)",
       borderRadius: "var(--radius-md, 8px)",
-      backgroundColor: "var(--color-primary, #0b444e)",
+      backgroundColor: "var(--color-primary, var(--color-primary))",
       color: "#ffffff",
       boxShadow: "none",
       font: "var(--font-button)",
@@ -133,7 +133,7 @@ export const MyTripsPageStyle = styled.div(
       },
 
       "&:focus-visible": {
-        outline: "2px solid var(--color-primary, #0b444e)",
+        outline: "2px solid var(--color-primary, var(--color-primary))",
         outlineOffset: "3px",
       },
     },
@@ -173,12 +173,12 @@ export const MyTripsPageStyle = styled.div(
         ...menuAnimation.button,
 
         "&.active": {
-          color: "var(--color-primary, #0b444e)",
-          borderBottomColor: "var(--color-primary, #0b444e)",
+          color: "var(--color-primary, var(--color-primary))",
+          borderBottomColor: "var(--color-primary, var(--color-primary))",
         },
 
         "&:focus-visible": {
-          outline: "2px solid var(--color-primary, #0b444e)",
+          outline: "2px solid var(--color-primary, var(--color-primary))",
           outlineOffset: "-4px",
         },
       },
@@ -196,7 +196,7 @@ export const MyTripsPageStyle = styled.div(
         width: 0,
         height: "3px",
         borderRadius: "4px 4px 0 0",
-        backgroundColor: "var(--color-primary, #0b444e)",
+        backgroundColor: "var(--color-primary, var(--color-primary))",
         pointerEvents: "none",
         zIndex: 1,
       },
@@ -266,7 +266,7 @@ export const MyTripsPageStyle = styled.div(
         color: "#8293a0",
 
         '&[aria-pressed="true"]': {
-          color: "var(--color-primary, #0b444e)",
+          color: "var(--color-primary, var(--color-primary))",
         },
       },
 
@@ -317,7 +317,7 @@ export const MyTripsPageStyle = styled.div(
       border: "1px dashed #c9dce0",
       borderRadius: "var(--radius-lg, 12px)",
       backgroundColor: "var(--trips-surface)",
-      color: "var(--color-primary, #0b444e)",
+      color: "var(--color-primary, var(--color-primary))",
 
       "& strong": {
         font: "var(--font-minititle)",
@@ -482,12 +482,12 @@ export const MyTripsPageStyle = styled.div(
       },
 
       "& .trips-tabs button:hover": {
-        color: "var(--color-primary, #0b444e)",
+        color: "var(--color-primary, var(--color-primary))",
       },
 
       "& .create-trip-card:hover": {
         backgroundColor: "#f4faf9",
-        borderColor: "var(--color-primary, #0b444e)",
+        borderColor: "var(--color-primary, var(--color-primary))",
       },
     },
 

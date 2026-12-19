@@ -35,7 +35,7 @@ export const AcceptButton = styled.button({
   borderRadius: 12,
   padding: 16,
   font: "inherit",
-  background: "#0D5357",
+  background: "var(--color-primary)",
   color: "#FFFFFF",
   cursor: "pointer",
 

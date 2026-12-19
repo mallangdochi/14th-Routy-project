@@ -5,8 +5,8 @@ const COLORS = {
   navy: "#0C293D",
   muted: "#718596",
   outline: "#DCE6E9",
-  primary: "#0D5357",
-  primaryHover: "#0B4549",
+  primary: "var(--color-primary)",
+  primaryHover: "var(--color-primary)",
   mint: "#E9FFF7",
   cream: "#FEFBF5",
 } as const;

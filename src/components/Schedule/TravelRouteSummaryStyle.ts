@@ -38,9 +38,9 @@ export const ModeButton = styled.button<{ $active: boolean }>`
   font-size: var(--font-size-body);
   font-weight: 600;
   cursor: pointer;
-  border: 1px solid ${({ $active }) => ($active ? "#0a414b" : "#dce5e6")};
-  background: ${({ $active }) => ($active ? "#0a414b" : "white")};
-  color: ${({ $active }) => ($active ? "#fff" : "#0a414b")};
+  border: 1px solid ${({ $active }) => ($active ? "var(--color-primary)" : "#dce5e6")};
+  background: ${({ $active }) => ($active ? "var(--color-primary)" : "white")};
+  color: ${({ $active }) => ($active ? "#fff" : "var(--color-primary)")};
   border-radius: var(--radius-md);
   &:focus-visible {
     outline: 3px solid #83bbc1;
@@ -98,7 +98,7 @@ export const Metric = styled.span`
   font-weight: 700;
   font-size: var(--font-size-body);
   a {
-    color: #0b626a;
+    color: var(--color-primary);
     margin-left: 10px;
     font-size: var(--font-size-body);
   }

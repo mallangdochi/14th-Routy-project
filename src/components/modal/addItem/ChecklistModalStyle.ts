@@ -248,7 +248,7 @@ export const ChecklistModalStyle = styled.div({
     borderRadius: "var(--radius-md)",
     "&:has(input:checked)": {
       backgroundColor: "#EDF8F4",
-      borderColor: "#0D5355",
+      borderColor: "var(--color-primary)",
     },
     "&[data-disabled=true]": { opacity: 0.55 },
     "& input": {

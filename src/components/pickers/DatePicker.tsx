@@ -7,7 +7,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { PickerStyle } from "./PickerStyle";
 import { usePicker, type Placement } from "./usePicker";
 
-// const teal = "#0A414B";
+// const teal = "#00565B";
 // const paper = "#FFFEFA";
 const teal = "var(--color-primary)";
 const paper = "var(--color-background)";

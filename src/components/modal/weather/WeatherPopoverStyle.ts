@@ -359,7 +359,7 @@ export const Message = styled.div({
     margin: "12px auto 0",
     border: "1px solid #cbd8d4",
     background: "#fff",
-    color: "#0d5357",
+    color: "var(--color-primary)",
     borderRadius: 8,
     padding: "8px 15px",
   },

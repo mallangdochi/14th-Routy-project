@@ -27,8 +27,8 @@ export const PageButton = styled.button<{ $active?: boolean }>(
     paddingInline: "6px",
     border: 0,
     borderRadius: "8px",
-    backgroundColor: $active ? "var(--color-primary, #0B444E)" : "transparent",
-    color: $active ? "#FFFFFF" : "var(--color-primary, #0B444E)",
+    backgroundColor: $active ? "var(--color-primary, var(--color-primary))" : "transparent",
+    color: $active ? "#FFFFFF" : "var(--color-primary, var(--color-primary))",
     font: "var(--font-caption, inherit)",
     fontWeight: $active ? 700 : 500,
     cursor: "pointer",
@@ -40,13 +40,13 @@ export const PageButton = styled.button<{ $active?: boolean }>(
     },
 
     "&:focus-visible": {
-      outline: "2px solid var(--color-primary, #0B444E)",
+      outline: "2px solid var(--color-primary, var(--color-primary))",
       outlineOffset: "2px",
     },
 
     "@media (hover: hover) and (pointer: fine)": {
       "&:hover:not(:disabled)": {
-        backgroundColor: $active ? "var(--color-primary, #0B444E)" : "#E7EFED",
+        backgroundColor: $active ? "var(--color-primary, var(--color-primary))" : "#E7EFED",
       },
     },
 

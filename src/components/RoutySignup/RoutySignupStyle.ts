@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 
-const teal = "#0A414B";
-const tealLight = "#0B626A";
+const teal = "var(--color-primary)";
+const tealLight = "var(--color-primary)";
 const paper = "#FFFEFA";
 const border = "#DCE5E6";
 const muted = "#778D90";
@@ -314,7 +314,7 @@ export const SubmitButton = styled.button({
   padding: "10px 20px",
   border: "none",
   borderRadius: "var(--radius-md)",
-  background: `linear-gradient(100deg, ${teal}, #00636C)`,
+  background: `linear-gradient(100deg, ${teal}, var(--color-primary))`,
   color: "#FFFFFF",
   font: "var(--font-button)",
   cursor: "pointer",

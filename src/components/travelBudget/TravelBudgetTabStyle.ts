@@ -116,7 +116,7 @@ export const TravelBudgetTabStyle = styled.section({
   "& .button-primary": {
     color: "var(--color-white)",
     backgroundColor: "var(--color-primary-strong)",
-    border: "1px solid #005359",
+    border: "1px solid var(--color-primary)",
     boxShadow: "0 2px 6px #00535922",
   },
   "& .button-primary:hover": {
@@ -498,7 +498,7 @@ export const TravelBudgetTabStyle = styled.section({
     width: "auto",
     height: 34,
     padding: "0 11px",
-    border: "1px solid #0d5357",
+    border: "1px solid var(--color-primary)",
     borderRadius: "var(--radius-md)",
     whiteSpace: "nowrap",
     fontSize: "var(--font-size-caption)",

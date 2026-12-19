@@ -82,12 +82,12 @@ export const LoginRequiredStyle = styled.div({
     marginTop: 28,
     padding: "14px 20px",
     borderRadius: 14,
-    backgroundColor: "#0D3E41",
+    backgroundColor: "var(--color-primary)",
     color: "#FFFFFF",
     fontSize: "var(--button-size)",
     fontWeight: 700,
     transition: "background-color 200ms ease",
-    "&:hover": { backgroundColor: "#005457" },
+    "&:hover": { backgroundColor: "var(--color-primary)" },
   },
 
   "& .login-required-signup": {

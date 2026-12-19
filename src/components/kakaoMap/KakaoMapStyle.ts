@@ -20,7 +20,7 @@ export const Message = styled.div({
   padding: 24,
   textAlign: "center",
   backgroundColor: "#f0f8f6",
-  color: "#005259",
+  color: "var(--color-primary)",
   fontSize: 14,
   lineHeight: 1.6,
   strong: { fontSize: 16 },

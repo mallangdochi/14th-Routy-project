@@ -127,7 +127,7 @@ export const PickerStyle = styled.div({
     "&:hover": { backgroundColor: "#e5eddb" },
   },
   '& button[aria-pressed="true"]': {
-    backgroundColor: "#24564b",
+    backgroundColor: "var(--color-primary)",
     color: "#ffffff",
   },
   "& .picker-range": {
@@ -179,7 +179,7 @@ export const PickerStyle = styled.div({
     marginTop: "16px",
     borderRadius: "10px",
     color: "#fff",
-    backgroundColor: "#24564b",
+    backgroundColor: "var(--color-primary)",
     "&:hover": { backgroundColor: "#183f37" },
   },
   "& .picker-date-heading": {
@@ -320,7 +320,7 @@ export const PickerStyle = styled.div({
     },
 
     '& .picker-option[data-current-month="true"][aria-pressed="true"]': {
-      boxShadow: "inset 0 0 0 2px #24564B, inset 0 0 0 3px #FFFFFF",
+      boxShadow: "inset 0 0 0 2px var(--color-primary), inset 0 0 0 3px #FFFFFF",
     },
   },
   "@media (max-width: 1023px)": {
@@ -380,7 +380,7 @@ export const PickerStyle = styled.div({
     },
     '& .picker-periods .picker-option[aria-pressed="true"]': {
       backgroundColor: "#E1F3F1",
-      color: "#075653",
+      color: "var(--color-primary)",
       fontWeight: 700,
     },
     "& .picker-time-fields": {
@@ -422,7 +422,7 @@ export const PickerStyle = styled.div({
         backgroundColor: "#EDF6F5",
       },
       "& .picker-confirm:hover:not(:disabled)": {
-        backgroundColor: "#064744",
+        backgroundColor: "var(--color-primary)",
       },
     },
   },
@@ -579,7 +579,7 @@ export const DateRangeModalStyle = styled.dialog({
     gap: "12px",
     flexShrink: 0,
   },
-  "& h2": { fontSize: "22px", lineHeight: 1.4, color: "#075653" },
+  "& h2": { fontSize: "22px", lineHeight: 1.4, color: "var(--color-primary)" },
   "& .range-close": {
     display: "flex",
     alignItems: "center",

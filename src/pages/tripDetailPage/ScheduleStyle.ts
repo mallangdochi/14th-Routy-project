@@ -589,7 +589,7 @@ export const MainTab = styled.button<{
   gap: "10px",
   height: "48px",
 
-  color: $active ? "#004F53" : "#30383A",
+  color: $active ? "var(--color-primary)" : "#30383A",
   fontSize: "var(--font-size-subtitle)",
   fontWeight: $active ? 700 : 500,
 
@@ -921,17 +921,17 @@ export const EditModeButton = styled.button<{
   flexShrink: 0,
   height: "32px",
   padding: "0 10px",
-  border: $active ? "1px solid #006D70" : "1px solid #DDE7E7",
+  border: $active ? "1px solid var(--color-primary)" : "1px solid #DDE7E7",
   borderRadius: "var(--radius-md)",
-  backgroundColor: $active ? "#006D70" : "#FFFFFF",
-  color: $active ? "#FFFFFF" : "#004F53",
+  backgroundColor: $active ? "var(--color-primary)" : "#FFFFFF",
+  color: $active ? "#FFFFFF" : "var(--color-primary)",
   fontSize: "var(--font-size-subtitle)",
   fontWeight: 700,
   transition: "all 0.2s ease",
 
   "&:hover": {
-    backgroundColor: $active ? "#005558" : "#EFF8F8",
-    borderColor: "#006D70",
+    backgroundColor: $active ? "var(--color-primary)" : "#EFF8F8",
+    borderColor: "var(--color-primary)",
   },
 
   "@media (min-width: 768px) and (max-width: 1199px)": {
@@ -1794,7 +1794,7 @@ export const FilterButton = styled.button<{
   position: "relative",
   zIndex: 1,
 
-  backgroundColor: $active ? "#005259" : "#FFFFFF",
+  backgroundColor: $active ? "var(--color-primary)" : "#FFFFFF",
   color: $active ? "#FFFFFF" : "#283638",
 
   transition:
@@ -1806,7 +1806,7 @@ export const FilterButton = styled.button<{
   flexShrink: 0,
 
   "&:hover": {
-    backgroundColor: $active ? "#005259" : "#EAF7F7",
+    backgroundColor: $active ? "var(--color-primary)" : "#EAF7F7",
   },
 
   "@media (max-width: 1199px)": {
@@ -1833,11 +1833,11 @@ export const RouteToggle = styled.button<{ $active: boolean }>(
     flexShrink: 0,
     whiteSpace: "nowrap",
 
-    border: "1px solid #006D70",
+    border: "1px solid var(--color-primary)",
     borderRadius: "var(--radius-md)",
 
     // 경로 표시 상태에 따른 배경색
-    backgroundColor: $active ? "#FFFFFF" : "#005259",
+    backgroundColor: $active ? "#FFFFFF" : "var(--color-primary)",
     color: $active ? "#000000" : "#FFFFFF",
 
     fontSize: "var(--font-size-subtitle)",
@@ -1861,7 +1861,7 @@ export const RouteToggle = styled.button<{ $active: boolean }>(
     },
 
     "&:hover": {
-      backgroundColor: $active ? "#EFF8F8" : "#003E43",
+      backgroundColor: $active ? "#EFF8F8" : "var(--color-primary)",
       transform: "translateY(-2px)",
       boxShadow: "0 4px 12px rgba(0,82,89,0.15)",
     },
@@ -1930,7 +1930,7 @@ export const MobileFilterTrigger = styled.button({
   width: "100%",
   height: "36px",
   padding: "0 9px",
-  border: "1px solid #006D70",
+  border: "1px solid var(--color-primary)",
   borderRadius: "var(--radius-md)",
   backgroundColor: "var(--color-white)",
   color: "#283638",

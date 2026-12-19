@@ -133,7 +133,7 @@ export const MenuButton = styled.button<MenuButtonProps>(({ $active }) => ({
   border: 0,
   borderRadius: "var(--radius-md, 8px)",
   backgroundColor: $active ? "#ECF8F5" : "transparent",
-  color: $active ? "var(--color-primary, #0B444E)" : "#FFFFFF",
+  color: $active ? "var(--color-primary, var(--color-primary))" : "#FFFFFF",
   font: "var(--font-nav)",
   fontWeight: $active ? 700 : 500,
   textAlign: "left",

@@ -239,7 +239,7 @@ export const AddPlaceModalStyle = styled("div")({
     overscrollBehavior: "contain",
     scrollbarGutter: "stable",
     scrollbarWidth: "thin",
-    scrollbarColor: "#0D3E41 #EDF3F0",
+    scrollbarColor: "var(--color-primary) #EDF3F0",
 
     "&::-webkit-scrollbar": {
       width: 6,
@@ -252,11 +252,11 @@ export const AddPlaceModalStyle = styled("div")({
 
     "&::-webkit-scrollbar-thumb": {
       borderRadius: 999,
-      backgroundColor: "#0D3E41",
+      backgroundColor: "var(--color-primary)",
     },
 
     "&::-webkit-scrollbar-thumb:hover": {
-      backgroundColor: "#17625E",
+      backgroundColor: "var(--color-primary)",
     },
   },
 
@@ -297,7 +297,7 @@ export const AddPlaceModalStyle = styled("div")({
       width: 20,
       height: 20,
       margin: 0,
-      accentColor: "#0D666A",
+      accentColor: "var(--color-primary)",
       cursor: "pointer",
 
       "&:focus-visible": {
@@ -469,11 +469,11 @@ export const AddPlaceModalStyle = styled("div")({
   },
 
   "& .primary-button": {
-    backgroundColor: "#0D5558",
+    backgroundColor: "var(--color-primary)",
     color: "#FFFFFF",
 
     "&:hover:not(:disabled)": {
-      backgroundColor: "#0D3E41",
+      backgroundColor: "var(--color-primary)",
     },
 
     "&:disabled": {

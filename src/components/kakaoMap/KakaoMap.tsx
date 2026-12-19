@@ -73,7 +73,7 @@ function createMarkerContent(
       ? "#D8673C"
       : order === 1
         ? "#188575"
-        : "#0A414B";
+        : "#00565B";
 
   box.title = `${kind} ${order}. ${stop.title}${
     stop.time ? ` · ${stop.time}` : ""
