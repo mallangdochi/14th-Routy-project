@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { Link } from "react-router";
+import { menuAnimation } from "../../styles/animation";
 
 interface MenuButtonProps {
   $active: boolean;
@@ -73,10 +74,8 @@ export const LogoArea = styled(Link)({
 });
 
 export const Logo = styled.img({
-  display: "block",
   width: "var(--sidebar-logo-width, 120px)",
   maxHeight: "var(--sidebar-logo-max-height, 44px)",
-  height: "auto",
   objectFit: "contain",
   flexShrink: 0,
   filter: "brightness(0) invert(1)",
@@ -94,7 +93,6 @@ export const UserSection = styled.div({
 });
 
 export const Avatar = styled.img({
-  display: "block",
   width: "calc(var(--sidebar-avatar-size, 40px) * 2)",
   height: "calc(var(--sidebar-avatar-size, 40px) * 2)",
   borderRadius: "var(--radius-full, 9999px)",
@@ -113,6 +111,8 @@ export const UserName = styled.span({
 });
 
 export const Navigation = styled.nav({
+  position: "relative",
+  isolation: "isolate",
   display: "flex",
   flexDirection: "column",
   width: "100%",
@@ -121,7 +121,22 @@ export const Navigation = styled.nav({
   flexShrink: 0,
 });
 
+export const MenuIndicator = styled.div<{ $index: number }>(({ $index }) => ({
+  position: "absolute",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "var(--sidebar-main-nav-height, 44px)",
+  borderRadius: "var(--radius-md, 8px)",
+  backgroundColor: "#ECF8F5",
+  pointerEvents: "none",
+  transform: `translateY(calc(${$index} * (var(--sidebar-main-nav-height, 44px) + var(--sidebar-main-nav-gap, 4px))))`,
+  ...menuAnimation.indicator,
+}));
+
 export const MenuButton = styled.button<MenuButtonProps>(({ $active }) => ({
+  position: "relative",
+  zIndex: 1,
   display: "flex",
   alignItems: "center",
   width: "100%",
@@ -130,16 +145,13 @@ export const MenuButton = styled.button<MenuButtonProps>(({ $active }) => ({
   padding: "0 var(--space-3, 12px)",
   gap: "var(--sidebar-icon-text-gap, 12px)",
   flexShrink: 0,
-  border: 0,
   borderRadius: "var(--radius-md, 8px)",
-  backgroundColor: $active ? "#ECF8F5" : "transparent",
   color: $active ? "var(--color-primary, var(--color-primary))" : "#FFFFFF",
   font: "var(--font-nav)",
   fontWeight: $active ? 700 : 500,
   textAlign: "left",
   whiteSpace: "nowrap",
-  cursor: "pointer",
-  transition: "background-color 0.2s ease, color 0.2s ease",
+  ...menuAnimation.button,
 
   "& svg": {
     width: "var(--sidebar-icon-size, 20px)",
@@ -148,7 +160,7 @@ export const MenuButton = styled.button<MenuButtonProps>(({ $active }) => ({
   },
 
   "&:hover": {
-    backgroundColor: $active ? "#ECF8F5" : "rgba(255, 255, 255, 0.12)",
+    backgroundColor: $active ? "transparent" : "rgba(255, 255, 255, 0.12)",
   },
 
   "&:focus-visible": {
@@ -187,16 +199,12 @@ export const FooterButton = styled.button({
   padding: "0 var(--space-3, 12px)",
   gap: "var(--sidebar-icon-text-gap, 12px)",
   flexShrink: 0,
-  border: 0,
   borderRadius: "var(--radius-md, 8px)",
-  backgroundColor: "transparent",
-  color: "#FFFFFF",
   font: "var(--font-nav)",
   fontWeight: 500,
   textAlign: "left",
   whiteSpace: "nowrap",
-  cursor: "pointer",
-  transition: "background-color 0.2s ease",
+  ...menuAnimation.button,
 
   "& svg": {
     width: "var(--sidebar-icon-size, 20px)",

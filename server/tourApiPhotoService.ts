@@ -185,7 +185,7 @@ function categoryMatches(item: TourItem, category?: string): boolean {
   if (!code || !category) return true;
   if (category === "음식점" || category === "카페") return code === "39";
   if (category === "숙소") return code === "32";
-  if (category === "관광") return ["12", "14", "15", "25", "28"].includes(code);
+  if (category === "관광") return ["12", "14", "15", "25", "28", "38"].includes(code);
   return true;
 }
 
@@ -198,7 +198,7 @@ function groupKey(name: string, address: string, category?: string): string | nu
   return JSON.stringify([area.province, area.district, base, category]);
 }
 
-function getVerified(name: string, address: string, lat?: number, lng?: number, category?: string) {
+function getVerifiedEntry(name: string, address: string, lat?: number, lng?: number, category?: string) {
   const key = groupKey(name, address, category);
   if (!key || !validPoint(lat, lng)) return undefined;
   const entries = verifiedPhotos.get(key) ?? [];
@@ -210,7 +210,12 @@ function getVerified(name: string, address: string, lat?: number, lng?: number, 
     categoryMatches(entry.item, category) &&
     matchesPlace(entry.item, name, address, lat, lng) &&
     placeDistance(entry.item, lat, lng) <= ALIAS_RADIUS,
-  )?.data;
+  );
+}
+
+/** Reuse the same verified content identity in non-photo TourAPI consumers. */
+export function getVerifiedTourItem(name: string, address: string, lat?: number, lng?: number, category?: string): TourItem | undefined {
+  return getVerifiedEntry(name, address, lat, lng, category)?.item;
 }
 
 function registerVerified(item: TourItem, result: TourPhotoResult, name: string, address: string, category?: string) {
@@ -223,7 +228,7 @@ function registerVerified(item: TourItem, result: TourPhotoResult, name: string,
   verifiedPhotos.set(key, [...entries, { item, data: result, expires: Date.now() + SUCCESS_TTL }].slice(-6));
 }
 
-function rankedItems(items: TourItem[], name: string, address: string, lat?: number, lng?: number, category?: string): TourItem[] {
+export function rankedItems(items: TourItem[], name: string, address: string, lat?: number, lng?: number, category?: string): TourItem[] {
   const ranked = items.filter(item => categoryMatches(item, category))
     .map(item => ({ item, score: matchScore(item, name, address, lat, lng) }))
     .filter(entry => entry.score > 0)
@@ -244,7 +249,7 @@ function rankedItems(items: TourItem[], name: string, address: string, lat?: num
   return [...group, ...ranked.filter(entry => !grouped.has(entry))].map(entry => entry.item);
 }
 
-function keywordCandidates(name: string, address: string): string[] {
+export function keywordCandidates(name: string, address: string): string[] {
   const base = canonicalName(name, address);
   const { province, district } = locality(address);
   const local = district?.slice(0, -1) || province;
@@ -351,7 +356,7 @@ export async function getItems<T>(endpoint: string, params: Record<string, strin
 export async function lookupTourImage(name: string, address: string, lat?: number, lng?: number, category?: string): Promise<TourPhotoResult> {
   const key = process.env.TOUR_API_SERVICE_KEY?.trim();
   if (!key) throw new Error("TOUR_API_SERVICE_KEY가 서버에 설정되지 않았습니다.");
-  const shared = getVerified(name, address, lat, lng, category);
+  const shared = getVerifiedEntry(name, address, lat, lng, category)?.data;
   if (shared) return shared;
   const cacheKey = JSON.stringify(["place-match-3", canonicalName(name, address), address.trim().replace(/\s+/gu, " "), lat ?? null, lng ?? null, category ?? null]);
   const cached = cache.get(cacheKey);

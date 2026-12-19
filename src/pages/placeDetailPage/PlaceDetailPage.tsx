@@ -81,10 +81,18 @@ function finiteCoordinate(input: string | null): number | undefined {
 }
 
 type PlaceCategory = "관광" | "음식점" | "카페" | "숙소";
+
+// 카카오의 전체 분류 경로를 우선 확인합니다. 테마거리/카페거리는
+// 개별 카페가 아니라 관광명소로 분류해야 TourAPI의 같은 장소와 매칭됩니다.
+function isTouristCategoryName(value: string): boolean {
+  return /(?:^|>)\s*(?:관광\s*,\s*명소|관광명소|관광지|테마거리|카페거리|음식문화거리|도보여행|문화유적|유적지)\s*(?:>|$)/u.test(value);
+}
+
 function normalizePlaceCategory(
   category: string,
   categoryName = "",
 ): PlaceCategory {
+  if (isTouristCategoryName(categoryName) || isTouristCategoryName(category)) return "관광";
   if (/카페|커피|찻집/.test(category)) return "카페";
   if (/숙소|숙박|호텔|펜션|모텔|게스트하우스/.test(category)) return "숙소";
   if (/음식점|맛집|식당/.test(category)) return "음식점";
@@ -304,17 +312,36 @@ export default function PlaceDetailPage() {
       : null,
   );
 
-  const tourCategory = place?.category;
+  const rawTourCategory = currentPlace?.category ?? "";
+  const tourCategoryName = place?.categoryName ?? "";
+  const tourCategory = place
+    ? isTouristCategoryName(tourCategoryName) || isTouristCategoryName(rawTourCategory)
+      ? "관광"
+      : /쇼핑|shopping/i.test(`${rawTourCategory} ${tourCategoryName}`)
+        ? "쇼핑"
+        : /^(?:restaurant|cafe|accommodation)$/i.test(rawTourCategory)
+          ? rawTourCategory.toLowerCase()
+          : normalizePlaceCategory(place.category, tourCategoryName)
+    : undefined;
+  const validTourCoords = typeof photoLat === "number" && typeof photoLng === "number" &&
+    Number.isFinite(photoLat) && Number.isFinite(photoLng) &&
+    photoLat >= 33 && photoLat <= 43 && photoLng >= 124 && photoLng <= 132;
+  const canLookupTour = Boolean(photoName && (photoAddress || validTourCoords));
+  const tourDetailKey = JSON.stringify([photoKey, tourCategory ?? "", tourCategoryName]);
   useEffect(() => {
-    if (!photoName || !photoAddress) return;
+    if (!canLookupTour) return;
     const controller = new AbortController();
     const search = new URLSearchParams({
       name: photoName,
       address: photoAddress,
+      v: "common-detail-2",
     });
     if (tourCategory) search.set("category", tourCategory);
-    if (Number.isFinite(photoLat)) search.set("lat", String(photoLat));
-    if (Number.isFinite(photoLng)) search.set("lng", String(photoLng));
+    if (tourCategoryName) search.set("categoryName", tourCategoryName);
+    if (validTourCoords) {
+      search.set("lat", String(photoLat));
+      search.set("lng", String(photoLng));
+    }
     void fetch(`/api/tour/details?${search.toString()}`, {
       signal: controller.signal,
     })
@@ -324,29 +351,28 @@ export default function PlaceDetailPage() {
       })
       .then((data) => {
         if (!controller.signal.aborted)
-          setTourDetails({ key: `${photoKey}|${tourCategory ?? ""}`, data });
+          setTourDetails({ key: tourDetailKey, data });
       })
       .catch(() => {
         if (!controller.signal.aborted)
           setTourDetails({
-            key: `${photoKey}|${tourCategory ?? ""}`,
+            key: tourDetailKey,
             data: null,
           });
       });
     return () => controller.abort();
-  }, [photoKey, photoName, photoAddress, photoLat, photoLng, tourCategory]);
+  }, [tourDetailKey, photoName, photoAddress, photoLat, photoLng, tourCategory, tourCategoryName, validTourCoords, canLookupTour]);
   const detail =
-    tourDetails?.key === `${photoKey}|${tourCategory ?? ""}`
+    tourDetails?.key === tourDetailKey
       ? tourDetails.data
       : null;
   const detailsLoading = Boolean(
-    photoName &&
-    photoAddress &&
-    tourDetails?.key !== `${photoKey}|${tourCategory ?? ""}`,
+    canLookupTour &&
+    tourDetails?.key !== tourDetailKey,
   );
 
   const detailFailed =
-    tourDetails?.key === `${photoKey}|${tourCategory ?? ""}` &&
+    tourDetails?.key === tourDetailKey &&
     tourDetails.data === null;
   const detailValue = (value: string | null | undefined, fallback: string) =>
     detailsLoading
