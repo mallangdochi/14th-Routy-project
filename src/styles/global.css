@@ -132,6 +132,10 @@
   --sidebar-collapsed-icon-size: 20px;
   --sidebar-collapsed-nav-gap: 8px;
   --sidebar-collapsed-avatar-size: 36px;
+
+  /* 모바일 상단&하단 배너 여백 */
+  --mobile-header-height: 0px;
+  --mobile-footer-height: 0px;
 }
 
 @media (min-width: 768px) {

@@ -1977,10 +1977,19 @@ function ScheduleContent({
 
     const update = () => {
       frame = 0;
-      if (!mobile.matches || !mobileNav.getClientRects().length) {
+      const clearance =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--mobile-footer-height",
+          ),
+        ) || 0;
+      if (
+        !mobile.matches ||
+        !mobileNav.getClientRects().length ||
+        clearance <= 0
+      ) {
         hasClearance = false;
         bottomSpace.removeAttribute("data-expanded");
-        bottomSpace.style.removeProperty("--schedule-nav-clearance");
         return;
       }
 
@@ -1996,8 +2005,7 @@ function ScheduleContent({
           ? navBounds.top
           : wrapperBounds.height > 0
             ? wrapperBounds.top
-            : viewportBottom - 90;
-      const clearance = Math.max(0, Math.ceil(viewportBottom - navTop));
+            : viewportBottom - clearance;
       const contentBottom = bottomSpace.getBoundingClientRect().top;
 
       let scrollOffset = window.scrollY;
@@ -2017,14 +2025,6 @@ function ScheduleContent({
         contentBottom <= viewportBottom + (hasClearance ? 64 : 16);
       hasClearance = clearance > 0 && canOverlapNav && isNearEnd;
       bottomSpace.toggleAttribute("data-expanded", hasClearance);
-      if (hasClearance) {
-        bottomSpace.style.setProperty(
-          "--schedule-nav-clearance",
-          `${clearance}px`,
-        );
-      } else {
-        bottomSpace.style.removeProperty("--schedule-nav-clearance");
-      }
     };
 
     const queueUpdate = () => {
@@ -2054,7 +2054,6 @@ function ScheduleContent({
       viewport?.removeEventListener("resize", queueUpdate);
       viewport?.removeEventListener("scroll", queueUpdate);
       bottomSpace.removeAttribute("data-expanded");
-      bottomSpace.style.removeProperty("--schedule-nav-clearance");
     };
   }, [activeTab, mobileNav, usesDynamicBottomSpace]);
 

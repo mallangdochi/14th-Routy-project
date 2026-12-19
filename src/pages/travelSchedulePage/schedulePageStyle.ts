@@ -20,7 +20,7 @@ export const SchedulePageLayout = styled.div({
   },
 
   "& .page-mobile-header": {
-    height: "var(--mobile-header-height, 80px)",
+    height: "var(--mobile-header-height, 0px)",
     flexShrink: 0,
   },
   "& .trips-breadcrumb": {
@@ -288,7 +288,7 @@ export const SchedulePageStyle = styled.section({
     "--button-size": "16px",
     "--caption-size": "14px",
     "--event-height": "34px",
-    padding: "12px 12px 24px",
+    padding: "12px 12px calc(24px + var(--mobile-footer-height, 0px))",
     "& .schedule-header": {
       flexDirection: "column",
       gap: "20px",

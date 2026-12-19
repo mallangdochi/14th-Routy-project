@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ArrowLeftRight, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 
 import { MobileProfile, NavStyle, UlStyle, UpdateButton } from "./mobileStyle";
+import { useBannerHeight } from "./useBannerHeight";
 
 export type MobileUpdateMode = "edit" | "delete" | "move" | null;
 
@@ -40,7 +41,7 @@ export default function MobileUpdate({
   onMoveClose,
   onSave,
 }: MobileUpdateProps) {
-  const navRef = useRef<HTMLElement>(null);
+  const navRef = useBannerHeight("bottom");
   const moveRef = useRef<HTMLButtonElement>(null);
   const moveOpen = selectedMode === "move" && !moveDisabled && !busy;
 

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link, useLocation } from "react-router";
 import {
   Briefcase,
@@ -11,6 +11,7 @@ import {
 
 import { useAuth } from "../../contexts/AuthContext";
 import { LinkStyle, MobileProfile, NavStyle, UlStyle } from "./mobileStyle";
+import { useBannerHeight } from "./useBannerHeight";
 
 type LoginNotice = "trip" | "saved" | null;
 
@@ -36,7 +37,7 @@ export default function MobileNav() {
 
 function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
   const [notice, setNotice] = useState<LoginNotice>(null);
-  const navRef = useRef<HTMLElement>(null);
+  const navRef = useBannerHeight("bottom");
   const noticeId = useId();
 
   const isTravelPage =
