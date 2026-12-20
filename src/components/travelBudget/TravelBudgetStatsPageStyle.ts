@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { keyframes } from "@emotion/react";
+import { menuAnimation } from "../../styles/animation";
 const budgetBarX = keyframes({
   from: { transform: "scaleX(0)" },
   to: { transform: "scaleX(1)" },
@@ -11,7 +12,9 @@ const budgetBarY = keyframes({
 
 export const TravelBudgetStatsPageStyle = styled.div({
   display: "flex",
+  height: "100dvh",
   minHeight: "100dvh",
+  overflow: "hidden",
   minWidth: 0,
   background: "#fafaf8",
   color: "#0c1d4d",
@@ -27,10 +30,16 @@ export const TravelBudgetStatsPageStyle = styled.div({
     height: "100dvh",
     zIndex: 3,
   },
+  "& .stats-scroll": {
+    flex: "1 1 0",
+    minWidth: 0,
+    minHeight: 0,
+    overflowY: "auto",
+  },
   "& .stats-main": {
     width: "100%",
     maxWidth: 1420,
-    margin: "0 auto",
+    marginInline: "auto",
     minWidth: 0,
     padding: "28px 28px 42px",
   },
@@ -42,7 +51,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    margin: "0 0 var(--space-4)",
+    marginBottom: "var(--space-4)",
     minHeight: 38,
   },
   "& .stats-topline h1": {
@@ -138,7 +147,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     display: "flex",
     alignItems: "center",
     gap: "var(--space-2)",
-    margin: "0 0 18px",
+    marginBottom: 18,
     color: "#0a2856",
     fontSize: "var(--font-size-subtitle)",
     fontWeight: 800,
@@ -162,7 +171,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     lineHeight: 1.1,
   },
   "& .total-card > p": {
-    margin: "7px 0 0",
+    marginTop: 7,
     color: "#7890b3",
     fontSize: "var(--font-size-body)",
   },
@@ -247,7 +256,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     gridTemplateColumns: "27px 70px minmax(40px,1fr) 92px 44px",
     gap: "var(--space-2)",
     alignItems: "center",
-    margin: "10px 0",
+    marginBlock: 10,
     fontSize: "var(--font-size-caption)",
   },
   "& .member-line img": {
@@ -296,7 +305,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     display: "flex",
     justifyContent: "space-between",
     gap: "var(--space-2)",
-    padding: "var(--space-1) 0",
+    paddingBlock: "var(--space-1)",
   },
   "& .settlement-note .receive": {
     color: "#008b7d",
@@ -322,22 +331,44 @@ export const TravelBudgetStatsPageStyle = styled.div({
     background: "#f89abb",
   },
   "& .mode-switch": {
+    position: "relative",
+    isolation: "isolate",
     display: "flex",
     borderRadius: "var(--radius-md)",
     background: "var(--color-surface-gray)",
     padding: 3,
     gap: 2,
   },
+  "& .mode-indicator": {
+    ...menuAnimation.indicator,
+    position: "absolute",
+    top: 3,
+    bottom: 3,
+    left: 3,
+    width: "calc((100% - 8px) / 2)",
+    borderRadius: "var(--radius-md)",
+    background: "#00827c",
+    pointerEvents: "none",
+    zIndex: 0,
+    transform: "translateX(0)",
+  },
+  '& .mode-switch[data-mode="ratio"] .mode-indicator': {
+    transform: "translateX(calc(100% + 2px))",
+  },
   "& .mode-switch button": {
+    ...menuAnimation.button,
+    position: "relative",
+    zIndex: 1,
+    flex: "1 1 0",
+    whiteSpace: "nowrap",
     padding: "6px var(--space-3)",
     fontSize: "var(--font-size-caption)",
     color: "#8091b2",
     fontWeight: 750,
     borderRadius: "var(--radius-md)",
   },
-  "& .mode-switch button.active": {
+  '& .mode-switch button[aria-pressed="true"]': {
     color: "var(--color-white)",
-    background: "#00827c",
   },
   "& .category-inside": {
     display: "flex",
@@ -375,7 +406,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     fontSize: "var(--font-size-caption)",
   },
   "& .donut-hole strong": {
-    margin: "3px 0",
+    marginBlock: 3,
     fontSize: "var(--font-size-subtitle)",
     fontWeight: 850,
     whiteSpace: "nowrap",
@@ -431,7 +462,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
   },
   "& .day-column": {
     minWidth: 80,
-    padding: "0 var(--space-2)",
+    paddingInline: "var(--space-2)",
     flex: 1,
     display: "flex",
     flexDirection: "column",
@@ -458,7 +489,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     flexDirection: "column",
     justifyContent: "flex-end",
     height: 100,
-    padding: "0 var(--space-1)",
+    paddingInline: "var(--space-1)",
   },
   "& .daily-bar": {
     width: "100%",
@@ -587,7 +618,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     },
   },
   "@media (max-width: 767px)": {
-    display: "block",
+    flexDirection: "column",
     minWidth: 320,
     background: "#fafaf8",
     "& .stats-sidebar": {
@@ -595,6 +626,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     },
     "& .stats-mobile-header": {
       display: "block",
+      flexShrink: 0,
       position: "sticky",
       top: 0,
       zIndex: 5,
@@ -602,6 +634,7 @@ export const TravelBudgetStatsPageStyle = styled.div({
     },
     "& .stats-mobile-nav": {
       display: "block",
+      flexShrink: 0,
     },
     "& .stats-main": {
       padding: "calc(90px + env(safe-area-inset-top, 0px)) 14px 125px",

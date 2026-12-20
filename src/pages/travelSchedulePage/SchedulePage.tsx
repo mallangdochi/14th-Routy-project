@@ -22,6 +22,7 @@ import {
 import MainSidebar from "../../components/MainSidebar/MainSidebar";
 import MobileNav from "../../components/mobileBanner/MobileFooter";
 import MobileHeader from "../../components/mobileBanner/MobileHeader";
+import ScrollToTop from "../../components/common/scrollToTop/ScrollToTop";
 import { Link } from "react-router";
 import Breadcrumb from "../../components/MainSidebar/mainHeader/Breadcrumb";
 
@@ -75,6 +76,7 @@ export default function SchedulePage({
   getTripHref = (trip) => `/trip-schedule/${encodeURIComponent(trip.id)}`,
 }: SchedulePageProps) {
   const { user } = useAuth();
+  const pageScrollRef = useRef<HTMLDivElement>(null);
   const userId = user?.id;
   const [attempt, setAttempt] = useState(0);
   const [queryResult, setQueryResult] = useState<TripQueryResult | null>(null);
@@ -220,7 +222,8 @@ export default function SchedulePage({
       </aside>
 
       <SchedulePageStyle
-        as="main"
+        ref={pageScrollRef}
+        role="main"
         className="page-content"
         aria-labelledby={titleId}
       >
@@ -422,6 +425,7 @@ export default function SchedulePage({
           <MobileNav />
         </div>
       </SchedulePageStyle>
+      <ScrollToTop scrollRef={pageScrollRef} />
     </SchedulePageLayout>
   );
 }

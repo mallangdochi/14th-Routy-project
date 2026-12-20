@@ -181,8 +181,6 @@ export const TripDaysPageStyle = styled.div({
     minHeight: 0,
     overflowY: "auto",
     padding: "var(--space-6) var(--space-10) var(--space-10)",
-    scrollbarWidth: "thin",
-    scrollbarColor: "#527F79 transparent",
   },
 
   "& .trip-days-inner": {
