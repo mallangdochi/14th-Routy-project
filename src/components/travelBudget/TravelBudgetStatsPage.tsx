@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import {
   ChevronLeft,
@@ -12,6 +12,8 @@ import {
 import MainSidebar from "../MainSidebar/MainSidebar";
 import MobileHeader from "../mobileBanner/MobileHeader";
 import MobileNav from "../mobileBanner/MobileFooter";
+import Scrollbar from "../scrollbar/Scrollbar";
+import ScrollToTop from "../common/scrollToTop/ScrollToTop";
 import fallbackAvatar from "../../assets/profileAvatars/P1.webp";
 import {
   BUDGET_CATEGORIES,
@@ -47,6 +49,7 @@ export default function TravelBudgetStatsPage() {
 }
 
 function BudgetStatsContents({ tripId }: { tripId: string }) {
+  const pageScrollRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { snapshot, members, dates, loading, error, membersError } =
     useTripBudget(tripId);
@@ -177,9 +180,12 @@ function BudgetStatsContents({ tripId }: { tripId: string }) {
           <MobileHeader />
         </div>
 
-        <main className="stats-main">
-          <Loader />
-        </main>
+        <Scrollbar className="stats-scroll" ref={pageScrollRef}>
+          <main className="stats-main">
+            <Loader />
+          </main>
+        </Scrollbar>
+        <ScrollToTop scrollRef={pageScrollRef} />
 
         <div className="stats-mobile-nav">
           <MobileNav />
@@ -190,9 +196,12 @@ function BudgetStatsContents({ tripId }: { tripId: string }) {
   if (error || !snapshot)
     return (
       <S>
-        <main className="stats-main">
-          <p role="alert">{error || "여행 데이터를 찾지 못했습니다."}</p>
-        </main>
+        <Scrollbar className="stats-scroll" ref={pageScrollRef}>
+          <main className="stats-main">
+            <p role="alert">{error || "여행 데이터를 찾지 못했습니다."}</p>
+          </main>
+        </Scrollbar>
+        <ScrollToTop scrollRef={pageScrollRef} />
       </S>
     );
 
@@ -204,375 +213,387 @@ function BudgetStatsContents({ tripId }: { tripId: string }) {
       <div className="stats-mobile-header">
         <MobileHeader />
       </div>
-      <main className="stats-main">
-        <header className="stats-topline">
-          <button
-            type="button"
-            className="back-arrow"
-            onClick={back}
-            aria-label="가계부로 돌아가기"
-          >
-            <ChevronLeft size={22} />
-          </button>
-          <h1>지출 통계</h1>
-        </header>
-        <div className="trip-banner">
-          {tripImage ? (
-            <img
-              className="trip-cover"
-              src={tripImage}
-              alt={`${trip?.region ?? "여행"} 지역 사진`}
-            />
-          ) : (
-            <div
-              className="trip-cover trip-cover-placeholder"
-              role="img"
-              aria-label="여행 이미지 없음"
+      <Scrollbar className="stats-scroll" ref={pageScrollRef}>
+        <main className="stats-main">
+          <header className="stats-topline">
+            <button
+              type="button"
+              className="back-arrow"
+              onClick={back}
+              aria-label="가계부로 돌아가기"
             >
-              <CalendarDays size={28} aria-hidden="true" />
-            </div>
-          )}
-          <div className="trip-details">
-            <strong>{trip?.name ?? "여행"}</strong>
-            <span>
-              {start.replaceAll("-", ".")} ~ {end.replaceAll("-", ".")} ·{" "}
-              {Math.max(0, stats.countDays - 1)}박 {stats.countDays}일
-            </span>
-          </div>
-          <button type="button" className="back-budget" onClick={back}>
-            가계부로 돌아가기
-          </button>
-        </div>
-        {membersError && <p role="alert">{membersError}</p>}
-        <div className="stats-summary-row">
-          <section className="stats-card total-card">
-            <h2>
-              <span className="teal-icon">◇</span> 총 지출
-            </h2>
-            <strong>{WON(stats.total)}</strong>
-            <p>여행 전체 누적 지출</p>
-          </section>
-          <section className="stats-card funds-card">
-            <div className="card-heading">
-              <h2>
-                <Wallet size={20} /> 예산 현황
-              </h2>
-            </div>
-            {budget === null ? (
-              <p className="no-data">설정된 예산이 없어요.</p>
+              <ChevronLeft size={22} />
+            </button>
+            <h1>지출 통계</h1>
+          </header>
+          <div className="trip-banner">
+            {tripImage ? (
+              <img
+                className="trip-cover"
+                src={tripImage}
+                alt={`${trip?.region ?? "여행"} 지역 사진`}
+              />
             ) : (
-              <>
-                <div className="funds-numbers">
-                  <div>
-                    <span>전체 예산</span>
-                    <strong>{WON(budget)}</strong>
-                  </div>
-                  <div>
-                    <span>남은 금액</span>
-                    <strong className={remaining < 0 ? "over" : "remaining"}>
-                      {WON(remaining)}
-                    </strong>
-                    <small>({Math.max(0, 100 - used).toFixed(1)}%)</small>
-                  </div>
-                </div>
-                <div className="progress-track">
-                  <div style={{ width: `${Math.min(100, used)}%` }} />
-                </div>
-                <div className="funds-label">
-                  <span>
-                    {WON(stats.total)} ({used.toFixed(1)}%) 사용
-                  </span>
-                  <span>{WON(budget)}</span>
-                </div>
-              </>
-            )}
-          </section>
-        </div>
-        <div className="stats-layout">
-          <div className="stats-left">
-            <section className="stats-card members-card">
-              <h2>
-                <Users size={19} /> 멤버별 결제 금액
-              </h2>
-              {stats.members.map((item, index) => (
-                <div className="member-line" key={item.id}>
-                  <img src={item.image} alt="" />
-                  <span>{item.name}</span>
-                  <div className="mini-track">
-                    <div
-                      className={`member-bar member-${index}`}
-                      style={{ width: `${percent(item.amount, stats.total)}%` }}
-                    />
-                  </div>
-                  <strong>{WON(item.amount)}</strong>
-                  <small>{percent(item.amount, stats.total).toFixed(1)}%</small>
-                </div>
-              ))}
-              <div className="settlement-note">
-                <strong>{stats.members.length}인 균등 정산 참고</strong>
-                {stats.members.map((member) => {
-                  const perPerson = stats.members.length
-                    ? stats.total / stats.members.length
-                    : 0;
-                  const balance = member.amount - perPerson;
-                  return (
-                    <div key={member.id}>
-                      <span>{member.name}</span>
-                      <span className={balance < 0 ? "pay" : "receive"}>
-                        {Math.abs(balance) < 1
-                          ? "정산 완료"
-                          : `${balance >= 0 ? "받을 금액" : "보낼 금액"} ${WON(Math.round(Math.abs(balance)))}`}
-                      </span>
-                    </div>
-                  );
-                })}
-                <small>
-                  표시된 결제자가 지출을 균등 부담한다고 가정한 참고 금액이에요.
-                </small>
+              <div
+                className="trip-cover trip-cover-placeholder"
+                role="img"
+                aria-label="여행 이미지 없음"
+              >
+                <CalendarDays size={28} aria-hidden="true" />
               </div>
-            </section>
+            )}
+            <div className="trip-details">
+              <strong>{trip?.name ?? "여행"}</strong>
+              <span>
+                {start.replaceAll("-", ".")} ~ {end.replaceAll("-", ".")} ·{" "}
+                {Math.max(0, stats.countDays - 1)}박 {stats.countDays}일
+              </span>
+            </div>
+            <button type="button" className="back-budget" onClick={back}>
+              가계부로 돌아가기
+            </button>
           </div>
-          <div className="stats-right">
-            <section className="stats-card categories-card">
+          {membersError && <p role="alert">{membersError}</p>}
+          <div className="stats-summary-row">
+            <section className="stats-card total-card">
+              <h2>
+                <span className="teal-icon">◇</span> 총 지출
+              </h2>
+              <strong>{WON(stats.total)}</strong>
+              <p>여행 전체 누적 지출</p>
+            </section>
+            <section className="stats-card funds-card">
               <div className="card-heading">
                 <h2>
-                  <PieChart size={20} /> 카테고리별 지출
+                  <Wallet size={20} /> 예산 현황
                 </h2>
-                <div
-                  className="mode-switch"
-                  role="group"
-                  aria-label="통계 표시 방식"
-                >
-                  <button
-                    type="button"
-                    className={viewMode === "amount" ? "active" : ""}
-                    onClick={() => setViewMode("amount")}
-                  >
-                    금액
-                  </button>
-                  <button
-                    type="button"
-                    className={viewMode === "ratio" ? "active" : ""}
-                    onClick={() => setViewMode("ratio")}
-                  >
-                    비율
-                  </button>
-                </div>
               </div>
-              <div className="category-inside">
-                <div
-                  className="donut"
-                  role="img"
-                  aria-label="카테고리별 지출 비율"
-                >
-                  <svg
-                    className="donut-chart"
-                    viewBox="0 0 100 100"
-                    aria-hidden="true"
+              {budget === null ? (
+                <p className="no-data">설정된 예산이 없어요.</p>
+              ) : (
+                <>
+                  <div className="funds-numbers">
+                    <div>
+                      <span>전체 예산</span>
+                      <strong>{WON(budget)}</strong>
+                    </div>
+                    <div>
+                      <span>남은 금액</span>
+                      <strong className={remaining < 0 ? "over" : "remaining"}>
+                        {WON(remaining)}
+                      </strong>
+                      <small>({Math.max(0, 100 - used).toFixed(1)}%)</small>
+                    </div>
+                  </div>
+                  <div className="progress-track">
+                    <div style={{ width: `${Math.min(100, used)}%` }} />
+                  </div>
+                  <div className="funds-label">
+                    <span>
+                      {WON(stats.total)} ({used.toFixed(1)}%) 사용
+                    </span>
+                    <span>{WON(budget)}</span>
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
+          <div className="stats-layout">
+            <div className="stats-left">
+              <section className="stats-card members-card">
+                <h2>
+                  <Users size={19} /> 멤버별 결제 금액
+                </h2>
+                {stats.members.map((item, index) => (
+                  <div className="member-line" key={item.id}>
+                    <img src={item.image} alt="" />
+                    <span>{item.name}</span>
+                    <div className="mini-track">
+                      <div
+                        className={`member-bar member-${index}`}
+                        style={{
+                          width: `${percent(item.amount, stats.total)}%`,
+                        }}
+                      />
+                    </div>
+                    <strong>{WON(item.amount)}</strong>
+                    <small>
+                      {percent(item.amount, stats.total).toFixed(1)}%
+                    </small>
+                  </div>
+                ))}
+                <div className="settlement-note">
+                  <strong>{stats.members.length}인 균등 정산 참고</strong>
+                  {stats.members.map((member) => {
+                    const perPerson = stats.members.length
+                      ? stats.total / stats.members.length
+                      : 0;
+                    const balance = member.amount - perPerson;
+                    return (
+                      <div key={member.id}>
+                        <span>{member.name}</span>
+                        <span className={balance < 0 ? "pay" : "receive"}>
+                          {Math.abs(balance) < 1
+                            ? "정산 완료"
+                            : `${balance >= 0 ? "받을 금액" : "보낼 금액"} ${WON(Math.round(Math.abs(balance)))}`}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  <small>
+                    표시된 결제자가 지출을 균등 부담한다고 가정한 참고
+                    금액이에요.
+                  </small>
+                </div>
+              </section>
+            </div>
+            <div className="stats-right">
+              <section className="stats-card categories-card">
+                <div className="card-heading">
+                  <h2>
+                    <PieChart size={20} /> 카테고리별 지출
+                  </h2>
+                  <div
+                    className="mode-switch"
+                    data-mode={viewMode}
+                    role="group"
+                    aria-label="통계 표시 방식"
                   >
-                    <defs>
-                      <mask
-                        id={maskId}
-                        maskUnits="userSpaceOnUse"
-                        x="0"
-                        y="0"
-                        width="100"
-                        height="100"
-                      >
-                        {/* <circle
-                          cx="50"
-                          cy="50"
-                          r="38.5"
-                          fill="none"
-                          stroke="white"
-                          strokeWidth="23"
-                          pathLength="100"
-                          strokeDasharray={`${reveal * 100} 100`}
-                          transform="rotate(-90 50 50)"
-                        /> */}
-                        <circle
-                          className="donut-reveal"
-                          cx="50"
-                          cy="50"
-                          r="38.5"
-                          fill="none"
-                          stroke="white"
-                          strokeWidth="23"
-                          pathLength="100"
-                          strokeDasharray="100 100"
-                          transform="rotate(-90 50 50)"
-                        />
-                      </mask>
-                    </defs>
-                    <circle
-                      cx="50"
-                      cy="50"
-                      r="38.5"
-                      fill="none"
-                      stroke="#e8eff1"
-                      strokeWidth="23"
-                    />
-                    <g mask={`url(#${maskId})`}>
-                      {stats.categories.map((item, index) => {
-                        const offset = stats.categories
-                          .slice(0, index)
-                          .reduce(
-                            (sum, category) =>
-                              sum + percent(category.amount, stats.total),
-                            0,
-                          );
-                        const length = percent(item.amount, stats.total);
-                        return (
-                          <circle
-                            key={item.name}
+                    <span className="mode-indicator" aria-hidden="true" />
+                    <button
+                      type="button"
+                      aria-pressed={viewMode === "amount"}
+                      onClick={() => setViewMode("amount")}
+                    >
+                      금액
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={viewMode === "ratio"}
+                      onClick={() => setViewMode("ratio")}
+                    >
+                      비율
+                    </button>
+                  </div>
+                </div>
+                <div className="category-inside">
+                  <div
+                    className="donut"
+                    role="img"
+                    aria-label="카테고리별 지출 비율"
+                  >
+                    <svg
+                      className="donut-chart"
+                      viewBox="0 0 100 100"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <mask
+                          id={maskId}
+                          maskUnits="userSpaceOnUse"
+                          x="0"
+                          y="0"
+                          width="100"
+                          height="100"
+                        >
+                          {/* <circle
                             cx="50"
                             cy="50"
                             r="38.5"
                             fill="none"
-                            stroke={item.color}
+                            stroke="white"
                             strokeWidth="23"
                             pathLength="100"
-                            strokeDasharray={`${length} ${100 - length}`}
-                            strokeDashoffset={-offset}
+                            strokeDasharray={`${reveal * 100} 100`}
+                            transform="rotate(-90 50 50)"
+                          /> */}
+                          <circle
+                            className="donut-reveal"
+                            cx="50"
+                            cy="50"
+                            r="38.5"
+                            fill="none"
+                            stroke="white"
+                            strokeWidth="23"
+                            pathLength="100"
+                            strokeDasharray="100 100"
                             transform="rotate(-90 50 50)"
                           />
-                        );
-                      })}
-                    </g>
-                  </svg>
-                  <div className="donut-hole">
-                    <span>총 지출</span>
-                    <strong>{WON(stats.total)}</strong>
-                    <small>{stats.total ? "100%" : "0%"}</small>
+                        </mask>
+                      </defs>
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38.5"
+                        fill="none"
+                        stroke="#e8eff1"
+                        strokeWidth="23"
+                      />
+                      <g mask={`url(#${maskId})`}>
+                        {stats.categories.map((item, index) => {
+                          const offset = stats.categories
+                            .slice(0, index)
+                            .reduce(
+                              (sum, category) =>
+                                sum + percent(category.amount, stats.total),
+                              0,
+                            );
+                          const length = percent(item.amount, stats.total);
+                          return (
+                            <circle
+                              key={item.name}
+                              cx="50"
+                              cy="50"
+                              r="38.5"
+                              fill="none"
+                              stroke={item.color}
+                              strokeWidth="23"
+                              pathLength="100"
+                              strokeDasharray={`${length} ${100 - length}`}
+                              strokeDashoffset={-offset}
+                              transform="rotate(-90 50 50)"
+                            />
+                          );
+                        })}
+                      </g>
+                    </svg>
+                    <div className="donut-hole">
+                      <span>총 지출</span>
+                      <strong>{WON(stats.total)}</strong>
+                      <small>{stats.total ? "100%" : "0%"}</small>
+                    </div>
+                  </div>
+                  <div className="category-legend">
+                    {stats.categories.length ? (
+                      stats.categories.map((item) => (
+                        <div className="legend-line" key={item.name}>
+                          <i style={{ backgroundColor: item.color }} />
+                          <span>
+                            {item.icon} {item.name}
+                          </span>
+                          <strong>
+                            {viewMode === "amount"
+                              ? WON(item.amount)
+                              : `${percent(item.amount, stats.total).toFixed(1)}%`}
+                          </strong>
+                          <small>
+                            {viewMode === "amount"
+                              ? `${percent(item.amount, stats.total).toFixed(1)}%`
+                              : WON(item.amount)}
+                          </small>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="no-data">아직 지출 내역이 없어요.</p>
+                    )}
                   </div>
                 </div>
-                <div className="category-legend">
-                  {stats.categories.length ? (
-                    stats.categories.map((item) => (
-                      <div className="legend-line" key={item.name}>
-                        <i style={{ backgroundColor: item.color }} />
-                        <span>
-                          {item.icon} {item.name}
-                        </span>
-                        <strong>
-                          {viewMode === "amount"
-                            ? WON(item.amount)
-                            : `${percent(item.amount, stats.total).toFixed(1)}%`}
-                        </strong>
-                        <small>
-                          {viewMode === "amount"
-                            ? `${percent(item.amount, stats.total).toFixed(1)}%`
-                            : WON(item.amount)}
-                        </small>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="no-data">아직 지출 내역이 없어요.</p>
-                  )}
-                </div>
-              </div>
-            </section>
+              </section>
+            </div>
           </div>
-        </div>
-        <section className="stats-card daily-card">
-          <h2>
-            <BarChart3 size={20} /> 일별 지출 추이
-          </h2>
-          <div className="daily-chart">
-            {stats.daily.map((day) => {
-              const maxDaily = Math.max(
-                1,
-                ...stats.daily.map((item) => item.amount),
-              );
-              const h = day.amount
-                ? Math.max(7, (day.amount / maxDaily) * 100)
-                : 0;
-              return (
-                <div className="day-column" key={day.date}>
-                  <span className="day-heading">{day.label}</span>
-                  <span className="day-date">
-                    {tinyDate(day.date)} (
-                    {DAYS[new Date(`${day.date}T12:00:00`).getDay()]})
-                  </span>
-                  <div className="bar-space">
-                    <div className="daily-bar" style={{ height: `${h}%` }} />
+          <section className="stats-card daily-card">
+            <h2>
+              <BarChart3 size={20} /> 일별 지출 추이
+            </h2>
+            <div className="daily-chart">
+              {stats.daily.map((day) => {
+                const maxDaily = Math.max(
+                  1,
+                  ...stats.daily.map((item) => item.amount),
+                );
+                const h = day.amount
+                  ? Math.max(7, (day.amount / maxDaily) * 100)
+                  : 0;
+                return (
+                  <div className="day-column" key={day.date}>
+                    <span className="day-heading">{day.label}</span>
+                    <span className="day-date">
+                      {tinyDate(day.date)} (
+                      {DAYS[new Date(`${day.date}T12:00:00`).getDay()]})
+                    </span>
+                    <div className="bar-space">
+                      <div className="daily-bar" style={{ height: `${h}%` }} />
+                    </div>
+                    <strong>{WON(day.amount)}</strong>
+                    <small>
+                      {percent(day.amount, stats.total).toFixed(1)}%
+                    </small>
                   </div>
-                  <strong>{WON(day.amount)}</strong>
-                  <small>{percent(day.amount, stats.total).toFixed(1)}%</small>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-        <section className="stats-card highlights" aria-label="지출 요약">
-          <div>
-            <h3>
-              <CalendarDays size={22} aria-hidden="true" />
-              1일 평균 지출
-            </h3>
-            <ul>
-              <li>
-                <span>평균 금액</span>
-                <strong>
-                  {WON(Math.round(stats.total / stats.countDays))}
-                </strong>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h3>
-              <Crown size={22} aria-hidden="true" />
-              가장 많이 쓴 항목
-            </h3>
-            <ul>
-              {stats.highest ? (
-                <>
-                  <li>
-                    <span>카테고리</span>
-                    <strong>{stats.highest.name}</strong>
-                  </li>
-                  <li>
-                    <span>지출 금액</span>
-                    <strong>{WON(stats.highest.amount)}</strong>
-                  </li>
-                </>
-              ) : (
-                <li>기록 없음</li>
-              )}
-            </ul>
-          </div>
-          <div>
-            <h3>
-              <BarChart3 size={22} aria-hidden="true" />
-              최대 지출일
-            </h3>
-            <ul>
-              {stats.highestDay?.amount ? (
-                <>
-                  <li>
-                    <span>구분</span>
-                    <strong>{stats.highestDay.label}</strong>
-                  </li>
-                  <li>
-                    <span>날짜</span>
-                    <strong>{tinyDate(stats.highestDay.date)}</strong>
-                  </li>
-                  <li>
-                    <span>지출 금액</span>
-                    <strong>{WON(stats.highestDay.amount)}</strong>
-                  </li>
-                </>
-              ) : (
-                <li>기록 없음</li>
-              )}
-            </ul>
-          </div>
-        </section>
-        <p className="stats-data-note">
-          현재 통계는 Supabase에 저장된 여행별 지출 내역을 기준으로 계산됩니다.
-          멤버별 금액은 실제 결제액이며 정산 송금액과는 다릅니다.
-        </p>
-      </main>
+                );
+              })}
+            </div>
+          </section>
+          <section className="stats-card highlights" aria-label="지출 요약">
+            <div>
+              <h3>
+                <CalendarDays size={22} aria-hidden="true" />
+                1일 평균 지출
+              </h3>
+              <ul>
+                <li>
+                  <span>평균 금액</span>
+                  <strong>
+                    {WON(Math.round(stats.total / stats.countDays))}
+                  </strong>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h3>
+                <Crown size={22} aria-hidden="true" />
+                가장 많이 쓴 항목
+              </h3>
+              <ul>
+                {stats.highest ? (
+                  <>
+                    <li>
+                      <span>카테고리</span>
+                      <strong>{stats.highest.name}</strong>
+                    </li>
+                    <li>
+                      <span>지출 금액</span>
+                      <strong>{WON(stats.highest.amount)}</strong>
+                    </li>
+                  </>
+                ) : (
+                  <li>기록 없음</li>
+                )}
+              </ul>
+            </div>
+            <div>
+              <h3>
+                <BarChart3 size={22} aria-hidden="true" />
+                최대 지출일
+              </h3>
+              <ul>
+                {stats.highestDay?.amount ? (
+                  <>
+                    <li>
+                      <span>구분</span>
+                      <strong>{stats.highestDay.label}</strong>
+                    </li>
+                    <li>
+                      <span>날짜</span>
+                      <strong>{tinyDate(stats.highestDay.date)}</strong>
+                    </li>
+                    <li>
+                      <span>지출 금액</span>
+                      <strong>{WON(stats.highestDay.amount)}</strong>
+                    </li>
+                  </>
+                ) : (
+                  <li>기록 없음</li>
+                )}
+              </ul>
+            </div>
+          </section>
+          <p className="stats-data-note">
+            통계는 해당 여행에 등록된 지출 내역을 기준으로 집계돼요. 멤버별
+            금액은 각자가 실제로 결제한 금액으로, 정산할 금액과는 별개예요.
+          </p>
+        </main>
+      </Scrollbar>
+      <ScrollToTop scrollRef={pageScrollRef} />
       <div className="stats-mobile-nav">
         <MobileNav />
       </div>
