@@ -1,5 +1,6 @@
+import { tourErrorDiagnostic, tourErrorStatus, tourQuotaDiagnostic } from "../../server/tourApiPhotoService.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { isPhotoKeyConfigured } from "../../server/tourPhotoService.js";
+import { isPhotoKeyConfigured, photoForClientVersion } from "../../server/tourPhotoService.js";
 import { lookupRegionPhoto } from "../../server/tourRegionPhotoService.js";
 
 function numeric(value: unknown): number | undefined {
@@ -22,6 +23,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const lat = validCoords ? rawLat : undefined;
   const lng = validCoords ? rawLng : undefined;
   const preferDaum = req.query.prefer === "daum";
+  // 메인 여행 카드만 명시적으로 요청하는 제1유형 전용 모드.
+  const type1Only = req.query.license === "Type1";
   if (
     !name ||
     name.length > 80
@@ -33,27 +36,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!isPhotoKeyConfigured()) {
     return res.status(503).json({
       message:
-        "사진 조회용 API 키(TOUR_API_SERVICE_KEY 또는 KAKAO_REST_API_KEY)가 서버에 없습니다.",
+        "서버에 TOUR_API_SERVICE_KEY가 없습니다.",
     });
   }
   try {
-    const result = await lookupRegionPhoto(name, lat, lng, preferDaum);
+    const result = photoForClientVersion(await lookupRegionPhoto(name, lat, lng, preferDaum, type1Only), req.query.v);
     res.setHeader(
       "Cache-Control",
       result.image && result.source === "한국관광공사 TourAPI" ? "public, s-maxage=300" : "no-store",
     );
     return res.status(200).json(result);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : "";
-    const safeReason = /^(?:DAUM_IMAGE_HTTP_\d{3}|PHOTO_SERVICE_NOT_CONFIGURED|REGION_IMAGE_SERVICE_NOT_CONFIGURED|KAKAO_REST_API_KEY_MISSING)$/.test(reason)
-      ? reason : error instanceof Error ? error.name : "UnknownError";
-    console.error("[tour photo lookup]", safeReason);
+    const status = tourErrorStatus(error);
+    console.error("[tour photo lookup]", tourErrorDiagnostic(error));
     res.setHeader("Cache-Control", "no-store");
-    if (reason === "DAUM_IMAGE_HTTP_429") {
-      return res.status(429).json({ message: "이미지 조회 요청이 많습니다. 잠시 후 다시 시도해 주세요." });
+    if (status === 429) {
+      const quota=tourQuotaDiagnostic(error);
+      res.setHeader("Retry-After",String(quota.retryAfterSeconds));
+      return res.status(429).json({ matchStatus:"API_LIMIT",...quota,message: "이미지 조회 요청이 많습니다. 잠시 후 다시 시도해 주세요." });
     }
     return res
-      .status(502)
-      .json({ message: "관광공사/다음 지역 이미지 조회에 실패했습니다." });
+      .status(status)
+      .json({ message: "관광공사 지역 이미지 조회에 실패했습니다." });
   }
 }

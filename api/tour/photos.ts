@@ -1,7 +1,9 @@
+import { tourErrorDiagnostic, tourErrorStatus, tourQuotaDiagnostic } from "../../server/tourApiPhotoService.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import {
   isPhotoKeyConfigured,
   lookupTourImage,
+  photoForClientVersion,
 } from "../../server/tourPhotoService.js";
 
 function numeric(value: unknown): number | undefined {
@@ -16,8 +18,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ message: "GET 요청만 허용됩니다." });
   }
   const name = typeof req.query.name === "string" ? req.query.name.trim() : "";
-  const address =
-    typeof req.query.address === "string" ? req.query.address.trim() : "";
+  const roadAddress = typeof req.query.roadAddress === "string" ? req.query.roadAddress.trim() : "";
+  const jibunAddress = typeof req.query.jibunAddress === "string" ? req.query.jibunAddress.trim() : "";
+  if ([req.query.roadAddress,req.query.jibunAddress].some(v=>v!==undefined&&(typeof v!=="string"||v.length>180))) {
+    return res.status(400).json({message:"장소 주소가 올바르지 않습니다."});
+  }
+  const address = (typeof req.query.address === "string" ? req.query.address.trim() : "") || roadAddress || jibunAddress;
+  const addresses={roadAddress:roadAddress||undefined,jibunAddress:jibunAddress||undefined};
   const rawLat = numeric(req.query.lat);
   const rawLng = numeric(req.query.lng);
   const validCoords = rawLat !== undefined && rawLng !== undefined &&
@@ -26,7 +33,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const lat = validCoords ? rawLat : undefined;
   const lng = validCoords ? rawLng : undefined;
   const category = typeof req.query.category === "string" &&
-    ["관광", "음식점", "카페", "숙소"].includes(req.query.category) ? req.query.category : undefined;
+    ["관광", "음식점", "카페", "숙소", "쇼핑"].includes(req.query.category) ? req.query.category : undefined;
   const preferDaum = req.query.prefer === "daum";
   if (
     !name ||
@@ -42,27 +49,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .status(503)
       .json({
         message:
-          "사진 조회용 API 키(TOUR_API_SERVICE_KEY 또는 KAKAO_REST_API_KEY)가 서버에 없습니다.",
+          "서버에 TOUR_API_SERVICE_KEY가 없습니다.",
+        matchStatus:"API_ERROR",
       });
   }
   try {
-    const result = await lookupTourImage(name, address, lat, lng, preferDaum, category);
+    const kakaoId = typeof req.query.kakaoId === "string" && /^\d{1,20}$/u.test(req.query.kakaoId) ? req.query.kakaoId : undefined;
+    const result = photoForClientVersion(await lookupTourImage(name, address, lat, lng, preferDaum, category, kakaoId, addresses), req.query.v);
     res.setHeader(
       "Cache-Control",
       result.image && result.source === "한국관광공사 TourAPI" ? "public, s-maxage=300" : "no-store",
     );
     return res.status(200).json(result);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : "";
-    const safeReason = /^(?:DAUM_IMAGE_HTTP_\d{3}|PHOTO_SERVICE_NOT_CONFIGURED|REGION_IMAGE_SERVICE_NOT_CONFIGURED|KAKAO_REST_API_KEY_MISSING)$/.test(reason)
-      ? reason : error instanceof Error ? error.name : "UnknownError";
-    console.error("[tour photo lookup]", safeReason);
+    const status = tourErrorStatus(error);
+    console.error("[tour photo lookup]", tourErrorDiagnostic(error));
     res.setHeader("Cache-Control", "no-store");
-    if (reason === "DAUM_IMAGE_HTTP_429") {
-      return res.status(429).json({ message: "이미지 조회 요청이 많습니다. 잠시 후 다시 시도해 주세요." });
+    if (status === 429) {
+      const quota=tourQuotaDiagnostic(error);
+      res.setHeader("Retry-After",String(quota.retryAfterSeconds));
+      return res.status(429).json({ matchStatus:"API_LIMIT",...quota, message: "이미지 조회 요청이 많습니다. 잠시 후 다시 시도해 주세요." });
     }
     return res
-      .status(502)
-      .json({ message: "관광공사/다음 이미지 조회에 실패했습니다." });
+      .status(status)
+      .json({ matchStatus:"API_ERROR", message: "관광공사 이미지 조회에 실패했습니다." });
   }
 }

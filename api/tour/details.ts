@@ -1,3 +1,4 @@
+import { tourErrorDiagnostic, tourErrorStatus, tourQuotaDiagnostic } from "../../server/tourApiPhotoService.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { lookupTourPlaceDetail } from "../../server/tourPlaceDetailService.js";
 
@@ -39,8 +40,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(405).json({ message: "GET 요청만 허용됩니다." });
   }
   const name = typeof req.query.name === "string" ? req.query.name.trim() : "";
-  const address =
-    typeof req.query.address === "string" ? req.query.address.trim() : "";
+  const roadAddress = typeof req.query.roadAddress === "string" ? req.query.roadAddress.trim() : "";
+  const jibunAddress = typeof req.query.jibunAddress === "string" ? req.query.jibunAddress.trim() : "";
+  if ([req.query.roadAddress,req.query.jibunAddress].some(v=>v!==undefined&&(typeof v!=="string"||v.length>180))) {
+    return res.status(400).json({message:"장소 주소가 올바르지 않습니다."});
+  }
+  const address = (typeof req.query.address === "string" ? req.query.address.trim() : "") || roadAddress || jibunAddress;
+  const addresses={roadAddress:roadAddress||undefined,jibunAddress:jibunAddress||undefined};
   const category = normalizeCategory(req.query.category);
   const categoryName = typeof req.query.categoryName === "string"
     ? req.query.categoryName.trim().slice(0, 300)
@@ -77,6 +83,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .json({
         message:
           "TOUR_API_SERVICE_KEY가 서버에 없습니다.",
+          matchStatus:"API_ERROR",
       });
   }
   try {
@@ -84,18 +91,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // the word cafe. Keep original validation and apply the semantic hint only.
     const expectedType = contentTypeId ??
       (isTouristCategoryName(categoryName) ? "관광" : category);
-    const result = await lookupTourPlaceDetail(name, address, lat, lng, expectedType);
+    const kakaoId = typeof req.query.kakaoId === "string" && /^\d{1,20}$/u.test(req.query.kakaoId) ? req.query.kakaoId : undefined;
+    const result = await lookupTourPlaceDetail(name, address, lat, lng, expectedType, kakaoId, addresses);
     res.setHeader(
       "Cache-Control",
-      result.overview && !result.partial
+      result.overview && !result.partial && !result.stale
         ? "public, s-maxage=300, stale-while-revalidate=1800"
         : "no-store",
     );
     return res.status(200).json(result);
-  } catch {
+  } catch (error) {
+    console.error("[tour detail lookup]", tourErrorDiagnostic(error));
     res.setHeader("Cache-Control", "no-store");
+    const status = tourErrorStatus(error);
+    if(status===429){
+      const quota=tourQuotaDiagnostic(error);
+      res.setHeader("Retry-After",String(quota.retryAfterSeconds));
+      return res.status(429).json({matchStatus:"API_LIMIT",...quota,message:"관광공사 조회가 호출량 제한으로 대기 중입니다."});
+    }
     return res
-      .status(502)
-      .json({ message: "장소 상세정보를 불러오지 못했습니다." });
+      .status(status)
+      .json({ matchStatus:"API_ERROR", message: "장소 상세정보를 불러오지 못했습니다." });
   }
 }

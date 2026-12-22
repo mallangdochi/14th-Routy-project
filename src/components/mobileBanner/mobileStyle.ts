@@ -247,6 +247,127 @@ export const NavStyle = styled.nav({
   },
 
   "@media (max-width: 767px)": {
+    // 일반 하단 메뉴만 플로팅 스타일을 적용합니다.
+    // 일정 편집 메뉴(MobileUpdate)는 기존 디자인과 동작을 유지합니다.
+    '&[aria-label="주 메뉴"]': {
+      left: 16,
+      right: 16,
+      height: 73,
+      boxSizing: "border-box",
+      padding: 5,
+      borderRadius: "999px",
+      backgroundColor: "rgba(254, 254, 253, 0.84)",
+      border: "1px solid rgba(255, 255, 255, 0.95)",
+      backdropFilter: "blur(18px) saturate(1.15)",
+      WebkitBackdropFilter: "blur(18px) saturate(1.15)",
+      boxShadow:
+        "0 5px 16px rgba(13, 62, 65, 0.14), 0 0 0 1px rgba(13, 62, 65, 0.08)",
+      transition:
+        "height 0.29s cubic-bezier(0.2, 0.8, 0.2, 1), left 0.29s cubic-bezier(0.2, 0.8, 0.2, 1), right 0.29s cubic-bezier(0.2, 0.8, 0.2, 1)",
+
+      // 동일한 너비의 5개 메뉴에 선택 배경을 배치합니다.
+      "& > ul": {
+        position: "relative",
+        isolation: "isolate",
+        display: "grid",
+        gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+        height: "100%",
+        columnGap: 0,
+        alignItems: "stretch",
+
+        "&::before": {
+          content: '""',
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: 0,
+          width: "20%",
+          borderRadius: "999px",
+          backgroundColor: "#DBEDE7",
+          opacity: 0,
+          pointerEvents: "none",
+          zIndex: -1,
+          transition:
+            "transform 0.31s cubic-bezier(0.18, 0.75, 0.26, 1), opacity 0.18s ease",
+        },
+
+        "& > li": {
+          minWidth: 0,
+          height: "100%",
+        },
+
+        "& > li > a, & > li > button": {
+          width: "100%",
+          height: "100%",
+          minWidth: 0,
+          minHeight: 44,
+          borderRadius: "999px",
+          rowGap: 4,
+          transition: "row-gap 0.29s ease, color 0.15s ease",
+
+          "&:focus-visible": {
+            outlineOffset: -2,
+            borderRadius: "999px",
+          },
+        },
+      },
+
+      // 라우팅 시 배경 자체가 새 메뉴 위치로 이동합니다.
+      '&[data-active-index="0"] > ul::before': {
+        opacity: 1,
+        transform: "translateX(0)",
+      },
+      '&[data-active-index="1"] > ul::before': {
+        opacity: 1,
+        transform: "translateX(100%)",
+      },
+      '&[data-active-index="2"] > ul::before': {
+        opacity: 1,
+        transform: "translateX(200%)",
+      },
+      '&[data-active-index="3"] > ul::before': {
+        opacity: 1,
+        transform: "translateX(300%)",
+      },
+      '&[data-active-index="4"] > ul::before': {
+        opacity: 1,
+        transform: "translateX(400%)",
+      },
+
+      "& .move-loc": {
+        maxHeight: 16,
+        opacity: 1,
+        overflow: "hidden",
+        transform: "translateY(0)",
+        transition:
+          "max-height 0.26s ease, opacity 0.16s ease, transform 0.26s ease",
+      },
+
+      // 스크롤을 내리면 라벨만 숨기고 기존 아이콘과 추가 버튼은 유지합니다.
+      '&[data-compact="true"]': {
+        left: 24,
+        right: 24,
+        height: 57,
+
+        "& > ul > li > a, & > ul > li > button": {
+          rowGap: 0,
+        },
+
+        "& .move-loc": {
+          maxHeight: 0,
+          opacity: 0,
+          transform: "translateY(5px)",
+        },
+      },
+
+      "@media (prefers-reduced-motion: reduce)": {
+        transition: "none",
+        "& > ul::before, & > ul > li > a, & > ul > li > button, & .move-loc": {
+          transition: "none",
+        },
+      },
+    },
+
     // 모든 메뉴 공통
     "& .nav-icon": {
       display: "flex",

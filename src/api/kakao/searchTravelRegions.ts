@@ -59,6 +59,7 @@ const aliases: Record<string, string> = {
   전북: "전북특별자치도",
   전라북도: "전북특별자치도",
   전남: "전라남도",
+  전남광주: "전남광주통합특별시",
   경북: "경상북도",
   경남: "경상남도",
   제주: "제주특별자치도",
@@ -96,18 +97,48 @@ function regionNames(address: string): string[] {
   return names;
 }
 
+const COMBINED_GWANGJU_JEONNAM = "전남광주통합특별시";
+const GWANGJU_DISTRICTS = new Set(["동구", "서구", "남구", "북구", "광산구"]);
+
+function mergedRegionNames(value: string): string[] {
+  const [first = "", ...rest] = value.trim().split(/\s+/u);
+  const root = aliases[first] ?? first;
+  const canonical = [root, ...rest].join(" ");
+  if (root !== COMBINED_GWANGJU_JEONNAM) {
+    if (root === "광주광역시" || root === "전라남도") {
+      return rest.length ? [canonical, [COMBINED_GWANGJU_JEONNAM, ...rest].join(" ")] : [canonical];
+    }
+    return [canonical];
+  }
+  const explicit = aliases[rest[0] ?? ""] ?? rest[0];
+  if (explicit === "광주광역시" || explicit === "전라남도") return [canonical, [explicit, ...rest.slice(1)].join(" ")];
+  if (GWANGJU_DISTRICTS.has(rest[0] ?? "")) return [canonical, ["광주광역시", ...rest].join(" ")];
+  if (/^[가-힣]+(?:시|군)$/u.test(rest[0] ?? "")) return [canonical, ["전라남도", ...rest].join(" ")];
+  return [canonical];
+}
+
 function matched(region: string, keyword: string): boolean {
   const normalKeyword = normalize(keyword);
-  const expanded = keyword
-    .trim()
-    .split(/\s+/)
-    .map((word) => aliases[word] ?? word)
-    .join(" ");
+  const expanded = keyword.trim().split(/\s+/).map(word => aliases[word] ?? word).join(" ");
   const normalRegion = normalize(region);
-  return (
-    normalRegion.includes(normalKeyword) ||
-    normalRegion.includes(normalize(expanded))
-  );
+  const [queryRoot = "", ...queryParts] = keyword.trim().split(/\s+/u);
+  const root = aliases[queryRoot] ?? queryRoot;
+  const [actualRoot = "", ...actualParts] = region.trim().split(/\s+/u);
+  const actual = aliases[actualRoot] ?? actualRoot;
+  if (root === COMBINED_GWANGJU_JEONNAM && !queryParts.length &&
+      ["광주광역시", "전라남도", COMBINED_GWANGJU_JEONNAM].includes(actual)) return true;
+  if (actual === COMBINED_GWANGJU_JEONNAM && !actualParts.length && !queryParts.length &&
+      ["광주광역시", "전라남도"].includes(root)) return true;
+  // In cross-era comparisons, reject a known different member before substring matches.
+  if (actual === COMBINED_GWANGJU_JEONNAM && ["광주광역시", "전라남도"].includes(root)) {
+    if (!mergedRegionNames(region).some(name => name.startsWith(root))) return false;
+  }
+  if (root === COMBINED_GWANGJU_JEONNAM && ["광주광역시", "전라남도"].includes(actual) && queryParts.length) {
+    if (!mergedRegionNames(keyword).some(name => name.startsWith(actual))) return false;
+  }
+  if (normalRegion.includes(normalKeyword) || normalRegion.includes(normalize(expanded))) return true;
+  return mergedRegionNames(region).some(name =>
+    mergedRegionNames(keyword).some(term => normalize(name).includes(normalize(term))));
 }
 
 function toRegion(
@@ -218,9 +249,10 @@ export async function searchTravelRegions(
 
   const collectPlaces = (items: PlaceDocument[]) => {
     for (const item of items) {
-      const candidates = regionNames(
-        item.address_name || item.road_address_name || "",
-      );
+      const candidates = [...new Set([
+        ...regionNames(item.address_name || ""),
+        ...regionNames(item.road_address_name || ""),
+      ])];
       // For a provincial/city hall, its coordinate is a useful center for the
       // *parent* municipality. Do not attach its point to a district/road.
       const governmentHall = /(시청|도청|군청|구청)$/.test(

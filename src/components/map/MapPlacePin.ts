@@ -3,6 +3,7 @@ import type { MapStopInfo } from "./RouteMapInfo";
 type PinOptions = {
   stop: MapStopInfo; order: number; total: number; isTouch: boolean;
   container: HTMLElement; sdk: unknown; map: unknown;
+  managedPopup?: boolean;
   onActiveChange?: (active: boolean) => void;
 };
 type MapEvents = { event: { addListener(target: object, name: string, fn: () => void): void; removeListener(target: object, name: string, fn: () => void): void; preventMap?(): void } };
@@ -34,10 +35,11 @@ export function createMapPlacePin(options: PinOptions): { element: HTMLElement; 
   const time=document.createElement("span");time.textContent=stop.time?`일정 시간 ${stop.time}`:"일정 시간 미정";time.style.color="#596D75";tooltip.append(title,time);
   for(const text of [stop.address,stop.description])if(text?.trim()){const row=document.createElement("span");row.textContent=text;row.style.color="#596D75";tooltip.append(row);}
   // There is intentionally no time-label node below the pin.
-  marker.append(button,tooltip);
+  marker.append(button);
+  if(options.managedPopup){button.removeAttribute("aria-describedby");button.setAttribute("aria-haspopup","dialog");}else marker.append(tooltip);
   let active=false,disposed=false,hideTimer:ReturnType<typeof setTimeout>|undefined,frame=0,ignoreClickUntil=0;
   const positionPopup=()=>{
-    if(!active||disposed)return;
+    if(!active||disposed||options.managedPopup)return;
     tooltip.style.maxWidth=`${Math.max(0,Math.min(260,container.clientWidth-16))}px`;
     tooltip.style.top="auto";tooltip.style.bottom="calc(100% + 18px)";tooltip.style.transform="translateX(-50%)";
     const bounds=container.getBoundingClientRect();let rect=tooltip.getBoundingClientRect();
@@ -46,21 +48,23 @@ export function createMapPlacePin(options: PinOptions): { element: HTMLElement; 
     const dy=rect.bottom>bounds.bottom-8?bounds.bottom-8-rect.bottom:0;
     tooltip.style.transform=`translate(calc(-50% + ${dx}px), ${dy}px)`;
   };
-  const hide=()=>{clearTimeout(hideTimer);active=false;path.setAttribute("fill",baseColor);tooltip.hidden=true;tooltip.style.display="none";marker.dataset.selected="false";marker.dataset.active="false";button.setAttribute("aria-expanded","false");options.onActiveChange?.(false);};
+  const hide=()=>{clearTimeout(hideTimer);if(!active)return;active=false;path.setAttribute("fill",baseColor);tooltip.hidden=true;tooltip.style.display="none";marker.dataset.selected="false";marker.dataset.active="false";button.setAttribute("aria-expanded","false");options.onActiveChange?.(false);};
   const show=()=>{
     if(disposed)return;
     clearTimeout(hideTimer);
     container.querySelectorAll<HTMLElement>("[data-routy-place-pin]").forEach(other=>{if(other!==marker)other.dispatchEvent(new Event(CLOSE));});
-    active=true;path.setAttribute("fill","#EB654B");tooltip.hidden=false;tooltip.style.display="flex";marker.dataset.active="true";marker.dataset.selected="true";button.setAttribute("aria-expanded","true");options.onActiveChange?.(true);
-    window.cancelAnimationFrame(frame);frame=window.requestAnimationFrame(positionPopup);
+    if(active)return;
+    active=true;path.setAttribute("fill","#EB654B");if(!options.managedPopup){tooltip.hidden=false;tooltip.style.display="flex";}marker.dataset.active="true";marker.dataset.selected="true";button.setAttribute("aria-expanded","true");options.onActiveChange?.(true);
+    if(!options.managedPopup){window.cancelAnimationFrame(frame);frame=window.requestAnimationFrame(positionPopup);}
   };
   marker.addEventListener(CLOSE,hide);
-  marker.addEventListener("mouseenter",()=>{if(!options.isTouch)show();});
-  marker.addEventListener("mouseleave",()=>{if(!options.isTouch){clearTimeout(hideTimer);hideTimer=setTimeout(hide,100);}});
-  button.addEventListener("focus",()=>{if(!options.isTouch)show();});
-  button.addEventListener("blur",()=>{if(!options.isTouch)hide();});
-  button.addEventListener("pointerdown",event=>{event.stopPropagation();sdk.event.preventMap?.();});
-  button.addEventListener("click",event=>{event.stopPropagation();sdk.event.preventMap?.();ignoreClickUntil=Date.now()+180;if(options.isTouch){if(active)hide();else show();}});
+  marker.addEventListener("pointerenter",event=>{if(!options.isTouch && event.pointerType!=="touch" && (!options.managedPopup || Date.now() >= Number(container.parentElement?.dataset.routyPopupMovingUntil || 0)))show();});
+  marker.addEventListener("mouseleave",()=>{if(!options.isTouch&&!options.managedPopup){clearTimeout(hideTimer);hideTimer=setTimeout(hide,100);}});
+  let lastPointerType="";
+  button.addEventListener("focus",()=>{if(!options.isTouch&&lastPointerType!=="touch")show();});
+  button.addEventListener("blur",()=>{if(!options.isTouch&&!options.managedPopup)hide();});
+  button.addEventListener("pointerdown",event=>{lastPointerType=event.pointerType;event.stopPropagation();sdk.event.preventMap?.();});
+  button.addEventListener("click",event=>{event.stopPropagation();sdk.event.preventMap?.();ignoreClickUntil=Date.now()+180;if(options.isTouch||lastPointerType==="touch"){if(active)hide();else show();}else if(options.managedPopup)show();});
   button.addEventListener("keydown",event=>{if(event.key==="Escape")hide();});
   const mapClick=()=>{if(Date.now()>=ignoreClickUntil)hide();};
   sdk.event.addListener(options.map as object,"click",mapClick);sdk.event.addListener(options.map as object,"idle",positionPopup);

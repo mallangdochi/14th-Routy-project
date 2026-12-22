@@ -37,6 +37,9 @@ export const SearchArea = styled.div({
   backgroundColor: "var(--color-white)",
   color: "var(--color-primary)",
   boxShadow: "0 2px 12px rgba(13, 62, 65, 0.12)",
+  "@media (min-width: 768px) and (max-width: 1199px)": {
+    bottom: "var(--routy-tablet-popup-clearance, 16px)",
+  },
   "@media (max-width: 767px)": {
     left: 12,
     right: 12,

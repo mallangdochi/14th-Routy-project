@@ -11,7 +11,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import budgetMascot from "../../assets/budgetMascot.png";
+import budgetMascot from "../../assets/adder.webp";
 import Dropdown from "../dropdown/Dropdown";
 import DatePicker from "../pickers/DatePicker";
 import { TravelBudgetTabStyle } from "./TravelBudgetTabStyle";
@@ -987,7 +987,11 @@ function BudgetContents({
           >
             {dateSheetOpen ? (
               <header className="budget-date-step-header">
-                <h2 id="expense-dialog-title" ref={dateHeadingRef} tabIndex={-1}>
+                <h2
+                  id="expense-dialog-title"
+                  ref={dateHeadingRef}
+                  tabIndex={-1}
+                >
                   날짜 선택
                 </h2>
               </header>

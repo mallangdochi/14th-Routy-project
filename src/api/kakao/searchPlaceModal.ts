@@ -4,8 +4,7 @@ import fallbackImage from "../../assets/where.webp";
 
 /**
  * Adapter for the existing place-add modal. Kakao Places provides location metadata,
- * while /api/tour/photos tries TourAPI first and Daum image search if necessary.
- * Daum results are not guaranteed to match the exact place.
+ * while /api/tour/photos supplies only verified, licensed TourAPI images.
  */
 type KakaoItem = {
   id: string;
@@ -34,6 +33,8 @@ export type ModalSearchPlace = {
   name: string;
   title: string;
   address: string;
+  roadAddress?: string;
+  jibunAddress?: string;
   category: string;
   image: string;
   thumbnail: string;
@@ -134,6 +135,7 @@ function parseRequest(args: unknown[]): ModalSearchRequest {
 
 // 지역 선택 데이터의 공식 명칭과 카카오 주소의 축약 명칭을 함께 비교합니다.
 const REGION_ENDING = /(특별자치도|특별자치시|광역시|특별시|자치도|자치시|도|시|군|구)$/;
+const isCombinedRegionName = (value: string) => /^(?:전남광주통합특별시|전남광주)$/u.test(value.trim());
 const regionKey = (value: string) =>
   value.trim().replace(/\s+/g, "").toLowerCase();
 const regionPart = (value: string) =>
@@ -142,6 +144,10 @@ const regionPart = (value: string) =>
 function findRegion(region: string): TravelRegion | undefined {
   const key = regionKey(region);
   const aliases = (item: TravelRegion) => [item.name, ...(item.keywords ?? [])];
+  if (isCombinedRegionName(region)) {
+    const combined = REGIONS.find(item => item.id === "jeonnamgwangju");
+    if (combined) return combined;
+  }
   const exact = REGIONS.find((item) =>
     item.id === region || aliases(item).some((name) => regionKey(name) === key),
   );
@@ -161,7 +167,7 @@ function findRegion(region: string): TravelRegion | undefined {
 function matchesKnownRegion(address: string, region: TravelRegion): boolean {
   if (region.memberRegionIds?.length) {
     if (region.id === "jeonnamgwangju" &&
-      address.trim().split(/\s+/)[0] === "전남광주통합특별시") return true;
+      isCombinedRegionName(address.trim().split(/\s+/)[0] ?? "")) return true;
     return REGIONS.some((member) =>
       region.memberRegionIds?.includes(member.id) &&
       matchesKnownRegion(address, member),
@@ -176,7 +182,7 @@ function matchesKnownRegion(address: string, region: TravelRegion): boolean {
   const matchesArea = (word: string) =>
     Boolean(word) && (regionPart(word) === regionPart(area) || word.startsWith(area));
 
-  if (first === "전남광주통합특별시") {
+  if (isCombinedRegionName(first)) {
     const combined = REGIONS.find((item) => item.id === "jeonnamgwangju");
     if (!combined?.memberRegionIds?.includes(rootId)) return false;
     const explicitRoot = rootNames.includes(regionPart(rest[0] ?? ""));
@@ -206,8 +212,7 @@ function matchesRegion(item: KakaoItem, region: string) {
 
   // 지역 목록에 없는 기존 여행 지역에는 이전 비교 방식을 유지합니다.
   const normalized = (value: string) =>
-    value.replace(/특별자치도|특별자치시|광역시|특별시|자치도|자치시|도|시|군|구/g, "")
-      .replace(/\s+/g, "");
+    value.trim().split(/\s+/u).map(word => word.replace(REGION_ENDING, "")).join("");
   const parts = region.trim().split(/\s+/).map(normalized).filter(Boolean);
   return addresses.some((address) =>
     parts.length > 0 && parts.every((part) => normalized(address).includes(part)),
@@ -237,53 +242,6 @@ function keywordSearch(
   });
 }
 
-const imageCache = new Map<string, { image: string; expires: number }>();
-const imageInFlight = new Map<string, Promise<string>>();
-async function findPlaceImage(item: KakaoItem): Promise<string> {
-  const key = `${item.place_name}|${item.address_name}|${item.x}|${item.y}`;
-  const saved = imageCache.get(key);
-  if (saved && saved.expires > Date.now()) return saved.image;
-  const running = imageInFlight.get(key);
-  if (running) return running;
-  const promise = (async () => {
-    const params = new URLSearchParams({
-      v: "photo-balanced-4",
-      name: item.place_name,
-      address: item.road_address_name || item.address_name || "",
-      lat: item.y,
-      lng: item.x,
-    });
-    try {
-      // TourAPI 검색 후 Daum으로 넘어갈 수 있으므로 기존 4.5초보다 긴 시간 허용.
-      const response = await fetch(`/api/tour/photos?${params}`, {
-        signal: AbortSignal.timeout(18000),
-      });
-      if (!response.ok) return fallbackImage;
-      const data: unknown = await response.json();
-      if (!data || typeof data !== "object") return fallbackImage;
-      const image = (data as { image?: unknown }).image;
-      return typeof image === "string" && image.startsWith("https://")
-        ? image
-        : fallbackImage;
-    } catch {
-      return fallbackImage;
-    }
-  })()
-    .then((image) => {
-      if (imageCache.size > 350) imageCache.clear();
-      // 실패한 사진은 2분만 기억하여 키 설정/서버 장애 후 재시도가 가능하게 합니다.
-      imageCache.set(key, {
-        image,
-        expires:
-          Date.now() +
-          (image === fallbackImage ? 30 * 1000 : 6 * 60 * 60 * 1000),
-      });
-      return image;
-    })
-    .finally(() => imageInFlight.delete(key));
-  imageInFlight.set(key, promise);
-  return promise;
-}
 
 export async function searchPlaceModal(
   ...args: unknown[]
@@ -334,15 +292,16 @@ export async function searchPlaceModal(
   if (categoryCode)
     items = items.filter((item) => item.category_group_code === categoryCode);
   items = items.slice(0, 30);
-  // Do not block the first results for many photos. Look up a limited number of thumbnails.
-  const photos = await Promise.all(items.slice(0, 10).map(findPlaceImage));
-  const places: ModalSearchPlace[] = items.map((item, index) => {
-    const image = photos[index] ?? fallbackImage;
+  // Do not fetch photos here: visible cards use the common lazy photo hook.
+  const places: ModalSearchPlace[] = items.map((item) => {
+    const image = fallbackImage;
     const place: ModalSearchPlace = {
       id: `kakao-${item.id}`,
       name: item.place_name,
       title: item.place_name,
       address: item.road_address_name || item.address_name || "",
+      roadAddress: item.road_address_name || "",
+      jibunAddress: item.address_name || "",
       category: categoryOf(item),
       image,
       thumbnail: image,
