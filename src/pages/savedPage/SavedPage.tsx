@@ -1,3 +1,4 @@
+import { TourPhotoFrame, tourPhotoImageStyle } from "../../api/TourPhotoCredit";
 import { useTourPhoto } from "../../api/useTourPhoto";
 import {
   useLayoutEffect,
@@ -92,22 +93,27 @@ function SavedPlacePhoto({ place }: { place: ServerSavedPlace }) {
   const photo = useTourPhoto(
     {
       name: place.name,
+      kakaoId: place.provider === "kakao" ? place.placeId : undefined,
       address: place.address,
       category: place.category,
       lat: place.latitude,
       lng: place.longitude,
-      fallback: place.imageUrl,
+      fallback: SearchMascot,
     },
     { lazy: true, target: imageNode },
   );
   return (
+    <TourPhotoFrame attribution={photo.attribution} licenseType={photo.licenseType}>
     <C.PlaceImage
       ref={setImageNode}
       src={photo.image ?? SearchMascot}
       alt={place.name}
       loading="lazy"
+      title={photo.attribution ?? undefined}
+          style={tourPhotoImageStyle(photo.licenseType)}
       onError={() => photo.onError()}
     />
+    </TourPhotoFrame>
   );
 }
 
@@ -190,7 +196,7 @@ function toModalPlace(place: ServerSavedPlace): SavedPlace | null {
     category,
     address: place.address,
     description: place.description ?? "",
-    image: place.imageUrl || SearchMascot,
+    image: SearchMascot,
     savedAt: place.createdAt,
 
     ...(typeof place.latitude === "number" && Number.isFinite(place.latitude)
@@ -229,7 +235,7 @@ function detailState(place: ServerSavedPlace) {
       category: categoryLabels[place.category],
       address: place.address,
       description: place.description ?? "",
-      image: place.imageUrl || SearchMascot,
+      image: SearchMascot,
       savedAt: place.createdAt,
       lat: place.latitude ?? undefined,
       lng: place.longitude ?? undefined,

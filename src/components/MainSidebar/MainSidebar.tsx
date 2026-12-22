@@ -392,8 +392,6 @@ const MainSidebar = () => {
     setIsProfileOpen(false);
     setTooltip(null);
 
-    if (menu === displayedMenu) return;
-
     if (navigationTimerRef.current !== null) {
       window.clearTimeout(navigationTimerRef.current);
       navigationTimerRef.current = null;

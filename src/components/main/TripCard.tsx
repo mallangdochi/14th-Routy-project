@@ -1,3 +1,5 @@
+import { useTourPhoto } from "../../api/useTourPhoto";
+import { TourPhotoCredit, tourPhotoImageStyle } from "../../api/TourPhotoCredit";
 import { CalendarDays, MoreVertical, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import TripRoleBadge from "./TripRoleBadge";
@@ -25,6 +27,7 @@ export interface TripCardParticipant {
 }
 
 interface TripCardProps {
+  type1Only?: boolean;
   participants?: TripCardParticipant[];
   participantCount?: number;
   trip: Trip;
@@ -260,53 +263,27 @@ export default function TripCard({
   onDelete,
   participants: suppliedParticipants,
   participantCount,
+  type1Only = false,
 }: TripCardProps) {
-  const savedImage = trip.image?.trim() || "";
-  const [regionPhoto, setRegionPhoto] = useState<{
-    region: string;
-    image: string | null;
-  } | null>(null);
-  const [brokenImage, setBrokenImage] = useState<string | null>(null);
-
-  // DB의 여행 목록에는 이미지 필드가 없는 경우가 있어, 지역명으로 사진을 조회합니다.
-  useEffect(() => {
-    const region = trip.region?.trim();
-    if (savedImage || !region) return;
-
-    const controller = new AbortController();
-    const params = new URLSearchParams({ name: region });
-    void fetch(`/api/tour/region-photo?${params.toString()}`, {
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) return null;
-        const body: unknown = await response.json();
-        const value =
-          body && typeof body === "object"
-            ? (body as { image?: unknown }).image
-            : null;
-        if (typeof value !== "string") return null;
-        try {
-          return new URL(value).protocol === "https:" ? value : null;
-        } catch {
-          return null;
+  // 이미지 DOM 노드는 callback ref로 전달하고, 렌더링에서는 사진 데이터만 사용합니다.
+  const [photoNode, setPhotoNode] = useState<HTMLImageElement | null>(null);
+  const {
+    image: regionImage,
+    licenseType,
+    attribution,
+    onError: handlePhotoError,
+  } = useTourPhoto(
+    trip.region?.trim()
+      ? {
+          name: trip.region,
+          kind: "region",
+          requiredLicense: type1Only ? "Type1" : undefined,
+          fallback: defaultTripImage,
         }
-      })
-      .then((image) => {
-        if (!controller.signal.aborted) setRegionPhoto({ region, image });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setRegionPhoto({ region, image: null });
-      });
-
-    return () => controller.abort();
-  }, [trip.region, savedImage]);
-
-  const remoteImage =
-    regionPhoto?.region === trip.region.trim() ? regionPhoto.image : null;
-  const preferredImage = savedImage || remoteImage || defaultTripImage;
-  const imageSource =
-    brokenImage === preferredImage ? defaultTripImage : preferredImage;
+      : null,
+    { lazy: true, target: photoNode },
+  );
+  const imageSource = regionImage ?? defaultTripImage;
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [memberResult, setMemberResult] = useState<{
@@ -440,16 +417,18 @@ export default function TripCard({
         }}
         aria-label={`${trip.title} 여행 일정 보기`}
       >
-        <div className="trip-image-wrapper">
+        <div className="trip-image-wrapper" style={{position:"relative"}}>
           <img
-            key={imageSource}
+            ref={setPhotoNode}
             src={imageSource}
             alt={`${trip.region} 여행 이미지`}
             loading="lazy"
-            style={{ width: "100%" }}
-            onError={() => setBrokenImage(imageSource)}
+            style={{ width: "100%", ...(type1Only ? {objectFit:"cover"} : tourPhotoImageStyle(licenseType,true)) }}
+            title={attribution ?? undefined}
+            onError={() => handlePhotoError()}
           />
 
+          <TourPhotoCredit attribution={attribution} licenseType={licenseType} />
           <span
             className={`trip-badge ${trip.status.toLowerCase()}`}
             style={tripStatusColors[trip.status]}

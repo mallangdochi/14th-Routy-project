@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import Scrollbar from "../../components/scrollbar/Scrollbar";
-import { dropdownAnimation, modalAnimation } from "../../styles/animation";
+import { dropdownAnimation, modalAnimation, menuAnimation } from "../../styles/animation";
 import WeatherPopover from "../../components/modal/weather/WeatherPopover";
 
 const CENTERED_FLEX = {
@@ -339,7 +339,6 @@ export const MemberList = styled.div({
     gap: 0,
   },
   "& > button > .avatars > span": {
-    boxSizing: "border-box",
     border: "2px solid #fff",
   },
   "& > button > .avatars > span + span": {
@@ -797,7 +796,6 @@ export const SchedulePanel = styled.section({
   display: "flex",
   flexDirection: "column",
   minWidth: 0,
-  padding: 0,
   border: "none",
   backgroundColor: "transparent",
   '&[data-tablet-hidden="true"]': { display: "none" },
@@ -838,7 +836,6 @@ export const ScheduleHeadingLeft = styled.div({
     gap: "var(--space-2)",
   },
   h2: {
-    margin: 0,
     minWidth: "3.2em", // "Day 12"까지 같은 폭
     fontSize: "var(--font-size-subtitle)",
     fontWeight: 800,
@@ -1749,12 +1746,12 @@ export const MapToolbar = styled.div({
 
 export const MapFilters = styled.div({
   position: "relative",
+  isolation: "isolate",
   display: "flex",
   alignItems: "center",
   gap: "6px",
   flex: "1 1 auto",
   minWidth: 0,
-  paddingBottom: 0,
 
   overflowX: "auto",
   overflowY: "hidden",
@@ -1770,6 +1767,11 @@ export const MapFilters = styled.div({
     backgroundColor: "transparent",
   },
 
+  // 선택 배경은 슬라이드 인디케이터에 맡기되, 준비 전에는 기존 배경을 사용합니다.
+  '&[data-indicator-ready="true"] > button[aria-pressed="true"]': {
+    backgroundColor: "var(--color-white)",
+  },
+
   "@media (max-width: 1199px)": {
     gap: "var(--space-1)",
     minHeight: 0,
@@ -1780,9 +1782,25 @@ export const MapFilters = styled.div({
   },
 });
 
+export const MapFilterIndicator = styled.span({
+  ...menuAnimation.indicator,
+  position: "absolute",
+  top: 0,
+  left: 0,
+  zIndex: 1,
+  width: 0,
+  height: 0,
+  display: "none",
+  borderRadius: "var(--radius-md)",
+  backgroundColor: "var(--color-primary)",
+  pointerEvents: "none",
+  '&[data-visible="true"]': { display: "block" },
+});
+
 export const FilterButton = styled.button<{
   $active: boolean;
 }>(({ $active }) => ({
+  ...menuAnimation.button,
   ...CENTERED_FLEX,
   gap: "5px",
   height: "38px",
@@ -1792,13 +1810,18 @@ export const FilterButton = styled.button<{
   borderRadius: "var(--radius-md)",
 
   position: "relative",
-  zIndex: 1,
 
   backgroundColor: $active ? "var(--color-primary)" : "#FFFFFF",
   color: $active ? "#FFFFFF" : "#283638",
+  borderColor: $active ? "var(--color-primary)" : "#DDE9E9",
 
-  transition:
-    "background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out",
+  "& .map-filter-content": {
+    ...CENTERED_FLEX,
+    gap: "inherit",
+    position: "relative",
+    zIndex: 2,
+    pointerEvents: "none",
+  },
   fontSize: "var(--font-size-subtitle)",
   fontWeight: 600,
   lineHeight: 1,
@@ -1845,7 +1868,6 @@ export const RouteToggle = styled.button<{ $active: boolean }>(
     lineHeight: 1,
 
     boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
-    cursor: "pointer",
 
     // 버튼 애니메이션
     transition:
@@ -1923,6 +1945,7 @@ export const MobileFilterWrapper = styled.div({
 });
 
 export const MobileFilterTrigger = styled.button({
+  ...menuAnimation.button,
   display: "flex",
   alignItems: "center",
   justifyContent: "space-between",
@@ -1972,6 +1995,7 @@ export const MobileFilterMenu = styled.div({
 export const MobileFilterOption = styled.button<{
   $active: boolean;
 }>(({ $active }) => ({
+  ...menuAnimation.button,
   display: "flex",
   alignItems: "center",
   gap: "10px",
@@ -2127,10 +2151,9 @@ export const MarkerCard = styled.div({
 });
 
 export const MapZoomControls = styled.div({
-  position: "absolute",
-  right: "12px",
-  bottom: "35px",
-  zIndex: 6,
+  position: "relative",
+  flexShrink: 0,
+  pointerEvents: "auto",
   display: "flex",
   flexDirection: "column",
   padding: "5px",
@@ -2150,9 +2173,6 @@ export const MapZoomControls = styled.div({
   },
 
   "@media (max-width: 1199px)": {
-    right: "8px",
-    bottom: "25px",
-
     button: {
       width: "27px",
       height: "29px",
@@ -2231,13 +2251,11 @@ export const EmptyPanel = styled.section({
   color: "var(--color-primary-accent)",
 
   h2: {
-    margin: 0,
     fontSize: "20px",
     color: "#202A2C",
   },
 
   p: {
-    margin: 0,
     fontSize: "var(--font-size-caption)",
     color: "#7A8788",
     textAlign: "center",
@@ -2663,7 +2681,6 @@ export const MobileNameDialog = styled.dialog(
     maxWidth: "100%",
     maxHeight: "calc(100dvh - 16px)",
     margin: "auto 0 0",
-    padding: 0,
     border: 0,
     borderRadius: "var(--radius-xl) var(--radius-xl) 0 0",
     backgroundColor: "var(--color-white)",
@@ -2831,7 +2848,6 @@ export const TripDeleteDialog = styled.dialog(modalAnimation, {
   maxWidth: 420,
   maxHeight: "calc(100dvh - 40px)",
   margin: "auto",
-  padding: 0,
   overflowY: "auto",
   overscrollBehavior: "contain",
   border: 0,
@@ -2865,7 +2881,6 @@ export const TripDeleteDialog = styled.dialog(modalAnimation, {
     gap: "var(--space-3)",
   },
   "& .trip-delete-icon": {
-    display: "block",
     width: 28,
     height: 28,
     flexShrink: 0,
@@ -3079,6 +3094,8 @@ export const BatchMoveDropdown = styled.div({
 
 export const EditMapRoot = styled.div({
   position: "relative",
+  containerType: "inline-size",
+  containerName: "schedule-map",
   display: "flex",
   flexDirection: "column",
   width: "100%",
@@ -3134,11 +3151,20 @@ export const EditMapRoot = styled.div({
   '.route-map-marker[data-selected="true"] .route-map-pin path': {
     fill: "#EB654B",
   },
+  // Keep the original active/hover popup feedback; only inactive unmatched
+  // pins use the common muted color and a bottom-anchored smaller size.
+  '.route-map-marker[data-category-mismatch="true"]:not([data-selected="true"]) .route-map-pin': {
+    transform: "scale(0.58)",
+  },
+  '.route-map-marker[data-category-mismatch="true"]:not([data-selected="true"]) .route-map-pin path': {
+    fill: "#7C8277",
+  },
   '.route-map-marker[data-selected="true"] .route-map-tooltip': {
     bottom: "calc(120% + 8px)",
   },
   "@media (prefers-reduced-motion: reduce)": {
     ".route-map-pin": { transition: "none" },
+    ".route-map-pin path": { transition: "none" },
   },
   ".route-map-tooltip": {
     position: "absolute",
@@ -3167,30 +3193,104 @@ export const EditMapRoot = styled.div({
   },
   ".route-map-tooltip > span": { color: "var(--color-text-secondary)" },
 });
+const mapMessageColors = {
+  info: {
+    backgroundColor: "#E8F6F3",
+    color: "var(--color-primary-strong)",
+    border: "1px solid #91BDB8",
+  },
+  warning: {
+    backgroundColor: "#FFF4D6",
+    color: "#694400",
+    border: "1px solid #D6AD50",
+  },
+  error: {
+    backgroundColor: "#FFF0EB",
+    color: "#922E20",
+    border: "1px solid #D89282",
+  },
+} as const;
+
+export type MapNoticeTone = keyof typeof mapMessageColors;
+
+// 지도 SDK가 아직 준비되지 않았을 때만 중앙에 안내를 표시합니다.
 export const EditMapMessage = styled.div({
   position: "absolute",
   inset: 0,
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: "var(--space-2)",
+  ...CENTERED_FLEX,
   backgroundColor: "var(--color-white)",
   padding: "var(--space-5)",
   zIndex: 5,
 });
-export const EditMapNote = styled.div({
-  position: "absolute",
-  bottom: "8px",
-  left: "8px",
-  right: "70px",
-  padding: "6px var(--space-2)",
-  backgroundColor: "rgba(255,255,255,.94)",
+
+export const EditMapNote = styled.div<{ $tone: MapNoticeTone }>(({ $tone }) => ({
+  ...mapMessageColors[$tone],
+  display: "flex",
+  alignItems: "flex-start",
+  gap: "6px",
+  width: "fit-content",
+  maxWidth: "100%",
+  minWidth: 0,
+  padding: "6px 10px",
   borderRadius: "var(--radius-md)",
-  color: "var(--color-text-secondary)",
   fontSize: "var(--font-size-caption)",
-  zIndex: 4,
-});
+  fontWeight: 500,
+  lineHeight: 1.5,
+  textAlign: "left",
+  wordBreak: "keep-all",
+  overflowWrap: "anywhere",
+  "& > svg": {
+    flexShrink: 0,
+    width: "16px",
+    height: "16px",
+    marginTop: "2px",
+  },
+  "& > span": { minWidth: 0 },
+  "& .map-notice-detail": { display: "block" },
+}));
+
+// 안내 영역의 높이에 따라 확대/축소 컨트롤이 함께 위로 이동합니다.
+export const MapBottomControls = styled.div<{ $hasNotice: boolean }>(
+  ({ $hasNotice }) => ({
+    position: "absolute",
+    left: "8px",
+    right: $hasNotice ? "8px" : "12px",
+    bottom: $hasNotice
+      ? "var(--routy-tablet-popup-clearance, 8px)"
+      : "var(--routy-tablet-popup-clearance, 35px)",
+    zIndex: 6,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+    gap: "8px",
+    pointerEvents: "none",
+    ...($hasNotice
+      ? {
+          // 좌측 축척/로고 영역을 남기고 우측에만 안내를 배치합니다.
+          "& > :last-child": { maxWidth: "calc(100% - 200px)" },
+          // 좁은 지도에서는 로고 위로 이동해 읽을 수 있는 공간을 확보합니다.
+          "@container schedule-map (max-width: 460px)": {
+            bottom: "var(--routy-tablet-popup-clearance, 36px)",
+            "& > :last-child": { maxWidth: "100%" },
+          },
+        }
+      : {}),
+    "@media (max-width: 1199px)": {
+      right: "8px",
+      ...(!$hasNotice ? { bottom: "25px" } : {}),
+    },
+    "@media (min-width: 768px) and (max-width: 1199px)": {
+      bottom: $hasNotice
+        ? "var(--routy-tablet-popup-clearance, 8px)"
+        : "var(--routy-tablet-popup-clearance, 25px)",
+      ...($hasNotice ? {
+        "@container schedule-map (max-width: 460px)": {
+          bottom: "var(--routy-tablet-popup-clearance, 36px)",
+        },
+      } : {}),
+    },
+  }),
+);
 
 export const EditRouteFitButton = styled.button({
   position: "absolute",
@@ -3285,7 +3385,6 @@ export const ScheduleBottomSheetDialog = styled.dialog(modalAnimation, {
 export const StopEditorConfirmButton = styled.button({
   width: "100%",
   minHeight: "48px",
-  border: 0,
   borderRadius: "var(--radius-lg)",
   backgroundColor: "var(--color-primary)",
   color: "var(--color-white)",
@@ -3456,6 +3555,14 @@ export const StopEditorRow = styled.div({
   alignItems: "center",
   gap: "var(--space-2)",
   "& > span": { fontWeight: 600 },
+  "@media (min-width: 768px)": {
+    "&[data-duration-row] > span": {
+      alignSelf: "start",
+      display: "flex",
+      alignItems: "center",
+      minHeight: "50px",
+    },
+  },
   "@media (max-width: 767px)": {
     gridTemplateColumns: "minmax(0, 1fr)",
     gap: "var(--space-2)",
@@ -3477,6 +3584,12 @@ export const StopTimePickerField = styled.div({
   "&& .picker-chevron": { display: "none" },
   "& .picker-popup": { zIndex: 40 },
 });
+export const StopDurationControl = styled.div({
+  display: "grid",
+  gap: "var(--space-2)",
+  minWidth: 0,
+});
+
 export const StopDurationFields = styled.div({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr) auto",
@@ -3496,6 +3609,73 @@ export const StopDurationFields = styled.div({
   "& input:focus-visible": { outline: "2px solid #527F79", outlineOffset: 2 },
   "@media (max-width: 767px)": { gap: "var(--space-2)" },
 });
+export const StopDurationPresets = styled.div({
+  position: "relative",
+  isolation: "isolate",
+  display: "flex",
+  flexWrap: "wrap",
+  gap: "var(--space-1)",
+  minWidth: 0,
+  "& > button": {
+    ...menuAnimation.button,
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    flex: "1 0 auto",
+    minHeight: "34px",
+    padding: "4px 8px",
+    border: "1px solid #D4DFE5",
+    borderRadius: "999px",
+    backgroundColor: "var(--color-white)",
+    color: "var(--color-primary)",
+    fontSize: "var(--font-size-body)",
+    fontWeight: 600,
+    lineHeight: 1.3,
+    whiteSpace: "nowrap",
+  },
+  '@media (hover: hover)': {
+    '& > button[aria-pressed="false"]:hover': {
+      backgroundColor: "#E0F2EF",
+    },
+  },
+  '& > button[aria-pressed="true"]': {
+    borderColor: "var(--color-primary)",
+    backgroundColor: "var(--color-primary)",
+    color: "var(--color-white)",
+  },
+  // 실제 슬라이드 인디케이터가 준비되면 활성 배경을 인디케이터가 담당합니다.
+  '&[data-indicator-ready="true"] > button[aria-pressed="true"]': {
+    backgroundColor: "var(--color-white)",
+  },
+  "& > button > span": {
+    position: "relative",
+    zIndex: 2,
+    pointerEvents: "none",
+  },
+  "& > button:focus-visible": {
+    outline: "2px solid #527F79",
+    outlineOffset: 2,
+  },
+  "@media (max-width: 767px)": {
+    "& > button": { minHeight: "44px" },
+  },
+});
+
+export const StopDurationPresetIndicator = styled.span({
+  ...menuAnimation.indicator,
+  position: "absolute",
+  top: 0,
+  left: 0,
+  zIndex: 1,
+  width: 0,
+  height: 0,
+  display: "none",
+  borderRadius: "999px",
+  backgroundColor: "var(--color-primary)",
+  pointerEvents: "none",
+  '&[data-visible="true"]': { display: "block" },
+});
+
 export const StopTransportField = styled.div({
   minWidth: 0,
 });
@@ -3533,7 +3713,6 @@ export const StopTransportDropdownRoot = styled.div({
     backgroundColor: "var(--color-white)",
     color: "var(--color-primary)",
     textAlign: "left",
-    cursor: "pointer",
   },
   "& .transport-trigger > span": { flex: 1, minWidth: 0 },
   "& .transport-trigger > svg": { flexShrink: 0 },
@@ -3708,12 +3887,10 @@ export const StopWalkingNotice = styled.div({
     borderRadius: "var(--radius-md)",
     backgroundColor: "var(--color-white)",
     color: "var(--color-primary-accent)",
-    fontFamily: "inherit",
     fontSize: "var(--font-size-caption)",
     fontWeight: 700,
     lineHeight: 1.4,
     whiteSpace: "nowrap",
-    cursor: "pointer",
   },
   "& button:focus-visible": {
     outline: "2px solid #527F79",
@@ -3828,7 +4005,6 @@ export const StopInformation = styled.div({
   },
   "& .place-info-status button": {
     marginLeft: "var(--space-2)",
-    cursor: "pointer",
   },
   "@media (max-width: 767px)": {
     padding: "0 var(--space-4) var(--space-1)",

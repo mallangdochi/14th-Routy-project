@@ -104,7 +104,6 @@ export const PlaceDetailPageStyle = styled.div({
     height: "100%",
     overflowY: "auto",
     overflowX: "hidden",
-    scrollbarGutter: "stable",
     overflowAnchor: "none",
   },
 

@@ -15,6 +15,8 @@ import {
   Map as MapIcon,
   MapPin,
   Plus,
+  Info,
+  ChevronRight,
 } from "lucide-react";
 
 import Dropdown from "../dropdown/Dropdown";
@@ -33,6 +35,7 @@ import { REGIONS, type TravelRegion } from "../../data/regions";
 import Pagination from "../common/pagination/Pagination";
 import * as S from "./SearchStyle";
 import { useSavedPlaces } from "../../contexts/SavedPlacesContext";
+import { useAuth } from "../../contexts/AuthContext";
 
 import { type SavedPlace, type PlaceCategory } from "../../data/saved";
 import Scrollbar from "../scrollbar/Scrollbar";
@@ -490,6 +493,8 @@ function toBookmarkInput(place: SearchPlace) {
 
 export default function Search() {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const isLoggedIn = Boolean(user);
   const scrollRef = useRef<HTMLElement>(null);
   const [paginationElement, setPaginationElement] =
     useState<HTMLDivElement | null>(null);
@@ -519,6 +524,10 @@ export default function Search() {
   const [addedPlaces, setAddedPlaces] = useState<
     Record<string, AddPlaceResult>
   >({});
+
+  if (!authLoading && !isLoggedIn && selectedPlace) {
+    setSelectedPlace(null);
+  }
 
   const [sort, setSort] = useState<SortOption>("추천순");
   const [pagination, setPagination] = useState({ key: "", page: 1 });
@@ -836,6 +845,27 @@ export default function Search() {
                 aria-live="polite"
                 aria-busy={searchState.loading}
               >
+                {!authLoading &&
+                  !isLoggedIn &&
+                  !searchState.loading &&
+                  !searchState.error &&
+                  results.length > 0 && (
+                    <S.LoginNotice>
+                      <S.LoginNoticeMessage>
+                        <Info size={20} aria-hidden="true" />
+                        <span>
+                          장소를 저장하거나 일정에 추가하려면{" "}
+                          <span className="login-notice-final">
+                            로그인해 주세요.
+                          </span>
+                        </span>
+                      </S.LoginNoticeMessage>
+                      <S.LoginNoticeLink to="/login">
+                        로그인하기
+                        <ChevronRight size={18} aria-hidden="true" />
+                      </S.LoginNoticeLink>
+                    </S.LoginNotice>
+                  )}
                 <S.ResultsToolbar>
                   <S.ResultsCount>
                     {searchState.loading ? (
@@ -869,7 +899,7 @@ export default function Search() {
                   </S.SearchNotice>
                 )}
 
-                {bookmarksLoadError && (
+                {isLoggedIn && bookmarksLoadError && (
                   <div role="alert">
                     <S.EmptyDescription>
                       {bookmarksLoadError}
@@ -884,7 +914,7 @@ export default function Search() {
                   </div>
                 )}
 
-                {bookmarkError && (
+                {isLoggedIn && bookmarkError && (
                   <S.EmptyDescription role="alert">
                     {bookmarkError}
                   </S.EmptyDescription>
@@ -926,16 +956,12 @@ export default function Search() {
                           >
                             <TourPlaceImage place={place} />
 
-                            <S.PlaceContent>
+                            <S.PlaceContent $showBookmark={isLoggedIn}>
                               <S.PlaceHeading>
                                 <S.PlaceName>
                                   <Link
                                     to={detailUrl(place)}
                                     state={{ place }}
-                                    style={{
-                                      color: "inherit",
-                                      textDecoration: "none",
-                                    }}
                                   >
                                     {place.name}
                                   </Link>
@@ -953,37 +979,39 @@ export default function Search() {
                               </S.PlaceDescription>
                             </S.PlaceContent>
 
-                            <S.FavoriteButton
-                              type="button"
-                              aria-label={`${place.name} ${
-                                isFavorite ? "저장 취소" : "장소 저장"
-                              }`}
-                              aria-pressed={isFavorite}
-                              disabled={
-                                bookmarksLoading ||
-                                bookmarkPending ||
-                                Boolean(bookmarksLoadError)
-                              }
-                              aria-busy={bookmarkPending}
-                              title={
-                                bookmarksLoading
-                                  ? "저장 목록을 불러오고 있어요."
-                                  : bookmarksLoadError
-                                    ? "저장 목록을 다시 불러와 주세요."
-                                    : undefined
-                              }
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                void toggleFavorite(place);
-                              }}
-                              $active={isFavorite}
-                            >
-                              <Bookmark
-                                size={24}
-                                fill={isFavorite ? "currentColor" : "none"}
-                                strokeWidth={2}
-                              />
-                            </S.FavoriteButton>
+                            {isLoggedIn && (
+                              <S.FavoriteButton
+                                type="button"
+                                aria-label={`${place.name} ${
+                                  isFavorite ? "저장 취소" : "장소 저장"
+                                }`}
+                                aria-pressed={isFavorite}
+                                disabled={
+                                  bookmarksLoading ||
+                                  bookmarkPending ||
+                                  Boolean(bookmarksLoadError)
+                                }
+                                aria-busy={bookmarkPending}
+                                title={
+                                  bookmarksLoading
+                                    ? "저장 목록을 불러오고 있어요."
+                                    : bookmarksLoadError
+                                      ? "저장 목록을 다시 불러와 주세요."
+                                      : undefined
+                                }
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  void toggleFavorite(place);
+                                }}
+                                $active={isFavorite}
+                              >
+                                <Bookmark
+                                  size={24}
+                                  fill={isFavorite ? "currentColor" : "none"}
+                                  strokeWidth={2}
+                                />
+                              </S.FavoriteButton>
+                            )}
 
                             <S.CardActions>
                               <S.MapButton
@@ -994,14 +1022,16 @@ export default function Search() {
                                 지도 보기
                               </S.MapButton>
 
-                              <S.AddButton
-                                type="button"
-                                $added={isAdded}
-                                onClick={() => setSelectedPlace(place)}
-                              >
-                                <Plus size={17} />
-                                일정에 추가
-                              </S.AddButton>
+                              {isLoggedIn && (
+                                <S.AddButton
+                                  type="button"
+                                  $added={isAdded}
+                                  onClick={() => setSelectedPlace(place)}
+                                >
+                                  <Plus size={17} />
+                                  일정에 추가
+                                </S.AddButton>
+                              )}
                             </S.CardActions>
                           </S.PlaceCard>
                         );
@@ -1059,7 +1089,7 @@ export default function Search() {
           />
         )}
 
-        {selectedPlace && (
+        {isLoggedIn && selectedPlace && (
           <AddPlaceModal
             open={true}
             place={selectedPlace}
@@ -1068,7 +1098,7 @@ export default function Search() {
           />
         )}
       </S.Page>
-      {!mapPlace && !selectedPlace && (
+      {!mapPlace && !(isLoggedIn && selectedPlace) && (
         <ScrollToTop scrollRef={scrollRef} avoidElement={paginationElement} />
       )}
     </Scrollbar>

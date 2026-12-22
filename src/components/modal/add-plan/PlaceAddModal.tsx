@@ -1,3 +1,4 @@
+import { TourPhotoCredit, tourPhotoImageStyle } from "../../../api/TourPhotoCredit";
 import {
   useCallback,
   useEffect,
@@ -228,7 +229,7 @@ function PlaceAddModalContent({
         name: place.name,
         address: place.address,
         category: SAVED_CATEGORY_LABELS[place.category],
-        image: place.imageUrl || undefined,
+        image: undefined,
         description: place.description ?? "",
         ...(typeof place.latitude === "number" ? { lat: place.latitude } : {}),
         ...(typeof place.longitude === "number"
@@ -1286,11 +1287,12 @@ function PlaceImage({ place }: { place: Place }) {
       ? null
       : {
           name: place.name,
+          kakaoId: place.provider === "kakao" ? place.placeId ?? place.id : place.id.startsWith("kakao-") ? place.id : undefined,
           address: place.address,
           category: place.category,
           lat: place.lat,
           lng: place.lng,
-          fallback: place.image,
+
         },
     { lazy: true, target: imageNode },
   );
@@ -1307,15 +1309,17 @@ function PlaceImage({ place }: { place: Place }) {
         src={image ?? undefined}
         alt=""
         loading="lazy"
+        title={photo.attribution ?? undefined}
         onError={() => {
           if (image) photo.onError(image);
         }}
         style={
           image
-            ? undefined
+            ? tourPhotoImageStyle(photo.licenseType)
             : { position: "absolute", inset: 0, width: "100%", visibility: "hidden" }
         }
       />
+      {image && <TourPhotoCredit attribution={photo.attribution} licenseType={photo.licenseType}/>}
       {!image && <ImageOff size={24} aria-hidden="true" />}
     </div>
   );

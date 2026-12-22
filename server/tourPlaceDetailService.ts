@@ -1,6 +1,11 @@
-import { getItems, canonicalName, matchesPlace, rankedItems, keywordCandidates, getVerifiedTourItem, type TourItem } from "./tourApiPhotoService.js";
+import { getItems, tourRowsMeta, tourErrorStatus, keywordCandidates, resolveTourPlace, resolveParentTourPlace, parentMatchMetadata, type TourItem } from "./tourApiPhotoService.js";
+import { selectTourPlace, matchMetadata, type MatchMetadata, type PlaceAddresses } from "./tourPlaceMatchService.js";
 
-export type TourPlaceDetail = {
+export type TourPlaceDetail = Partial<MatchMetadata> & {
+  parentOverview?: string | null;
+  overviewScope?: "direct" | "parent";
+  fallbackStatus?: "API_LIMIT"|"API_ERROR";
+  detailStatus?: "PROVIDED" | "NO_DETAILS" | "NOT_FOUND" | "AMBIGUOUS" | "PARTIAL";
   status?: "matched" | "not_found" | "ambiguous" | "no_details";
   matchedName?: string;
   contentId?: string;
@@ -14,6 +19,8 @@ export type TourPlaceDetail = {
   parkingHours?: string | null;
   parkingFee?: string | null;
   partial?: boolean;
+  stale?: boolean;
+  fetchedAt?: string;
   hours: string | null;
   hoursLabel: string;
   restDays: string | null;
@@ -22,11 +29,9 @@ export type TourPlaceDetail = {
   source: "한국관광공사 TourAPI" | null;
 };
 const empty = (): TourPlaceDetail => ({ hours: null, hoursLabel: "영업시간", restDays: null, menu: null, fee: null, source: null });
-const cache = new Map<string, { expires: number; data: TourPlaceDetail }>();
-const pending = new Map<string, Promise<TourPlaceDetail>>();
 const detailCache = new Map<string, { expires: number; data: TourPlaceDetail }>();
 const detailPending = new Map<string, Promise<TourPlaceDetail>>();
-const VERSION = "common-detail-2";
+const VERSION = "licensed-detail-v5";
 
 // HTML은 렌더링하지 않고 줄바꿈을 보존한 일반 문자열로만 전달합니다.
 export function cleanTourText(value: unknown, maxLength = 2000): string | null {
@@ -115,9 +120,6 @@ export function parseTourExtra(type: string, intro: Record<string, unknown>, com
   };
 }
 
-const compactName = (text: string) => text.replace(/\([^)]*\)|\[[^\]]*\]/g, "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
-const compactAddress = (text: string) => text.replace(/(?:서울특별시|서울)/g, "서울").replace(/(?:경상북도|경북)/g, "경북").replace(/(?:경상남도|경남)/g, "경남").replace(/[^\p{L}\p{N}]/gu, "");
-
 export function detailSearchTerms(name: string, address = ""): string[] {
   const plain = name.replace(/\([^)]*\)|\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
   const alias = plain === "롯데월드 어드벤처" ? "롯데월드" : "";
@@ -130,54 +132,8 @@ export const TOUR_CATEGORY_TYPES: Record<string, readonly string[]> = {
   음식점: ["39"], 카페: ["39"], 숙소: ["32"], 쇼핑: ["38"],
 };
 
-function distance(item: TourItem, lat?: number, lng?: number): number {
-  const y = Number(item.mapy), x = Number(item.mapx);
-  if (typeof lat !== "number" || typeof lng !== "number" || !Number.isFinite(lat) || !Number.isFinite(lng) ||
-      !Number.isFinite(y) || !Number.isFinite(x) || y < 33 || y > 43 || x < 124 || x > 132) return Infinity;
-  return Math.hypot((y - lat) * 111320, (x - lng) * 111320 * Math.cos(lat * Math.PI / 180));
-}
-function sameAddress(item: TourItem, address: string) {
-  const a = compactAddress(address), b = compactAddress(item.addr1 ?? "");
-  const road = (value: string) => value.match(/([가-힣0-9·]+(?:대로|로|길))\s*(\d+(?:-\d+)?)/)?.slice(1).join("") ?? "";
-  const roadA = road(address), roadB = road(item.addr1 ?? "");
-  return Boolean(a && b && (a === b || (roadA && roadA === roadB)));
-}
-
-export function selectDetailPlace(items: TourItem[], name: string, address: string, lat?: number, lng?: number, expectedType?: string): { item?: TourItem; status: "matched" | "not_found" | "ambiguous"; candidates?: TourItem[] } {
-  const allowedTypes = expectedType ? TOUR_CATEGORY_TYPES[expectedType] ?? [expectedType] : null;
-  const type = expectedType && TOUR_CATEGORY_TYPES[expectedType] ? expectedType : undefined;
-  const business = ["39", "32", "음식점", "카페", "숙소"].includes(expectedType ?? "");
-  const base = canonicalName(name, address);
-  const unique = [...new Map(items.filter(item => item.contentid && item.contenttypeid &&
-    (!allowedTypes || allowedTypes.includes(String(item.contenttypeid)))).map(item => [String(item.contentid), item])).values()];
-  const valid = unique.filter(item => {
-    const other = canonicalName(item.title ?? "", address, item.addr1 ?? "");
-    const strictName = other === canonicalName(name, address, item.addr1 ?? "");
-    const oldAlias = compactName(name) === "롯데월드어드벤처" &&
-      compactName(item.title ?? "") === "롯데월드" && (compactAddress(item.addr1 ?? "") === compactAddress(address) || distance(item, lat, lng) <= 100);
-    if (!strictName && !oldAlias) return false;
-    if (!oldAlias && !matchesPlace(item, name, address, lat, lng)) return false;
-    // Do not use another shop or branch's description just because names match.
-    if ((business || ["39", "32"].includes(String(item.contenttypeid))) && !sameAddress(item, address) && distance(item, lat, lng) > 100) return false;
-    return true;
-  });
-  const ranked = rankedItems(valid, name, address, lat, lng, type);
-  // Preserve the previously supported explicit alias with address evidence.
-  for (const item of valid) if (!ranked.includes(item)) ranked.push(item);
-  if (!ranked.length) return { status: "not_found" };
-  if (ranked.length > 1) {
-    const first = ranked[0], second = ranked[1];
-    const firstDistance = distance(first, lat, lng), secondDistance = distance(second, lat, lng);
-    const pairDistance = distance(second, Number(first.mapy), Number(first.mapx));
-    const generic = /^(중앙공원|중앙시장|전망대|공원|시장|카페|해수욕장)$/u.test(base) || /(?:코스|구간|호점|분점|지점)$/u.test(base);
-    const sameAttractionGroup = type === "관광" && !generic && base.length >= 3 &&
-      pairDistance <= 350 && firstDistance <= 350 && secondDistance <= 350;
-    const clearlyClosest = Number.isFinite(firstDistance) && secondDistance - firstDistance >= 150;
-    if (!sameAttractionGroup && !clearlyClosest && !(sameAddress(first, address) && !sameAddress(second, address))) {
-      return { status: "ambiguous", candidates: ranked.slice(0, 5) };
-    }
-  }
-  return { item: ranked[0], status: "matched" };
+export function selectDetailPlace(items:TourItem[],name:string,address:string,lat?:number,lng?:number,expectedType?:string,extra?:PlaceAddresses){
+  return selectTourPlace(items,name,address,lat,lng,expectedType,extra);
 }
 
 async function readVerifiedDetail(item: TourItem, key: string): Promise<TourPlaceDetail> {
@@ -194,7 +150,12 @@ async function readVerifiedDetail(item: TourItem, key: string): Promise<TourPlac
       getItems<Record<string, unknown>>("detailCommon2", { contentId }, key),
       getItems<Record<string, unknown>>("detailInfo2", { ...params, numOfRows: "100" }, key),
     ]);
-    if (requests.every(request => request.status === "rejected")) throw new Error("TOUR_DETAIL_UNAVAILABLE");
+    if (requests.every(request => request.status === "rejected")) {
+      const failure = requests.find(request => request.status === "rejected" && tourErrorStatus(request.reason) === 429) ??
+        requests.find(request => request.status === "rejected");
+      if (failure?.status === "rejected") throw failure.reason;
+      throw new Error("TOUR_DETAIL_UNAVAILABLE");
+    }
     const intro = requests[0].status === "fulfilled" ? requests[0].value[0] ?? {} : {};
     const common = requests[1].status === "fulfilled" ? requests[1].value[0] ?? {} : {};
     const repeated = requests[2].status === "fulfilled" ? requests[2].value : [];
@@ -204,66 +165,54 @@ async function readVerifiedDetail(item: TourItem, key: string): Promise<TourPlac
       ...basic, ...extra, fee: basic.fee ?? extra.fee,
       status: "matched", matchedName: item.title, contentId, contentTypeId,
       partial: requests.some(request => request.status === "rejected"),
+      stale: requests.some(request => request.status === "fulfilled" && tourRowsMeta(request.value)?.stale),
+      fetchedAt: requests.flatMap(request => request.status === "fulfilled" ? [tourRowsMeta(request.value)?.fetchedAt] : [])
+        .filter((date): date is string => Boolean(date)).sort()[0],
       overviewStatus: extra.overview ? "provided" : requests[1].status === "rejected" ? "request_failed"
         : !requests[1].value.length ? "empty_record" : !("overview" in common) ? "missing_field" : "empty_value",
       commonFields: Object.keys(common),
     };
     if (detailCache.size >= 350) detailCache.delete(detailCache.keys().next().value ?? "");
-    detailCache.set(cacheKey, { data: result, expires: Date.now() + (result.overview && !result.partial ? 60 * 60 * 1000 : 30 * 1000) });
+    detailCache.set(cacheKey, { data: result, expires: Date.now() + (result.overview && !result.partial && !result.stale ? 60 * 60 * 1000 : 30 * 1000) });
     return result;
   })().finally(() => detailPending.delete(cacheKey));
   detailPending.set(cacheKey, task);
   return task;
 }
 
-export async function lookupTourPlaceDetail(name: string, address: string, lat?: number, lng?: number, expectedType?: string): Promise<TourPlaceDetail> {
-  const key = process.env.TOUR_API_SERVICE_KEY?.trim();
-  if (!key) throw new Error("TOUR_API_SERVICE_KEY_MISSING");
-  const category = expectedType && TOUR_CATEGORY_TYPES[expectedType] ? expectedType : undefined;
-  // The same verified image content ID is preferred when available.
-  const shared = getVerifiedTourItem(name, address, lat, lng, category);
-  if (shared?.contentid && shared.contenttypeid) return readVerifiedDetail(shared, key);
-  const cacheKey = JSON.stringify([VERSION, canonicalName(name, address), address, lat ?? null, lng ?? null, expectedType ?? null]);
-  const saved = cache.get(cacheKey);
-  if (saved && saved.expires > Date.now()) return saved.data;
-  const running = pending.get(cacheKey);
-  if (running) return running;
-  const task = (async (): Promise<TourPlaceDetail> => {
-    const items: TourItem[] = [];
-    let selection: ReturnType<typeof selectDetailPlace> = { status: "not_found" };
-    for (const keyword of detailSearchTerms(name, address)) {
-      items.push(...await getItems<TourItem>("searchKeyword2", { keyword }, key));
-      selection = selectDetailPlace(items, name, address, lat, lng, expectedType);
-      if (selection.item) break;
-    }
-    if (!selection.item && typeof lat === "number" && typeof lng === "number" && Number.isFinite(lat) && Number.isFinite(lng)) {
-      items.push(...await getItems<TourItem>("locationBasedList2", { mapX: String(lng), mapY: String(lat), radius: "650", numOfRows: "60" }, key));
-      selection = selectDetailPlace(items, name, address, lat, lng, expectedType);
-    }
-    // 기존 카테고리에서 장소를 찾지 못한 경우에만 재검증합니다.
-    // 주소와 정규화된 장소명이 일치하고 실제 위치까지 검증된 장소만
-    // 허용하며, 명시적인 TourAPI 유형 ID나 모호한 결과는 변경하지 않습니다.
-    if (selection.status === "not_found" && expectedType && TOUR_CATEGORY_TYPES[expectedType]) {
-      const exactAddressMatches = items.filter(item =>
-        sameAddress(item, address) &&
-        canonicalName(item.title ?? "", address, item.addr1 ?? "") ===
-          canonicalName(name, address, item.addr1 ?? "") &&
-        matchesPlace(item, name, address, lat, lng),
-      );
-      const alternative = selectDetailPlace(exactAddressMatches, name, address, lat, lng);
-      if (alternative.status === "matched") selection = alternative;
-    }
-    const result: TourPlaceDetail = selection.item ? await readVerifiedDetail(selection.item, key) : {
-      ...empty(), status: selection.status,
-      ...(selection.candidates ? { candidates: selection.candidates.map(item => ({
-        contentId: String(item.contentid), contentTypeId: String(item.contenttypeid),
-        name: item.title ?? "", address: item.addr1 ?? "",
-      })) } : {}),
-    };
-    if (cache.size >= 350) cache.delete(cache.keys().next().value ?? "");
-    cache.set(cacheKey, { expires: Date.now() + (result.overview && !result.partial ? 60 * 60 * 1000 : 30 * 1000), data: result });
-    return result;
-  })().finally(() => pending.delete(cacheKey));
-  pending.set(cacheKey, task);
-  return task;
+export async function lookupTourPlaceDetail(name:string,address:string,lat?:number,lng?:number,expectedType?:string,kakaoId?:string,extra?:PlaceAddresses):Promise<TourPlaceDetail>{
+  const key=process.env.TOUR_API_SERVICE_KEY?.trim();
+  if(!key)throw new Error("TOUR_API_SERVICE_KEY_MISSING");
+  const selected=await resolveTourPlace(name,address,lat,lng,expectedType,kakaoId,extra);
+  const meta=matchMetadata(selected,name,address,lat,lng,extra);
+  const direct:TourPlaceDetail=selected.item?await readVerifiedDetail(selected.item,key):{
+    ...empty(),status:selected.status,
+    ...(selected.candidates?{candidates:selected.candidates.map(item=>({contentId:String(item.contentid),contentTypeId:String(item.contenttypeid),name:item.title??"",address:item.addr1??""}))}:{})};
+  const result:TourPlaceDetail={...direct,...meta,
+    overviewScope:direct.overview?"direct":undefined,
+    detailStatus:direct.partial?"PARTIAL":selected.item?(direct.overview||direct.hours||direct.restDays||direct.fee||direct.menu||direct.additionalInfo?.length||direct.parking?"PROVIDED":"NO_DETAILS"):selected.status==="ambiguous"?"AMBIGUOUS":"NOT_FOUND"};
+  if(direct.overview||direct.partial||selected.status==="ambiguous")return result;
+  try {
+  const parent=await resolveParentTourPlace(name,address,lat,lng,expectedType,kakaoId,extra);
+  if(!parent.item){
+    return !selected.item&&parent.status==="ambiguous"?{...result,status:"ambiguous",matchStatus:"AMBIGUOUS",detailStatus:"AMBIGUOUS"}:result;
+  }
+  // Only the parent's overview is eligible. Never return parent opening hours,
+  // holidays, fees, coordinates, phone, parking or other child-specific data.
+  const common=await getItems<Record<string,unknown>>("detailCommon2",{contentId:String(parent.item.contentid)},key);
+  const overview=cleanTourText(common[0]?.overview,12000);
+  const pm=parentMatchMetadata(parent);
+  return {...result,...pm,matchedName:direct.matchedName??name,
+    status:selected.item||overview?"matched":"no_details",
+    source:overview?"한국관광공사 TourAPI":result.source,
+    overview:overview?("상위 관광지 소개 · "+(parent.item.title??"")+"\n\n"+overview):result.overview,
+    parentOverview:overview,overviewScope:overview?"parent":undefined,
+    overviewStatus:overview?"provided":common.length?"empty_value":"empty_record",
+    detailStatus:overview?"PROVIDED":result.detailStatus==="PROVIDED"?"PROVIDED":"NO_DETAILS",
+    stale:result.stale||tourRowsMeta(common)?.stale,
+  };
+  }catch(error){
+    if(!selected.item)throw error;
+    return {...result,partial:true,detailStatus:"PARTIAL",fallbackStatus:tourErrorStatus(error)===429?"API_LIMIT":"API_ERROR"};
+  }
 }

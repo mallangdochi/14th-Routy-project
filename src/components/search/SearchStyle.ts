@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import { Link } from "react-router";
 import { scrollbarStyle } from "../scrollbar/ScrollbarStyle";
 
 export const Page = styled.div({
@@ -149,7 +150,6 @@ export const SearchInput = styled.input({
   width: "100%",
   minWidth: 0,
   height: "100%",
-  padding: 0,
   border: 0,
   outline: 0,
   backgroundColor: "transparent",
@@ -177,12 +177,8 @@ export const ClearButton = styled.button({
   flexShrink: 0,
   width: "40px",
   height: "40px",
-  padding: 0,
-  border: 0,
   borderRadius: "var(--radius-full, 9999px)",
-  backgroundColor: "transparent",
   color: "#8190A6",
-  cursor: "pointer",
 
   "& svg": {
     width: "var(--icon-sm, 18px)",
@@ -225,16 +221,12 @@ export const CategoryButton = styled.button<{
   minWidth: 0,
   minHeight: "var(--search-tab-height)",
   padding: "0 var(--space-4, 16px)",
-  border: 0,
   borderBottom: "3px solid transparent",
   borderRadius: 0,
-  backgroundColor: "transparent",
   color: $active ? "var(--color-primary, var(--color-primary))" : "#718596",
   font: "var(--font-tab)",
   letterSpacing: "var(--letter-spacing-default, 0)",
   whiteSpace: "nowrap",
-  boxSizing: "border-box",
-  cursor: "pointer",
   transition: "color 0.2s ease",
 
   "&:hover": {
@@ -295,7 +287,6 @@ export const EmptyIcon = styled.div({
 });
 
 export const MascotImage = styled.img({
-  display: "block",
   width: "100%",
   height: "100%",
   objectFit: "contain",
@@ -309,7 +300,6 @@ export const EmptyTitle = styled.h2({
 });
 
 export const EmptyDescription = styled.p({
-  margin: 0,
   color: "#75899C",
   font: "var(--font-body)",
   textAlign: "center",
@@ -320,7 +310,6 @@ export const ScreenReaderOnly = styled.span({
   position: "absolute",
   width: "1px",
   height: "1px",
-  padding: 0,
   margin: "-1px",
   overflow: "hidden",
   clip: "rect(0, 0, 0, 0)",
@@ -338,6 +327,110 @@ export const ResultsSection = styled.section({
   marginTop: "var(--space-4, 16px)",
 });
 
+export const LoginNotice = styled.div({
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  flexShrink: 0,
+  gap: "var(--space-3, 12px)",
+  minWidth: 0,
+  minHeight: "48px",
+  marginBottom: "var(--space-3, 12px)",
+  padding: "var(--space-2, 8px) var(--space-4, 16px)",
+  border: "1px solid #D4E7E4",
+  borderRadius: "var(--radius-lg, 12px)",
+  backgroundColor: "#EDF7F4",
+  color: "var(--color-primary, #0B444E)",
+
+  "@media (max-width: 767px)": {
+    gap: "var(--space-2, 8px)",
+    padding: "var(--space-2, 8px) var(--space-3, 12px)",
+  },
+
+  "@media (425px <= width < 560px), (width < 375px)": {
+    gap: "var(--space-1, 4px)",
+    paddingInline: "var(--space-2, 8px)",
+  },
+});
+
+export const LoginNoticeMessage = styled.div({
+  display: "flex",
+  alignItems: "center",
+  flex: "1 1 auto",
+  minWidth: 0,
+  gap: "var(--space-2, 8px)",
+  font: "var(--font-caption)",
+  lineHeight: 1.5,
+  fontWeight: 500,
+  // 화면 너비뿐 아니라 사이드바 등으로 달라지는 실제 메시지 영역도 반영합니다.
+  containerType: "inline-size",
+
+  "& > svg": { flexShrink: 0 },
+  "& > span": {
+    minWidth: 0,
+    whiteSpace: "nowrap",
+    fontSize: "min(1em, calc((100cqi - 28px) / 25))",
+  },
+
+  "@media (425px <= width < 560px), (width < 375px)": {
+    gap: "var(--space-1, 4px)",
+    "& > svg": { width: 16, height: 16 },
+  },
+
+  "@media (425px <= width < 560px)": {
+    "& > span": {
+      fontSize: "min(1em, calc((100cqi - 20px) / 25))",
+    },
+  },
+
+  "@media (width < 425px)": {
+    "& > span": {
+      whiteSpace: "normal",
+      wordBreak: "keep-all",
+      fontSize: "min(1em, calc((100cqi - 28px) / 17.5))",
+    },
+    "& .login-notice-final": {
+      display: "block",
+      whiteSpace: "nowrap",
+    },
+  },
+
+  "@media (width < 375px)": {
+    "& > span": {
+      fontSize: "min(1em, calc((100cqi - 20px) / 17.5))",
+    },
+  },
+});
+
+export const LoginNoticeLink = styled(Link)({
+  display: "inline-flex",
+  alignItems: "center",
+  flexShrink: 0,
+  gap: "var(--space-1, 4px)",
+  minHeight: "32px",
+  color: "var(--color-primary, #0B444E)",
+  font: "var(--font-caption)",
+  fontWeight: 700,
+  whiteSpace: "nowrap",
+  borderRadius: "var(--radius-md, 8px)",
+
+  "&:hover": { textDecoration: "underline" },
+  "&:focus-visible": {
+    outline: "2px solid var(--color-primary, #0B444E)",
+    outlineOffset: "3px",
+  },
+
+  "@media (max-width: 767px)": {
+    minHeight: "44px",
+  },
+
+  "@media (425px <= width < 560px), (width < 375px)": {
+    fontSize: "11px",
+    gap: "2px",
+    "& svg": { width: 14, height: 14 },
+  },
+});
+
 export const ResultsToolbar = styled.div({
   display: "flex",
   alignItems: "center",
@@ -349,7 +442,6 @@ export const ResultsToolbar = styled.div({
 });
 
 export const ResultsCount = styled.p({
-  margin: 0,
   color: "#536B7C",
   font: "var(--font-caption)",
 
@@ -431,14 +523,12 @@ export const PlaceCard = styled.article({
 });
 
 export const PlaceImage = styled.img({
-  display: "block",
   gridColumn: "1",
   gridRow: "1 / 3",
   width: "100%",
   height: "var(--search-card-image-height, 160px)",
   minWidth: 0,
   minHeight: 0,
-  maxWidth: "100%",
   alignSelf: "start",
   flexShrink: 0,
   objectFit: "cover",
@@ -454,21 +544,23 @@ export const PlaceImage = styled.img({
   },
 });
 
-export const PlaceContent = styled.div({
+export const PlaceContent = styled.div<{ $showBookmark?: boolean }>(({ $showBookmark = true }) => ({
   display: "flex",
   flexDirection: "column",
   alignItems: "flex-start",
   gridColumn: "2",
   gridRow: "1",
   minWidth: 0,
-  padding: "var(--space-1, 4px) 32px 0 0",
+  padding: $showBookmark
+    ? "var(--space-1, 4px) 32px 0 0"
+    : "var(--space-1, 4px) 0 0",
 
   "@media (max-width: 767px)": {
     flex: "none",
     width: "100%",
     padding: "var(--space-3, 12px) 0 0",
   },
-});
+}));
 
 export const PlaceHeading = styled.div({
   display: "flex",
@@ -486,7 +578,6 @@ export const PlaceHeading = styled.div({
 });
 
 export const PlaceName = styled.h2({
-  margin: 0,
   minWidth: 0,
   color: "#172C40",
   font: "var(--font-minititle)",
@@ -526,7 +617,6 @@ export const PlaceAddress = styled.p({
 });
 
 export const PlaceDescription = styled.p({
-  margin: 0,
   color: "#536A94",
   font: "var(--font-caption)",
   overflowWrap: "anywhere",
@@ -543,13 +633,9 @@ export const FavoriteButton = styled.button<{
   justifyContent: "center",
   width: "40px",
   height: "40px",
-  padding: 0,
-  border: 0,
   borderRadius: "var(--radius-full, 9999px)",
-  backgroundColor: "transparent",
   color: $active ? "var(--color-primary, var(--color-primary))" : "#7484AC",
   transition: "color 0.2s ease, transform 0.2s ease",
-  cursor: "pointer",
 
   "&:hover": {
     transform: "scale(1.06)",
@@ -599,7 +685,6 @@ export const MapButton = styled.button({
   font: "var(--font-caption)",
   fontWeight: 600,
   whiteSpace: "nowrap",
-  cursor: "pointer",
 
   "&:hover": {
     backgroundColor: "#F4F8FA",
@@ -621,14 +706,12 @@ export const AddButton = styled.button<{
   gap: "var(--space-2, 8px)",
   minHeight: "var(--search-button-height)",
   padding: "0 var(--space-3, 12px)",
-  border: 0,
   borderRadius: "var(--radius-md, 8px)",
   backgroundColor: $added ? "#317C78" : "var(--color-primary, var(--color-primary))",
   color: "#FFFFFF",
   font: "var(--font-caption)",
   fontWeight: 600,
   whiteSpace: "nowrap",
-  cursor: "pointer",
 
   "&:hover": {
     backgroundColor: "var(--color-primary)",

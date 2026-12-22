@@ -5,12 +5,12 @@ import * as S from "./KakaoTravelMapStyle";
 import {
   MapDock,
   MapViewport,
-  RouteHoverHint,
+  PlaceRoutePopup,
   RouteModePicker,
   buildDisplayRoutes,
   useTouchMap,
   type RouteLine,
-  type RouteSelection,
+  type PlaceRouteSelection,
   type TravelMode,
 } from "../../components/map/RouteMapInfo";
 import {
@@ -205,9 +205,6 @@ export default function KakaoTravelMap({
     null,
   );
   const overlaysRef = useRef<Overlay[]>([]);
-  const routeLayerRef = useRef<ReturnType<
-    typeof mountRouteOverlapLayer
-  > | null>(null);
 
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
@@ -215,13 +212,8 @@ export default function KakaoTravelMap({
   const [results, setResults] = useState<KakaoPlace[]>([]);
   const [searched, setSearched] = useState(false);
   const [searching, setSearching] = useState(false);
-  const [selection, setSelection] = useState<RouteSelection | null>(null);
-  const [hoverSelection, setHoverSelection] = useState<RouteSelection | null>(
-    null,
-  );
+  const [placePopup, setPlacePopup] = useState<PlaceRouteSelection | null>(null);
   const isTouch = useTouchMap();
-  const pinnedRef = useRef(false);
-  const selectedRouteRef = useRef<RouteLine | null>(null);
 
   const center = getCenter(region);
 
@@ -250,14 +242,7 @@ export default function KakaoTravelMap({
 
         observer = new ResizeObserver(() => {
           map.relayout();
-          const points = selectedRouteRef.current?.path ?? [];
-          if (points.length > 1) {
-            const bounds = new sdk.LatLngBounds();
-            points.forEach(({ lat, lng }) => {
-              bounds.extend(new sdk.LatLng(lat, lng));
-            });
-            map.setBounds(bounds, 60);
-          }
+
         });
         observer.observe(mapNode.current);
 
@@ -337,31 +322,26 @@ export default function KakaoTravelMap({
     const pinCleanups: Array<() => void> = [];
     let routeLayer: ReturnType<typeof mountRouteOverlapLayer> | null = null;
 
-    const show = (value: RouteSelection, pinned: boolean) => {
-      if (!isTouch) {
-        pinnedRef.current = false;
-        selectedRouteRef.current = null;
-        setSelection(null);
-        setHoverSelection(value);
-        return;
-      }
-      pinnedRef.current = pinned;
-      selectedRouteRef.current = value.kind === "route" ? value.route : null;
-      setHoverSelection(null);
-      setSelection(value);
-    };
-    const hover = (value: RouteSelection) => {
-      if (!isTouch && !pinnedRef.current) setHoverSelection(value);
-    };
-    const leave = () => {
-      setHoverSelection(null);
-    };
-
     const ordered = routeStops.length ? routeStops : stops;
+    const displayRoutes = showRoute ? buildDisplayRoutes(ordered, routePaths, routeMode) : [];
+    const popupPoints = [
+      ...ordered.filter(stop => Number.isFinite(stop.lat) && Number.isFinite(stop.lng))
+        .map(stop => ({ lat: stop.lat!, lng: stop.lng! })),
+      ...displayRoutes.flatMap(route => route.path),
+    ];
     ordered.forEach((stop, index) => {
       if (!Number.isFinite(stop.lat) || !Number.isFinite(stop.lng)) return;
       const order = index + 1;
       let overlay: Overlay | null = null;
+      const pinStop = {
+        id: stop.id,
+        title: stop.title,
+        time: stop.time,
+        address: stop.address,
+        description: stop.description,
+        category: stop.category,
+      };
+      const nextRoute = displayRoutes.find(route => route.order === order);
       const pin = createMapPlacePin({
         sdk,
         map,
@@ -369,17 +349,17 @@ export default function KakaoTravelMap({
         isTouch,
         order,
         total: ordered.length,
-        stop: {
-          id: stop.id,
-          title: stop.title,
-          time: stop.time,
-          address: stop.address,
-          description: stop.description,
-          category: stop.category,
-        },
+        stop: pinStop,
+        managedPopup: true,
         onActiveChange: (active: boolean) => {
           overlay?.setZIndex?.(active ? 20 : 3);
-          if (active) routeLayer?.clearSelection();
+          if (active) {
+            routeLayer?.setActiveOrder(nextRoute?.order ?? null);
+            setPlacePopup({ stop: pinStop, order, total: ordered.length, route: nextRoute, points: popupPoints });
+          } else {
+            routeLayer?.setActiveOrder(null);
+            setPlacePopup(current => current?.order === order ? null : current);
+          }
         },
       });
       pinCleanups.push(pin.destroy);
@@ -398,38 +378,23 @@ export default function KakaoTravelMap({
         sdk,
         map,
         container: mapNode.current,
-        routes: buildDisplayRoutes(ordered, routePaths, routeMode),
+        routes: displayRoutes,
         isTouch,
+        pinDriven: true,
         pinPositions: ordered
           .filter(
             (stop) => Number.isFinite(stop.lat) && Number.isFinite(stop.lng),
           )
           .map((stop) => ({ lat: stop.lat!, lng: stop.lng! })),
-        onHover: (value: RouteSelection | null) => {
-          if (value) {
-            closeMapPlacePins(mapContainer);
-            hover(value);
-          } else leave();
-        },
-        onSelect: (value: RouteSelection) => {
-          closeMapPlacePins(mapContainer);
-          show(value, true);
-        },
-        onClear: () => {
-          pinnedRef.current = false;
-          selectedRouteRef.current = null;
-          setSelection(null);
-          setHoverSelection(null);
-        },
+        onHover: () => {},
+        onSelect: () => {},
       });
-      routeLayerRef.current = routeLayer;
     }
     return () => {
       pinCleanups.forEach((cleanup) => {
         cleanup();
       });
       routeLayer?.setMap(null);
-      if (routeLayerRef.current === routeLayer) routeLayerRef.current = null;
       overlaysRef.current.forEach((overlay) => {
         overlay.setMap(null);
       });
@@ -438,14 +403,10 @@ export default function KakaoTravelMap({
   }, [stops, routeStops, routePaths, routeMode, showRoute, ready, isTouch]);
 
   useEffect(() => {
-    pinnedRef.current = false;
-    selectedRouteRef.current = null;
-    const frame = window.requestAnimationFrame(() => {
-      setSelection(null);
-      setHoverSelection(null);
-    });
+    const frame = window.requestAnimationFrame(() => setPlacePopup(null));
     return () => window.cancelAnimationFrame(frame);
-  }, [stops, routeStops, routePaths, routeMode, showRoute]);
+  }, [stops, routeStops, routePaths, routeMode, showRoute, isTouch]);
+
 
   // 일정 변경 시 해당 장소들이 보이도록 한 번만 지도 범위를 조정합니다.
   useEffect(() => {
@@ -520,14 +481,19 @@ export default function KakaoTravelMap({
 
   return (
     <MapDock>
-      <MapViewport>
+      <MapViewport onPointerLeave={(event) => {
+        if (!isTouch && event.pointerType === "mouse" && mapNode.current) closeMapPlacePins(mapNode.current);
+      }}>
         <S.MapCanvas ref={mapNode} />
         <RouteModePicker mode={routeMode} onChange={onRouteModeChange} />
-        <RouteHoverHint
-          selection={isTouch ? selection : hoverSelection}
-          onDismiss={
-            isTouch ? () => routeLayerRef.current?.clearSelection() : undefined
-          }
+        <PlaceRoutePopup
+          selection={placePopup}
+          mapRef={mapRef}
+          sdkRef={sdkRef}
+          onDismiss={() => {
+            if (mapNode.current) closeMapPlacePins(mapNode.current);
+            setPlacePopup(null);
+          }}
         />
 
         {!key && (
