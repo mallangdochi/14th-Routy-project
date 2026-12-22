@@ -1,4 +1,5 @@
-import { useState } from "react";
+import SearchMascot from "../../assets/z2.webp";
+import { TourPhotoFrame, tourPhotoImageStyle } from "../../api/TourPhotoCredit";
 import type { SavedPlace } from "../../data/saved";
 import { useTourPhoto } from "../../api/useTourPhoto";
 import * as S from "./SearchStyle";
@@ -6,31 +7,30 @@ import * as S from "./SearchStyle";
 export type SearchPlace = SavedPlace & { lat?: number; lng?: number };
 
 export default function TourPlaceImage({ place }: { place: SearchPlace }) {
-  const [imageNode, setImageNode] = useState<HTMLImageElement | null>(null);
   const photo = useTourPhoto(
     {
       name: place.name,
+      kakaoId: place.id,
       address: place.address,
       category: place.category,
       lat: place.lat,
       lng: place.lng,
     },
-    { lazy: true, target: imageNode },
+    { lazy: true },
   );
   return (
+    <TourPhotoFrame attribution={photo.attribution} licenseType={photo.licenseType}>
     <S.PlaceImage
-      ref={setImageNode}
-      src={photo.image ?? place.image}
+      ref={photo.ref}
+      src={photo.image ?? SearchMascot}
       alt={
         photo.image ? `${place.name} 관련 사진` : `${place.name} 기본 이미지`
       }
-      title={
-        photo.source
-          ? `${photo.source} · ${photo.source === "다음 이미지 검색" ? "장소 일치 및 사용 권한을 확인해 주세요" : "관광지 사진"}`
-          : undefined
-      }
+      title={photo.attribution ?? undefined}
+          style={tourPhotoImageStyle(photo.licenseType)}
       loading="lazy"
       onError={() => photo.onError()}
     />
+    </TourPhotoFrame>
   );
 }

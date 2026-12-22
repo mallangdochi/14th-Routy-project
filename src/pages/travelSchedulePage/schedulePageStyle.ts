@@ -1,4 +1,5 @@
 import styled from "@emotion/styled";
+import Scrollbar from "../../components/scrollbar/Scrollbar";
 export const SchedulePageLayout = styled.div({
   display: "flex",
   alignItems: "stretch",
@@ -46,7 +47,7 @@ export const SchedulePageLayout = styled.div({
     },
   },
 });
-export const SchedulePageStyle = styled.section({
+export const SchedulePageStyle = styled(Scrollbar)({
   "--body-size": "18px",
   "--title-size": "44px",
   "--subtitle-size": "22px",
@@ -55,6 +56,7 @@ export const SchedulePageStyle = styled.section({
   "--event-height": "70px",
   flex: 1,
   minWidth: 0,
+  minHeight: 0,
   width: "100%",
   padding: "40px",
   color: "#15213B",

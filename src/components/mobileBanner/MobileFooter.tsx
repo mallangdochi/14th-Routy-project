@@ -28,7 +28,6 @@ export default function MobileNav() {
 
   return (
     <MobileNavContent
-      key={`${pathname}-${isLoggedIn}`}
       pathname={pathname}
       isLoggedIn={isLoggedIn}
     />
@@ -36,14 +35,30 @@ export default function MobileNav() {
 }
 
 function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
-  const [notice, setNotice] = useState<LoginNotice>(null);
+  // 경로 전환 시 NavStyle을 재마운트하지 않아 활성 배경이 부드럽게 이동합니다.
+  const scope = `${pathname}-${isLoggedIn}`;
+  const [menuState, setMenuState] = useState<{
+    scope: string;
+    notice: LoginNotice;
+    compact: boolean;
+  }>({ scope, notice: null, compact: false });
+
+  if (menuState.scope !== scope) {
+    setMenuState({ scope, notice: null, compact: false });
+  }
+
+  const { notice, compact } = menuState;
   const navRef = useBannerHeight("bottom");
   const noticeId = useId();
 
+  const isAddPage =
+    pathname === "/trips/new" || pathname.startsWith("/trips/new/");
+
   const isTravelPage =
-    pathname === "/" ||
-    pathname === "/schedule" ||
-    pathname.startsWith("/trips/");
+    !isAddPage &&
+    (pathname === "/" ||
+      pathname === "/schedule" ||
+      pathname.startsWith("/trips/"));
 
   const isSearchPage =
     pathname === "/search" || pathname.startsWith("/search/");
@@ -53,11 +68,135 @@ function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
   const isProfilePage =
     pathname === "/mypage" || pathname.startsWith("/mypage/");
 
+  // 기존 메뉴 배치 순서: 내 여행, 검색, 새 여행, 좋아요, 프로필
+  const activeIndex = isTravelPage
+    ? 0
+    : isSearchPage
+      ? 1
+      : isAddPage && isLoggedIn
+        ? 2
+        : isSavedPage && isLoggedIn
+          ? 3
+          : isProfilePage
+            ? 4
+            : undefined;
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 767px)");
+    const transitionDuration = 340;
+    let scroller: Element | null = document.scrollingElement;
+    let lastTop = scroller?.scrollTop ?? 0;
+    let direction = 0;
+    let distance = 0;
+    let collapsed = false;
+    let lockedUntil = 0;
+    let unlockTimer: number | undefined;
+
+    const updateCompact = (next: boolean) => {
+      if (collapsed === next) return;
+      collapsed = next;
+      distance = 0;
+      direction = 0;
+      // 배너 높이 변경으로 발생하는 보정 스크롤은 전환 도중 무시합니다.
+      lockedUntil = performance.now() + transitionDuration;
+      window.clearTimeout(unlockTimer);
+      unlockTimer = window.setTimeout(() => {
+        if (mobile.matches && scroller && scroller.scrollTop <= 4) {
+          updateCompact(false);
+        }
+      }, transitionDuration);
+      setMenuState((previous) =>
+        previous.scope === scope
+          ? { ...previous, compact: next }
+          : previous,
+      );
+    };
+
+    const handleScroll = (event: Event) => {
+      if (!mobile.matches) return;
+
+      const target =
+        event.target === document || event.target === window
+          ? document.scrollingElement
+          : event.target;
+
+      if (!(target instanceof Element)) return;
+      if (
+        navRef.current?.contains(target) ||
+        target.closest('dialog, [role="dialog"], [aria-modal="true"]')
+      ) {
+        return;
+      }
+
+      // window 스크롤뿐 아니라 페이지 내부 스크롤 영역도 감지합니다.
+      if (target.scrollHeight <= target.clientHeight + 1) return;
+      const top = Math.max(0, target.scrollTop);
+
+      if (scroller !== target) {
+        scroller = target;
+        lastTop = top;
+        direction = 0;
+        distance = 0;
+        if (top <= 4 && performance.now() >= lockedUntil) {
+          updateCompact(false);
+        }
+        return;
+      }
+
+      const delta = top - lastTop;
+      lastTop = top;
+      if (performance.now() < lockedUntil) return;
+
+      if (top <= 4) {
+        updateCompact(false);
+        direction = 0;
+        distance = 0;
+        return;
+      }
+
+      if (delta === 0) return;
+      const nextDirection = delta > 0 ? 1 : -1;
+
+      if (nextDirection !== direction) {
+        direction = nextDirection;
+        distance = 0;
+      }
+
+      distance += Math.abs(delta);
+      if (direction === 1 && distance >= 18) {
+        updateCompact(true);
+      } else if (direction === -1 && distance >= 12) {
+        updateCompact(false);
+      }
+    };
+
+    const handleMediaChange = () => {
+      if (!mobile.matches) updateCompact(false);
+      scroller = document.scrollingElement;
+      lastTop = scroller?.scrollTop ?? 0;
+      distance = 0;
+      direction = 0;
+    };
+
+    // scroll은 버블링되지 않으므로 capture로 내부 스크롤도 받습니다.
+    window.addEventListener("scroll", handleScroll, {
+      capture: true,
+      passive: true,
+    });
+    mobile.addEventListener("change", handleMediaChange);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll, true);
+      mobile.removeEventListener("change", handleMediaChange);
+      window.clearTimeout(unlockTimer);
+    };
+  }, [scope, navRef]);
+
   useEffect(() => {
     if (!notice) return;
 
     const timer = window.setTimeout(() => {
-      setNotice(null);
+      setMenuState((previous) => ({ ...previous, notice: null }));
     }, 3000);
 
     const handleOutsideClick = (event: PointerEvent) => {
@@ -65,13 +204,13 @@ function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
         event.target instanceof Node &&
         !navRef.current?.contains(event.target)
       ) {
-        setNotice(null);
+        setMenuState((previous) => ({ ...previous, notice: null }));
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setNotice(null);
+        setMenuState((previous) => ({ ...previous, notice: null }));
       }
     };
 
@@ -83,20 +222,25 @@ function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
       document.removeEventListener("pointerdown", handleOutsideClick);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [notice]);
+  }, [notice, navRef]);
 
   const closeNotice = () => {
-    setNotice(null);
+    setMenuState((previous) => ({ ...previous, notice: null }));
   };
 
   const toggleNotice = (target: Exclude<LoginNotice, null>) => {
-    setNotice((previous) => (previous === target ? null : target));
+    setMenuState((previous) => ({
+      ...previous,
+      notice: previous.notice === target ? null : target,
+    }));
   };
 
   return (
     <NavStyle
       ref={navRef}
       aria-label="주 메뉴"
+      data-compact={compact ? "true" : "false"}
+      data-active-index={activeIndex}
       onBlur={(event) => {
         const nextTarget = event.relatedTarget;
 
