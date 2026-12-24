@@ -3,6 +3,21 @@ import { keyframes } from "@emotion/react";
 import { dropdownAnimation } from "../../styles/animation";
 const focusRing = { outline: "3px solid #77BDB2", outlineOffset: "3px" };
 
+// 가운데 팝업(MonthPicker modalFromTablet) 열림/닫힘 애니메이션
+const modalBackdropIn = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } });
+const modalBackdropOut = keyframes({
+  from: { opacity: 1 },
+  to: { opacity: 0 },
+});
+const modalPopIn = keyframes({
+  from: { opacity: 0, transform: "scale(0.96)" },
+  to: { opacity: 1, transform: "scale(1)" },
+});
+const modalPopOut = keyframes({
+  from: { opacity: 1, transform: "scale(1)" },
+  to: { opacity: 0, transform: "scale(0.96)" },
+});
+
 const teal = "var(--color-primary)";
 const paper = "var(--color-background)";
 
@@ -424,6 +439,54 @@ export const PickerStyle = styled.div({
       },
       "& .picker-confirm:hover:not(:disabled)": {
         backgroundColor: "var(--color-primary)",
+      },
+    },
+  },
+  // ===== 태블릿 이상 MonthPicker: 화면 가운데 팝업 =====
+  // (MonthPicker modalFromTablet, document.body에 포털로 그려집니다)
+  "&.picker-modal-layer": {
+    position: "fixed",
+    inset: 0,
+    zIndex: 1000,
+    display: "grid",
+    placeItems: "center",
+    width: "auto",
+    padding: "var(--space-6, 24px)",
+
+    "& .picker-backdrop": {
+      position: "absolute",
+      inset: 0,
+      backgroundColor: "rgba(13, 35, 38, 0.45)",
+      animation: `${modalBackdropIn} 200ms ease-out both`,
+    },
+    '&[data-open="false"] .picker-backdrop': {
+      animation: `${modalBackdropOut} 200ms ease-in both`,
+    },
+
+    "& .picker-popup": {
+      position: "relative",
+      top: "auto",
+      left: "auto",
+      width: "min(360px, 100%)",
+      padding: "20px",
+      border: "1px solid #D8E3DC",
+      borderRadius: "16px",
+      boxShadow: "0 24px 48px rgba(13, 35, 38, 0.22)",
+      "&:focus": { outline: "none" },
+    },
+    '& .picker-popup[data-open="true"]': {
+      animation: `${modalPopIn} 220ms cubic-bezier(0.22, 1, 0.36, 1) both`,
+    },
+    '& .picker-popup[data-open="false"]': {
+      animation: `${modalPopOut} 200ms ease-in both`,
+      pointerEvents: "none",
+    },
+
+    "& .picker-option": { minHeight: "52px" },
+
+    "@media (prefers-reduced-motion: reduce)": {
+      "& .picker-backdrop, & .picker-popup": {
+        animationDuration: "1ms !important",
       },
     },
   },

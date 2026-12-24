@@ -5,11 +5,28 @@ const tealLight = "var(--color-primary)";
 const paper = "#FFFEFA";
 const border = "#DCE5E6";
 const muted = "#778D90";
-const success = "#36AA83";
-const error = "#D85A5A";
+const success = "var(--color-status-success)";
+const error = "var(--color-status-error)";
 
 const tablet = "@media (min-width: 768px) and (max-width: 1199px)";
 const tabletControlHeight = "calc(var(--space-10) + var(--space-1))";
+
+// 노트북(가로 1200px 이상, 세로가 낮은 화면): 여권 페이지 높이가 줄어들어
+// 스크롤이 생기지 않도록 글자·입력칸·간격을 한 단계씩 줄입니다.
+const laptop = "@media (min-width: 1200px) and (max-height: 900px)";
+const laptopShort = "@media (min-width: 1200px) and (max-height: 600px)";
+const laptopControlHeight = "42px";
+const laptopShortControlHeight = "38px";
+
+const laptopPage = {
+  padding: "var(--space-6) var(--space-8) var(--space-5)",
+  scrollbarWidth: "none",
+  "&::-webkit-scrollbar": { display: "none" },
+} as const;
+
+const laptopShortPage = {
+  padding: "var(--space-4) var(--space-6) var(--space-4)",
+} as const;
 
 const tabletPage = {
   minHeight: 0,
@@ -66,6 +83,8 @@ export const LeftContent = styled.div({
   overflowY: "auto",
   scrollbarWidth: "thin",
   [tablet]: tabletPage,
+  [laptop]: laptopPage,
+  [laptopShort]: laptopShortPage,
   "& .picker-trigger": {
     minHeight: "48px",
     height: "48px",
@@ -74,6 +93,16 @@ export const LeftContent = styled.div({
     [tablet]: {
       minHeight: tabletControlHeight,
       height: tabletControlHeight,
+    },
+    [laptop]: {
+      minHeight: laptopControlHeight,
+      height: laptopControlHeight,
+      fontSize: "15px",
+    },
+    [laptopShort]: {
+      minHeight: laptopShortControlHeight,
+      height: laptopShortControlHeight,
+      fontSize: "14px",
     },
   },
 });
@@ -88,6 +117,8 @@ export const RightContent = styled.div({
   overflowY: "auto",
   scrollbarWidth: "thin",
   [tablet]: tabletPage,
+  [laptop]: laptopPage,
+  [laptopShort]: laptopShortPage,
 });
 
 export const Header = styled.header({
@@ -101,6 +132,8 @@ export const Header = styled.header({
     minHeight: "40px",
     marginBottom: "var(--space-3)",
   },
+  [laptop]: { minHeight: "44px", marginBottom: "var(--space-4)" },
+  [laptopShort]: { minHeight: "36px", marginBottom: "var(--space-3)" },
 });
 
 export const BrandLogo = styled.img({
@@ -111,6 +144,8 @@ export const BrandLogo = styled.img({
   objectFit: "contain",
   filter: "none",
   [tablet]: { width: "104px" },
+  [laptop]: { width: "120px" },
+  [laptopShort]: { width: "104px" },
 });
 
 export const PageTitle = styled.h1({
@@ -118,6 +153,8 @@ export const PageTitle = styled.h1({
   color: teal,
   font: "var(--font-title)",
   whiteSpace: "nowrap",
+  [laptop]: { fontSize: "28px" },
+  [laptopShort]: { fontSize: "24px" },
 });
 
 export const Fields = styled.div({
@@ -128,6 +165,8 @@ export const Fields = styled.div({
   [tablet]: {
     gap: "var(--space-3)",
   },
+  [laptop]: { gap: "var(--space-3)" },
+  [laptopShort]: { gap: "var(--space-2)" },
 });
 
 export const Field = styled.div({
@@ -138,6 +177,8 @@ export const Field = styled.div({
   [tablet]: {
     gap: "var(--space-1)",
   },
+  [laptop]: { gap: "6px" },
+  [laptopShort]: { gap: "var(--space-1)" },
 });
 
 export const FieldPair = styled.div({
@@ -155,11 +196,14 @@ export const FieldLabel = styled.label({
   rowGap: "var(--space-1)",
   color: teal,
   font: "var(--font-minititle)",
+  [laptop]: { fontSize: "15px" },
+  [laptopShort]: { fontSize: "14px" },
 });
 
 export const EnglishLabel = styled.span({
   color: tealLight,
   font: "var(--font-caption)",
+  [laptopShort]: { fontSize: "12px" },
 });
 
 export const Input = styled.input({
@@ -184,6 +228,8 @@ export const Input = styled.input({
     paddingInline: "var(--space-2)",
     "&::placeholder": { font: "var(--font-body)", textOverflow: "ellipsis" },
   },
+  [laptop]: { height: laptopControlHeight, fontSize: "15px" },
+  [laptopShort]: { height: laptopShortControlHeight, fontSize: "14px" },
   "&:focus": {
     borderColor: tealLight,
     boxShadow: "0 0 0 3px rgba(10,98,106,0.1)",
@@ -225,6 +271,8 @@ export const SmallButton = styled.button({
     height: tabletControlHeight,
     paddingInline: "var(--space-3)",
   },
+  [laptop]: { height: laptopControlHeight, minWidth: "88px", fontSize: "15px" },
+  [laptopShort]: { height: laptopShortControlHeight, fontSize: "14px" },
   "&:hover:not(:disabled)": { backgroundColor: tealLight },
   "&:disabled": { opacity: 0.6, cursor: "not-allowed" },
 });
@@ -262,6 +310,7 @@ export const StatusText = styled.p({
   margin: "2px 0 0",
   color: error,
   font: "var(--font-caption)",
+  [laptopShort]: { fontSize: "12px" },
   "&[data-valid='true']": { color: success },
   svg: {
     flexShrink: 0,
@@ -281,6 +330,8 @@ export const TermsSection = styled.div({
     gap: "var(--space-2)",
     paddingTop: "var(--space-2)",
   },
+  [laptop]: { gap: "var(--space-2)", paddingTop: "var(--space-3)" },
+  [laptopShort]: { gap: "6px", paddingTop: "var(--space-2)" },
 });
 
 export const CheckRow = styled.label({
@@ -303,6 +354,8 @@ export const CheckRow = styled.label({
     font: "var(--font-minititle)",
     marginBottom: "var(--space-1)",
   },
+  [laptop]: { fontSize: "14px", lineHeight: 1.5 },
+  [laptopShort]: { fontSize: "13px", lineHeight: 1.45 },
 });
 
 export const SubmitButton = styled.button({
@@ -319,6 +372,8 @@ export const SubmitButton = styled.button({
   font: "var(--font-button)",
   cursor: "pointer",
   [tablet]: { minHeight: tabletControlHeight },
+  [laptop]: { minHeight: "44px", padding: "8px 20px", fontSize: "15px" },
+  [laptopShort]: { minHeight: "40px" },
   "&:hover:not(:disabled)": { filter: "brightness(1.08)" },
   "&:disabled": { opacity: 0.6, cursor: "not-allowed" },
 });
@@ -337,6 +392,8 @@ export const PageFooter = styled.footer({
   [tablet]: {
     marginTop: "var(--space-3)",
   },
+  [laptop]: { marginTop: "var(--space-4)" },
+  [laptopShort]: { marginTop: "var(--space-2)" },
 });
 
 export const BackButton = styled.button({

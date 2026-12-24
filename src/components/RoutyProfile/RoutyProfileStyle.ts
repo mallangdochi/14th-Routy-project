@@ -322,7 +322,7 @@ export const MainButton = styled.button({
 export const StatusText = styled.p({
   alignSelf: "stretch",
   margin: "10px 0 0",
-  color: "#D85A5A",
+  color: "var(--color-status-error)",
   fontSize: "15px",
   lineHeight: 1.4,
 });
@@ -601,22 +601,24 @@ export const MobilePage = styled.div({
   backgroundColor: paper,
 });
 
+// 회원가입 화면과 같은 높이·로고 크기를 사용합니다.
 export const MobileHeader = styled.header({
   display: "flex",
   alignItems: "center",
   flexShrink: 0,
-  height: "86px",
+  height: "72px",
   width: "100%",
+  "@media (max-width: 359px)": { height: "64px" },
 });
 
 export const MobileLogo = styled.img({
   display: "block",
-  width: "115px",
-  maxHeight: "52px",
+  width: "112px",
+  height: "44px",
   objectFit: "contain",
   objectPosition: "left center",
-  filter:
-    "brightness(0) saturate(100%) invert(19%) sepia(36%) saturate(933%) hue-rotate(144deg) brightness(87%) contrast(102%)",
+  filter: "none",
+  "@media (max-width: 359px)": { width: "104px", height: "40px" },
   userSelect: "none",
   pointerEvents: "none",
 });
@@ -628,14 +630,14 @@ export const MobileProfileForm = styled.form({
   alignItems: "center",
   minWidth: 0,
   width: "100%",
-  padding: "15px 0 26px",
+  padding: "8px 0 24px",
 });
 
 export const MobileProfileHeading = styled.h1({
   display: "flex",
   flexDirection: "column",
   alignSelf: "stretch",
-  margin: "0 0 22px",
+  margin: "0 0 20px",
   color: teal,
   fontSize: "21px",
   fontWeight: 800,
@@ -652,7 +654,7 @@ export const MobileProfileHeading = styled.h1({
 
 export const MobileAvatarFrame = styled.div({
   position: "relative",
-  width: "min(calc(100vw - 60px), 290px)",
+  width: "min(calc(100vw - 80px), 260px)",
   maxWidth: "100%",
   aspectRatio: "1 / 1",
   padding: "5px",
@@ -691,7 +693,7 @@ export const MobileNicknameField = styled.div({
   alignSelf: "stretch",
   width: "100%",
   minWidth: 0,
-  marginTop: "22px",
+  margin: "24px 0 32px",
 });
 
 export const MobileNicknameLabel = styled.label({
@@ -713,7 +715,8 @@ export const MobileNicknameInput = styled.input({
   width: "100%",
   minWidth: 0,
   height: "49px",
-  padding: "0 46px 0 12px",
+  // 오른쪽에 글자 수(0/12)와 지우기 버튼이 들어갈 공간
+  padding: "0 92px 0 12px",
   border: "1px solid #CDE0E2",
   borderRadius: "6px",
   backgroundColor: "#FFFFFF",
@@ -730,7 +733,7 @@ export const MobileNicknameInput = styled.input({
 
 export const MobileClearButton = styled.button({
   position: "absolute",
-  right: "8px",
+  right: "52px",
   top: "50%",
   transform: "translateY(-50%)",
   display: "grid",
@@ -745,26 +748,21 @@ export const MobileClearButton = styled.button({
   cursor: "pointer",
 });
 
-export const MobileHelpLine = styled.div({
-  display: "flex",
-  alignItems: "flex-start",
-  justifyContent: "space-between",
-  gap: "8px",
-  marginTop: "8px",
-  color: muted,
-  fontSize: "15px",
-  lineHeight: 1.5,
-  "& span": { minWidth: 0 },
-});
-
+// 닉네임 입력칸 안쪽 오른쪽에 붙는 글자 수
 export const MobileCharCount = styled.span({
-  flexShrink: 0,
-  fontSize: "15px",
+  position: "absolute",
+  right: "12px",
+  top: "50%",
+  transform: "translateY(-50%)",
+  color: muted,
+  fontSize: "14px",
+  fontVariantNumeric: "tabular-nums",
+  pointerEvents: "none",
 });
 
 export const MobileStatusText = styled.p({
   margin: "10px 0 0",
-  color: "#D85A5A",
+  color: "var(--color-status-error)",
   fontSize: "15px",
   lineHeight: 1.4,
 });

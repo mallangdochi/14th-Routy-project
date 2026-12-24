@@ -48,6 +48,9 @@
   --color-text-secondary: #596d75;
   --color-text-muted: #718596;
   --color-danger: #d94e4e;
+  /* 입력칸 아래 안내·경고 문구 색 (회원가입, 로그인, 프로필 등 공통) */
+  --color-status-success: #15803d;
+  --color-status-error: #ff5f5f;
   --color-surface-mint: #f2faf9;
   --color-surface-gray: #f0f2f4;
 

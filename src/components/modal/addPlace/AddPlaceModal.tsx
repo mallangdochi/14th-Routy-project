@@ -5,7 +5,12 @@ import { ChevronLeft, MapPin, Plus, Search, X } from "lucide-react";
 
 import { getMyTrips, type SavedTrip } from "../../../api/trips";
 import { getTripDays } from "../../../api/tripDays";
-import { getTripPlaces, appendTripPlaces, type TripPlacesResult, type StoredStop } from "../../../api/tripPlaces";
+import {
+  getTripPlaces,
+  appendTripPlaces,
+  type TripPlacesResult,
+  type StoredStop,
+} from "../../../api/tripPlaces";
 import defaultTripImage from "../../../assets/where.webp";
 import { useTourPhoto } from "../../../api/useTourPhoto";
 
@@ -63,7 +68,8 @@ function formatDate(value: string, includeYear = false) {
 function getSourcePlaceId(place: AddPlaceTarget) {
   const source = place.sourcePlaceId || place.placeId || place.id;
   if (/^\d+$/.test(source)) return `kakao-${source}`;
-  if (place.provider === "kakao" && !source.startsWith("kakao-")) return `kakao-${source}`;
+  if (place.provider === "kakao" && !source.startsWith("kakao-"))
+    return `kakao-${source}`;
   return source;
 }
 
@@ -79,10 +85,13 @@ function getScheduleCategory(value: string): StoredStop["category"] {
 // 이미지 조회에만 사용하는 분류입니다. 일정 저장용 category는 변경하지 않습니다.
 function getPlacePhotoCategory(place: AddPlaceTarget): string {
   const categoryPath = place.categoryPath ?? "";
-  const touristPath = /(?:^|>)\s*(?:관광\s*,\s*명소|관광명소|관광지|테마거리|카페거리|음식문화거리|도보여행|문화유적|유적지)\s*(?:>|$)/u;
-  if (touristPath.test(categoryPath) || touristPath.test(place.category)) return "관광";
+  const touristPath =
+    /(?:^|>)\s*(?:관광\s*,\s*명소|관광명소|관광지|테마거리|카페거리|음식문화거리|도보여행|문화유적|유적지)\s*(?:>|$)/u;
+  if (touristPath.test(categoryPath) || touristPath.test(place.category))
+    return "관광";
   if (/카페|커피|찻집|cafe/i.test(place.category)) return "카페";
-  if (/숙소|숙박|호텔|펜션|모텔|accommodation/i.test(place.category)) return "숙소";
+  if (/숙소|숙박|호텔|펜션|모텔|accommodation/i.test(place.category))
+    return "숙소";
   if (/맛집|음식점|식당|restaurant/i.test(place.category)) return "음식점";
   if (/카페|커피|찻집/.test(categoryPath)) return "카페";
   if (/숙소|숙박|호텔|펜션|모텔/.test(categoryPath)) return "숙소";
@@ -95,7 +104,13 @@ function TripCoverImage({ trip }: { trip: Trip }) {
   const [imageNode, setImageNode] = useState<HTMLImageElement | null>(null);
   const region = trip.region.trim();
   const photo = useTourPhoto(
-    region ? { name: region, kind: "region", fallback: trip.image || defaultTripImage } : null,
+    region
+      ? {
+          name: region,
+          kind: "region",
+          fallback: trip.image || defaultTripImage,
+        }
+      : null,
     { lazy: true, target: imageNode },
   );
   return (
@@ -109,17 +124,30 @@ function TripCoverImage({ trip }: { trip: Trip }) {
   );
 }
 
-function toTripDays(tripId: string, dates: string[], schedule: TripPlacesResult): TripDay[] {
+function toTripDays(
+  tripId: string,
+  dates: string[],
+  schedule: TripPlacesResult,
+): TripDay[] {
   return [...dates].sort().map((date, index) => ({
-    id: `${tripId}:${date}`, tripId, day: index + 1, date,
-    places: schedule.places.filter(item => item.date === date).map(item => ({
-      id: String(item.id), name: item.title, startTime: item.time || undefined,
-      stayMinutes: item.stayDurationMinutes ?? 60,
-      sourcePlaceId: item.placeId ?? undefined,
-      address: item.address, category: item.category, image: item.image,
-      lat: typeof item.lat === "number" ? item.lat : undefined,
-      lng: typeof item.lng === "number" ? item.lng : undefined,
-    })),
+    id: `${tripId}:${date}`,
+    tripId,
+    day: index + 1,
+    date,
+    places: schedule.places
+      .filter((item) => item.date === date)
+      .map((item) => ({
+        id: String(item.id),
+        name: item.title,
+        startTime: item.time || undefined,
+        stayMinutes: item.stayDurationMinutes ?? 60,
+        sourcePlaceId: item.placeId ?? undefined,
+        address: item.address,
+        category: item.category,
+        image: item.image,
+        lat: typeof item.lat === "number" ? item.lat : undefined,
+        lng: typeof item.lng === "number" ? item.lng : undefined,
+      })),
   }));
 }
 
@@ -191,19 +219,36 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
 
   useEffect(() => {
     const controller = new AbortController();
-    void getMyTrips(controller.signal).then(items => {
-      if (controller.signal.aborted) return;
-      const now = new Date();
-      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-      setTrips(items.map(trip => ({
-        ...trip, title: trip.name || `${trip.region} 여행`, image: defaultTripImage,
-        status: trip.startDate > today ? "PLANNING" : trip.endDate < today ? "COMPLETED" : "IN_PROGRESS",
-      })));
-    }).catch((reason: unknown) => {
-      if (!controller.signal.aborted) setTripError(reason instanceof Error ? reason.message : "여행 목록을 조회하지 못했습니다.");
-    }).finally(() => {
-      if (!controller.signal.aborted) setIsLoading(false);
-    });
+    void getMyTrips(controller.signal)
+      .then((items) => {
+        if (controller.signal.aborted) return;
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+        setTrips(
+          items.map((trip) => ({
+            ...trip,
+            title: trip.name || `${trip.region} 여행`,
+            image: defaultTripImage,
+            status:
+              trip.startDate > today
+                ? "PLANNING"
+                : trip.endDate < today
+                  ? "COMPLETED"
+                  : "IN_PROGRESS",
+          })),
+        );
+      })
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted)
+          setTripError(
+            reason instanceof Error
+              ? reason.message
+              : "여행 목록을 조회하지 못했습니다.",
+          );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
+      });
     return () => controller.abort();
   }, [listRetry]);
 
@@ -342,7 +387,12 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
       setSelectedDayId(nextDays[0].id);
       setStep("day");
     } catch (reason) {
-      if (!controller.signal.aborted) setDayError(reason instanceof Error ? reason.message : "여행 일정을 조회하지 못했습니다.");
+      if (!controller.signal.aborted)
+        setDayError(
+          reason instanceof Error
+            ? reason.message
+            : "여행 일정을 조회하지 못했습니다.",
+        );
     } finally {
       dayRequestRef.current = false;
       if (aliveRef.current) setIsLoadingDays(false);
@@ -350,10 +400,19 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
   };
 
   const sourcePlaceId = getSourcePlaceId(place);
-  const alreadyAdded = selectedDay?.places.some(item => item.sourcePlaceId === sourcePlaceId) ?? false;
+  const alreadyAdded =
+    selectedDay?.places.some((item) => item.sourcePlaceId === sourcePlaceId) ??
+    false;
 
   const handleAdd = async () => {
-    if (isClosing || savingRef.current || !selectedTrip || !selectedDay || alreadyAdded) return;
+    if (
+      isClosing ||
+      savingRef.current ||
+      !selectedTrip ||
+      !selectedDay ||
+      alreadyAdded
+    )
+      return;
     const trip = selectedTrip;
     const day = selectedDay;
     const requestId = requestIdRef.current ?? Date.now();
@@ -363,27 +422,47 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
     setAddError("");
     let saved: TripPlacesResult;
     try {
-      saved = await appendTripPlaces(trip.id, day.date, [{
-        id: requestId, placeId: sourcePlaceId,
-        title: place.name, time: "", description: "",
-        category: getScheduleCategory(place.category),
-        address: place.address ?? "", image: place.image || "",
-        stayDurationMinutes: 60,
-        transport: trip.transport || undefined,
-        x: 50, y: 50,
-        ...(typeof place.lat === "number" && Number.isFinite(place.lat) ? { lat: place.lat } : {}),
-        ...(typeof place.lng === "number" && Number.isFinite(place.lng) ? { lng: place.lng } : {}),
-      }]);
+      saved = await appendTripPlaces(trip.id, day.date, [
+        {
+          id: requestId,
+          placeId: sourcePlaceId,
+          title: place.name,
+          time: "",
+          description: "",
+          category: getScheduleCategory(place.category),
+          address: place.address ?? "",
+          image: place.image || "",
+          stayDurationMinutes: 60,
+          transport: trip.transport || undefined,
+          x: 50,
+          y: 50,
+          ...(typeof place.lat === "number" && Number.isFinite(place.lat)
+            ? { lat: place.lat }
+            : {}),
+          ...(typeof place.lng === "number" && Number.isFinite(place.lng)
+            ? { lng: place.lng }
+            : {}),
+        },
+      ]);
     } catch (reason) {
-      if (aliveRef.current) setAddError(reason instanceof Error ? reason.message : "일정을 저장하지 못했습니다.");
+      if (aliveRef.current)
+        setAddError(
+          reason instanceof Error
+            ? reason.message
+            : "일정을 저장하지 못했습니다.",
+        );
       return;
     } finally {
       savingRef.current = false;
       if (aliveRef.current) setIsSaving(false);
     }
     if (!aliveRef.current) return;
-    const nextDays = toTripDays(trip.id, days.map(item => item.date), saved);
-    const savedDay = nextDays.find(item => item.date === day.date)!;
+    const nextDays = toTripDays(
+      trip.id,
+      days.map((item) => item.date),
+      saved,
+    );
+    const savedDay = nextDays.find((item) => item.date === day.date)!;
     setDays(nextDays);
     requestClose();
     // 서버 저장 성공 후에만 부모에게 완료를 알립니다.
@@ -391,7 +470,9 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
     try {
       onAdd({ place, trip, day: savedDay });
     } finally {
-      navigate(`/trip-schedule/${encodeURIComponent(trip.id)}?${query.toString()}`);
+      navigate(
+        `/trip-schedule/${encodeURIComponent(trip.id)}?${query.toString()}`,
+      );
     }
   };
 
@@ -406,7 +487,11 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
         className={`add-place-dialog is-${step}-step`}
         data-open={!isClosing}
         onAnimationEnd={(event) => {
-          if (event.target === event.currentTarget && isClosing && !closedRef.current) {
+          if (
+            event.target === event.currentTarget &&
+            isClosing &&
+            !closedRef.current
+          ) {
             closedRef.current = true;
             onCloseRef.current();
           }
@@ -428,7 +513,11 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
                 className="icon-button back-button"
                 aria-label="여행 다시 선택"
                 disabled={isSaving || isClosing}
-                onClick={() => { setStep("trip"); setAddError(""); setDayError(""); }}
+                onClick={() => {
+                  setStep("trip");
+                  setAddError("");
+                  setDayError("");
+                }}
               >
                 <ChevronLeft size={22} aria-hidden="true" />
               </button>
@@ -512,7 +601,12 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
                     value={trip.id}
                     checked={selectedTripId === trip.id}
                     disabled={isLoadingDays || isClosing}
-                    onChange={() => { setSelectedTripId(trip.id); setDays([]); setSelectedDayId(""); setDayError(""); }}
+                    onChange={() => {
+                      setSelectedTripId(trip.id);
+                      setDays([]);
+                      setSelectedDayId("");
+                      setDayError("");
+                    }}
                   />
 
                   <TripCoverImage trip={trip} />
@@ -531,12 +625,36 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
                 </label>
               ))}
 
-              {isLoading && <p className="empty-message" role="status">여행 목록을 불러오고 있습니다.</p>}
-              {tripError && <div className="empty-message" role="alert">{tripError}<button type="button" onClick={() => { setTripError(""); setIsLoading(true); setListRetry(value => value + 1); }}>다시 시도</button></div>}
-              {dayError && <p className="empty-message" role="alert">{dayError}</p>}
+              {isLoading && (
+                <p className="empty-message" role="status">
+                  여행 목록을 불러오고 있습니다.
+                </p>
+              )}
+              {tripError && (
+                <div className="empty-message" role="alert">
+                  {tripError}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTripError("");
+                      setIsLoading(true);
+                      setListRetry((value) => value + 1);
+                    }}
+                  >
+                    다시 시도
+                  </button>
+                </div>
+              )}
+              {dayError && (
+                <p className="empty-message" role="alert">
+                  {dayError}
+                </p>
+              )}
               {!isLoading && !tripError && !filteredTrips.length && (
                 <p className="empty-message" role="status">
-                  {trips.length ? "검색 결과가 없어요." : "등록된 여행이 없어요."}
+                  {trips.length
+                    ? "검색 결과가 없어요."
+                    : "등록된 여행이 없어요."}
                 </p>
               )}
             </div>
@@ -560,10 +678,17 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
                 <button
                   type="button"
                   className="primary-button"
-                  disabled={!selectedTrip || isLoading || !!tripError || isLoadingDays || isClosing}
+                  disabled={
+                    !selectedTrip ||
+                    isLoading ||
+                    !!tripError ||
+                    isLoadingDays ||
+                    isClosing
+                  }
                   onClick={handleNext}
                 >
-                  <Plus size={20} aria-hidden="true" />{isLoadingDays ? "일정 불러오는 중…" : "이 장소 추가하기"}
+                  <Plus size={20} aria-hidden="true" />
+                  {isLoadingDays ? "일정 불러오는 중…" : "이 장소 추가하기"}
                 </button>
               </div>
             </footer>
@@ -589,7 +714,10 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
                     value={day.id}
                     checked={selectedDayId === day.id}
                     disabled={isSaving || isClosing}
-                    onChange={() => { setSelectedDayId(day.id); setAddError(""); }}
+                    onChange={() => {
+                      setSelectedDayId(day.id);
+                      setAddError("");
+                    }}
                   />
 
                   <span className="day-info">
@@ -617,7 +745,10 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
 
             <footer className="modal-footer day-footer">
               {addError && (
-                <p role="alert" style={{ color: "#D85A5A", fontSize: 15 }}>
+                <p
+                  role="alert"
+                  style={{ color: "var(--color-status-error)", fontSize: 15 }}
+                >
                   {addError}
                 </p>
               )}
@@ -627,7 +758,12 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
                 disabled={!selectedDay || isSaving || isClosing || alreadyAdded}
                 onClick={handleAdd}
               >
-                <Plus size={20} aria-hidden="true" />{isSaving ? "일정에 추가하는 중…" : alreadyAdded ? "이미 추가된 장소" : "이 장소 추가하기"}
+                <Plus size={20} aria-hidden="true" />
+                {isSaving
+                  ? "일정에 추가하는 중…"
+                  : alreadyAdded
+                    ? "이미 추가된 장소"
+                    : "이 장소 추가하기"}
               </button>
             </footer>
           </>

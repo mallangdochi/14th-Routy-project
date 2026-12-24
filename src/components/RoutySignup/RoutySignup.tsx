@@ -93,6 +93,11 @@ function formatPhone(value: string): string {
   ].join("-");
 }
 
+// 성·이름은 완성된 한글만 허용합니다. (예: 김, 민준)
+const KOREAN_NAME = /^[가-힣]+$/;
+// 입력 중인 자음·모음(ㄱ, ㅏ)은 허용하고, 그 외 글자가 있으면 바로 안내합니다.
+const hasNonKorean = (value: string) => /[^가-힣ㄱ-ㅎㅏ-ㅣ]/.test(value);
+
 function getLocalToday(): string {
   const now = new Date();
   const year = now.getFullYear();
@@ -324,6 +329,14 @@ function useSignupState({
       return;
     }
 
+    if (
+      !KOREAN_NAME.test(form.lastName.trim()) ||
+      !KOREAN_NAME.test(form.firstName.trim())
+    ) {
+      setFormMessage("성과 이름은 한글로만 입력해주세요.");
+      return;
+    }
+
     if (form.birth < "1900-01-01" || form.birth > getLocalToday()) {
       setFormMessage("올바른 생년월일을 선택해주세요.");
       return;
@@ -465,11 +478,19 @@ export default function RoutySignup({
                 type="text"
                 placeholder="이름을 입력해주세요."
                 autoComplete="given-name"
+                maxLength={10}
+                aria-invalid={hasNonKorean(s.form.firstName)}
                 value={s.form.firstName}
                 onChange={(e) => s.updateField("firstName", e.target.value)}
                 disabled={disabled}
                 required
               />
+              {hasNonKorean(s.form.firstName) && (
+                <StatusText data-valid={false} role="alert">
+                  <CircleAlert />
+                  한글로만 입력해주세요.
+                </StatusText>
+              )}
             </Field>
 
             <Field>
@@ -484,11 +505,19 @@ export default function RoutySignup({
                 type="text"
                 placeholder="성을 입력해주세요."
                 autoComplete="family-name"
+                maxLength={5}
+                aria-invalid={hasNonKorean(s.form.lastName)}
                 value={s.form.lastName}
                 onChange={(e) => s.updateField("lastName", e.target.value)}
                 disabled={disabled}
                 required
               />
+              {hasNonKorean(s.form.lastName) && (
+                <StatusText data-valid={false} role="alert">
+                  <CircleAlert />
+                  한글로만 입력해주세요.
+                </StatusText>
+              )}
             </Field>
           </FieldPair>
 
