@@ -1,6 +1,10 @@
 import styled from "@emotion/styled";
 import Scrollbar from "../../components/scrollbar/Scrollbar";
-import { dropdownAnimation, modalAnimation, menuAnimation } from "../../styles/animation";
+import {
+  dropdownAnimation,
+  modalAnimation,
+  menuAnimation,
+} from "../../styles/animation";
 import WeatherPopover from "../../components/modal/weather/WeatherPopover";
 
 const CENTERED_FLEX = {
@@ -92,7 +96,7 @@ export const Container = styled.div({
     minWidth: 0,
     minHeight: 0,
     padding:
-      "var(--space-2) var(--space-3) var(--mobile-footer-height, 0px)",
+      "var(--space-2) var(--page-padding, 16px) var(--mobile-footer-height, 0px)",
     '&[data-dynamic-bottom-space="true"]': {
       "--schedule-tab-bottom-padding": "0px",
       paddingBottom: 0,
@@ -220,7 +224,8 @@ export const MobileSaveToastIcon = styled.div({
 
 export const TripInfo = styled.div({
   display: "flex",
-  alignItems: "center",
+  // 사진 윗선과 여행 제목 윗선을 맞춥니다. (시간표 버튼만 세로 가운데)
+  alignItems: "flex-start",
   gap: "var(--space-4)",
   width: "100%",
 
@@ -230,8 +235,9 @@ export const TripInfo = styled.div({
 
   "@media (max-width: 767px)": {
     display: "grid",
-    gridTemplateColumns: "64px minmax(0, 1fr) 28px",
-    alignItems: "center",
+    gridTemplateColumns: "72px minmax(0, 1fr) 36px",
+    // 제목 윗선과 사진 윗선을 맞춥니다.
+    alignItems: "start",
     columnGap: "var(--space-2)",
     rowGap: 0,
     width: "100%",
@@ -239,21 +245,22 @@ export const TripInfo = styled.div({
   },
 });
 
+// 사진 높이 = 오른쪽 글 영역(제목·날짜·참여자) 높이 → 위아래 선이 맞습니다.
 export const TripThumbnail = styled.img({
-  width: "150px",
-  height: "90px",
+  width: "170px",
+  height: "116px",
   objectFit: "cover",
   borderRadius: "var(--radius-md)",
   flexShrink: 0,
 
   "@media (max-width: 1199px)": {
-    width: "140px",
-    height: "82px",
+    width: "150px",
+    height: "112px",
   },
 
   "@media (max-width: 767px)": {
-    width: "64px",
-    height: "76px",
+    width: "72px",
+    height: "88px",
     objectFit: "cover",
   },
 });
@@ -305,10 +312,13 @@ export const TripTitle = styled.h1({
     lineHeight: 1.3,
   },
 
+  // 모바일: 화면 폭에 따라 작아지지 않도록 고정 크기 사용
   "@media (max-width: 767px)": {
-    fontSize: "clamp(11px, 3.5vw, 15px)",
+    fontSize: "var(--font-size-subtitle)",
+    fontWeight: 700,
     lineHeight: 1.35,
-    letterSpacing: "-0.4px",
+    letterSpacing: "-0.3px",
+    wordBreak: "keep-all",
     overflowWrap: "break-word",
   },
 });
@@ -326,8 +336,10 @@ export const TripDate = styled.p({
   "@media (max-width: 767px)": {
     fontSize: "var(--font-size-caption)",
     lineHeight: 1.4,
-    overflowWrap: "anywhere",
   },
+
+  // 날짜와 '3박 4일'은 각각 한 덩어리로 유지하고, 필요하면 그 사이에서만 줄바꿈
+  "& > span": { whiteSpace: "nowrap" },
 });
 
 export const MemberList = styled.div({
@@ -335,14 +347,31 @@ export const MemberList = styled.div({
   alignItems: "center",
   paddingLeft: "var(--space-1)",
 
+  // 아바타는 한 줄로 겹쳐 놓아 세로로 쌓이거나 잘리지 않게 합니다.
   "& > button > .avatars": {
     gap: 0,
+    flexWrap: "nowrap",
   },
   "& > button > .avatars > span": {
     border: "2px solid #fff",
+    boxSizing: "border-box",
   },
   "& > button > .avatars > span + span": {
     marginInlineStart: "-9px",
+  },
+  // '외 N명'은 여행 제목보다 작게 (본문 크기)
+  "& > button > .remaining": {
+    padding: "6px 12px",
+    fontSize: "var(--font-size-body)",
+    fontWeight: 600,
+    lineHeight: 1.3,
+  },
+
+  "@media (max-width: 767px)": {
+    paddingLeft: 0,
+    "& > button > .avatars > span": { width: "30px", height: "30px" },
+    "& > button > .avatars > span + span": { marginInlineStart: "-8px" },
+    "& > button > .remaining": { padding: "5px 10px" },
   },
 });
 
@@ -404,11 +433,19 @@ export const MemberAdd = styled.button({
   borderRadius: "50%",
   backgroundColor: "var(--color-surface-mint)",
   color: "var(--color-primary-strong)",
+
+  "@media (max-width: 767px)": {
+    width: "30px",
+    height: "30px",
+    flexShrink: 0,
+    "& svg": { width: "16px", height: "16px" },
+  },
 });
 
 export const HeaderActions = styled.div({
   display: "flex",
   alignItems: "center",
+  alignSelf: "center",
   gap: "10px",
 
   "@media (max-width: 1199px)": {
@@ -428,23 +465,24 @@ export const HeaderActions = styled.div({
   "@media (max-width: 767px)": {
     gridColumn: "3",
     gridRow: "1",
-    width: "28px",
+    width: "36px",
     marginLeft: 0,
     justifyContent: "center",
     alignSelf: "start",
     flexDirection: "column",
     gap: "5px",
 
+    // 시간표 버튼: 다른 아이콘 버튼과 비슷한 크기로 키움
     "& > button": {
-      width: "28px",
-      minWidth: "28px",
-      minHeight: "28px",
+      width: "36px",
+      minWidth: "36px",
+      minHeight: "36px",
       padding: 0,
     },
 
     "& > button svg": {
-      width: "18px",
-      height: "18px",
+      width: "20px",
+      height: "20px",
     },
 
     // 레퍼런스의 일반 상태에서는 더보기 버튼 숨김
@@ -481,6 +519,15 @@ export const PrimaryButton = styled.button({
 
   "@media (max-width: 767px)": {
     display: "none",
+  },
+});
+
+// 편집 중 헤더의 저장하기 버튼 (시간표 보기 자리에 붉은색으로 표시)
+export const SaveScheduleButton = styled(PrimaryButton)({
+  backgroundColor: "var(--color-danger)",
+
+  "&:hover": {
+    backgroundColor: "#C24141",
   },
 });
 
@@ -607,16 +654,25 @@ export const MainTab = styled.button<{
   "@media (max-width: 767px)": {
     minWidth: 0,
     height: "42px",
-    gap: "var(--space-1)",
-    padding: "0 2px",
-    fontSize: "var(--font-size-caption)",
+    gap: "3px",
+    padding: 0,
+    // 실제 폰트 기준: 390px 이상 14px, 그보다 좁은 폰 13px, 넓은 모바일 15px
+    fontSize: "var(--font-size-body)",
     whiteSpace: "nowrap",
 
     "& svg": {
-      width: "15px",
-      height: "15px",
+      width: "14px",
+      height: "14px",
       flexShrink: 0,
     },
+  },
+  "@media (max-width: 389px)": {
+    fontSize: "13px",
+  },
+  "@media (min-width: 480px) and (max-width: 767px)": {
+    gap: "var(--space-1)",
+    fontSize: "15px",
+    "& svg": { width: "16px", height: "16px" },
   },
 }));
 // 날짜 선택 카드
@@ -922,8 +978,9 @@ export const EditModeButton = styled.button<{
   borderRadius: "var(--radius-md)",
   backgroundColor: $active ? "var(--color-primary)" : "#FFFFFF",
   color: $active ? "#FFFFFF" : "var(--color-primary)",
-  fontSize: "var(--font-size-subtitle)",
-  fontWeight: 700,
+  // 편집 모드의 '장소 추가하기'(BatchButton)와 같은 글자 크기·굵기
+  fontSize: "var(--font-size-body)",
+  fontWeight: 600,
   transition: "all 0.2s ease",
 
   "&:hover": {
@@ -934,7 +991,7 @@ export const EditModeButton = styled.button<{
   "@media (min-width: 768px) and (max-width: 1199px)": {
     height: "40px",
     padding: "0 var(--space-3)",
-    fontSize: "var(--font-size-subtitle)",
+    fontSize: "var(--font-size-body)",
     gap: "6px",
     svg: { width: "16px", height: "16px" },
   },
@@ -1013,8 +1070,14 @@ export const StopRow = styled.div<{
 
   '&[data-editor-present="true"]': { zIndex: 20 },
 
-  '&[data-has-next="true"]': { paddingBottom: "var(--space-10)" },
+  // 아래 이동 정보 두 줄(거리 / 시간·요금) + 사진과의 여유 간격
+  // 타임라인 점선도 같은 변수를 써서 간격을 바꿔도 끊기지 않습니다.
+  '&[data-has-next="true"]': {
+    "--schedule-leg-space": "58px",
+    paddingBottom: "var(--schedule-leg-space)",
+  },
   '&[data-walking-suggestion="true"]': {
+    "--schedule-leg-space": "40px",
     flexWrap: "wrap",
     paddingBottom: 0,
     rowGap: "var(--space-3)",
@@ -1198,7 +1261,9 @@ export const Timeline = styled.div({
     content: '""',
     position: "absolute",
     top: "50%",
-    bottom: "calc(-40px - var(--schedule-row-gap, 10px))",
+    // 아래 이동 정보 공간(--schedule-leg-space)만큼 내려가 다음 칸 점선과 이어집니다.
+    bottom:
+      "calc(-1 * var(--schedule-leg-space, 40px) - var(--schedule-row-gap, 10px))",
     left: "50%",
     transform: "translateX(-50%)",
     borderLeft: "2px dashed #58B6B1",
@@ -1290,13 +1355,28 @@ export const StopCard = styled.div({
       background:
         "linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.08) 35%, rgba(0,0,0,.82) 100%)",
     },
-    "& > [data-stop-image]": {
+    // 사진은 출처 표시용 감싸개(TourPhotoFrame) 안에 있으므로, 감싸개를 카드 상단
+    // 130px 영역에 깔고 사진은 그 안을 꽉 채웁니다. (감싸개가 카드 아래로 밀려나지 않게)
+    // TourPhotoFrame은 position/display를 인라인 스타일로 지정하므로 !important로 덮어씁니다.
+    "& > span:has(> [data-stop-image])": {
+      display: "block !important",
+      position: "absolute !important" as "absolute",
+      top: 0,
+      left: 0,
+      width: "100%",
+      maxWidth: "none !important",
+      height: "130px",
+      borderRadius: "var(--radius-xl)",
+      overflow: "hidden",
+    },
+    "& > [data-stop-image], & > span > [data-stop-image]": {
       display: "block",
       position: "absolute",
       top: 0,
       left: 0,
-      width: "100%",
-      height: "130px",
+      width: "100% !important",
+      height: "130px !important",
+      boxSizing: "border-box !important" as "border-box",
       borderRadius: "var(--radius-xl)",
       objectFit: "cover",
       zIndex: 0,
@@ -3153,12 +3233,14 @@ export const EditMapRoot = styled.div({
   },
   // Keep the original active/hover popup feedback; only inactive unmatched
   // pins use the common muted color and a bottom-anchored smaller size.
-  '.route-map-marker[data-category-mismatch="true"]:not([data-selected="true"]) .route-map-pin': {
-    transform: "scale(0.58)",
-  },
-  '.route-map-marker[data-category-mismatch="true"]:not([data-selected="true"]) .route-map-pin path': {
-    fill: "#7C8277",
-  },
+  '.route-map-marker[data-category-mismatch="true"]:not([data-selected="true"]) .route-map-pin':
+    {
+      transform: "scale(0.58)",
+    },
+  '.route-map-marker[data-category-mismatch="true"]:not([data-selected="true"]) .route-map-pin path':
+    {
+      fill: "#7C8277",
+    },
   '.route-map-marker[data-selected="true"] .route-map-tooltip': {
     bottom: "calc(120% + 8px)",
   },
@@ -3223,31 +3305,33 @@ export const EditMapMessage = styled.div({
   zIndex: 5,
 });
 
-export const EditMapNote = styled.div<{ $tone: MapNoticeTone }>(({ $tone }) => ({
-  ...mapMessageColors[$tone],
-  display: "flex",
-  alignItems: "flex-start",
-  gap: "6px",
-  width: "fit-content",
-  maxWidth: "100%",
-  minWidth: 0,
-  padding: "6px 10px",
-  borderRadius: "var(--radius-md)",
-  fontSize: "var(--font-size-caption)",
-  fontWeight: 500,
-  lineHeight: 1.5,
-  textAlign: "left",
-  wordBreak: "keep-all",
-  overflowWrap: "anywhere",
-  "& > svg": {
-    flexShrink: 0,
-    width: "16px",
-    height: "16px",
-    marginTop: "2px",
-  },
-  "& > span": { minWidth: 0 },
-  "& .map-notice-detail": { display: "block" },
-}));
+export const EditMapNote = styled.div<{ $tone: MapNoticeTone }>(
+  ({ $tone }) => ({
+    ...mapMessageColors[$tone],
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "6px",
+    width: "fit-content",
+    maxWidth: "100%",
+    minWidth: 0,
+    padding: "6px 10px",
+    borderRadius: "var(--radius-md)",
+    fontSize: "var(--font-size-caption)",
+    fontWeight: 500,
+    lineHeight: 1.5,
+    textAlign: "left",
+    wordBreak: "keep-all",
+    overflowWrap: "anywhere",
+    "& > svg": {
+      flexShrink: 0,
+      width: "16px",
+      height: "16px",
+      marginTop: "2px",
+    },
+    "& > span": { minWidth: 0 },
+    "& .map-notice-detail": { display: "block" },
+  }),
+);
 
 // 안내 영역의 높이에 따라 확대/축소 컨트롤이 함께 위로 이동합니다.
 export const MapBottomControls = styled.div<{ $hasNotice: boolean }>(
@@ -3283,11 +3367,13 @@ export const MapBottomControls = styled.div<{ $hasNotice: boolean }>(
       bottom: $hasNotice
         ? "var(--routy-tablet-popup-clearance, 8px)"
         : "var(--routy-tablet-popup-clearance, 25px)",
-      ...($hasNotice ? {
-        "@container schedule-map (max-width: 460px)": {
-          bottom: "var(--routy-tablet-popup-clearance, 36px)",
-        },
-      } : {}),
+      ...($hasNotice
+        ? {
+            "@container schedule-map (max-width: 460px)": {
+              bottom: "var(--routy-tablet-popup-clearance, 36px)",
+            },
+          }
+        : {}),
     },
   }),
 );
@@ -3633,7 +3719,7 @@ export const StopDurationPresets = styled.div({
     lineHeight: 1.3,
     whiteSpace: "nowrap",
   },
-  '@media (hover: hover)': {
+  "@media (hover: hover)": {
     '& > button[aria-pressed="false"]:hover': {
       backgroundColor: "#E0F2EF",
     },
@@ -3680,6 +3766,22 @@ export const StopTransportField = styled.div({
   minWidth: 0,
 });
 
+// 이동 정보 두 줄 표시: 1줄 교통수단·거리 / 2줄 시간·환승·요금
+// 각 줄은 어절 단위로만 줄바꿈해서 '약 34분'처럼 중간에서 끊기지 않게 합니다.
+const TRAVEL_LINES = {
+  "& .travel-lines": {
+    display: "flex",
+    flexDirection: "column",
+    flex: "1 1 0",
+    minWidth: 0,
+    lineHeight: 1.4,
+  },
+  "& .travel-lines > span": {
+    wordBreak: "keep-all",
+    overflowWrap: "break-word",
+  },
+} as const;
+
 export const StopTransportNotice = styled.div({
   display: "flex",
   alignItems: "center",
@@ -3695,6 +3797,7 @@ export const StopTransportNotice = styled.div({
   lineHeight: 1.5,
   "& > svg": { flexShrink: 0 },
   "& > span": { minWidth: 0, overflowWrap: "anywhere" },
+  ...TRAVEL_LINES,
 });
 
 export const StopTransportDropdownRoot = styled.div({
@@ -3821,14 +3924,16 @@ export const StopLegInfo = styled.div({
   bottom: "5px",
   minHeight: "28px",
   display: "flex",
-  alignItems: "center",
+  // 아이콘은 첫 줄(교통수단·거리) 높이에 맞춥니다.
+  alignItems: "flex-start",
   flexWrap: "wrap",
   gap: "6px",
   color: "var(--color-text-secondary)",
   fontSize: "var(--font-size-caption)",
   lineHeight: 1.4,
-  "& > svg, & .leg-icons": { flex: "0 0 auto" },
+  "& > svg, & .leg-icons": { flex: "0 0 auto", marginTop: "2px" },
   "& .leg-icons": { display: "inline-flex", alignItems: "center", gap: "2px" },
+  ...TRAVEL_LINES,
   "& button": {
     padding: "3px 6px",
     borderRadius: "var(--radius-sm)",

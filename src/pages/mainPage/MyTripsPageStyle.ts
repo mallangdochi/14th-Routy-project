@@ -84,7 +84,8 @@ export const MyTripsPageStyle = styled.div(
 
     "& .trips-header-top": {
       display: "flex",
-      alignItems: "center",
+      // 오른쪽 버튼 높이와 관계없이 제목이 다른 페이지와 같은 높이에서 시작
+      alignItems: "flex-start",
       justifyContent: "space-between",
       gap: "var(--space-4, 16px)",
       width: "100%",
@@ -103,6 +104,8 @@ export const MyTripsPageStyle = styled.div(
       font: "var(--font-body)",
       lineHeight: 1.7,
       letterSpacing: "var(--letter-spacing-default, 0)",
+      // 한글 단어(관리, 확인 등)가 중간에서 잘리지 않게 어절 단위로 줄바꿈
+      wordBreak: "keep-all",
       overflowWrap: "break-word",
     },
 
@@ -493,18 +496,8 @@ export const MyTripsPageStyle = styled.div(
       "--trips-header-bottom-gap": "var(--space-4, 16px)",
       "--trips-empty-image-size": "clamp(128px, 24dvh, 184px)",
 
-      "& .trips-page-inner": {
-        paddingTop: "var(--space-4, 16px)",
-        paddingBottom: "var(--space-4, 16px)",
-      },
-
-      "& .trips-breadcrumb": {
-        marginBottom: "var(--space-3, 12px)",
-      },
-
-      "& .trips-header": {
-        gap: "var(--space-2, 8px)",
-      },
+      // 상단 여백·브레드크럼·제목 위치는 화면 높이와 관계없이 고정합니다.
+      // (다른 페이지와 제목 위치가 같아야 페이지 이동 시 들썩이지 않음)
 
       "& .trips-empty-state h1, & .trips-empty-state h2, & .trips-empty-state h3":
         {
@@ -607,8 +600,7 @@ export const MyTripsPageStyle = styled.div(
 
       // 모바일 하단 고정 내비게이션 높이를 제외한 영역을 중앙 정렬 기준으로 사용합니다.
       '& .page-content[data-filtered-empty="true"] .trips-page-inner': {
-        paddingBottom:
-          "var(--mobile-footer-height, 0px)",
+        paddingBottom: "var(--mobile-footer-height, 0px)",
       },
 
       "& .trips-header": {
@@ -618,6 +610,8 @@ export const MyTripsPageStyle = styled.div(
       "& .trips-header-top": {
         gap: "var(--space-2, 8px)",
         minHeight: "44px",
+        // 모바일은 제목과 아이콘 버튼을 세로 가운데 정렬
+        alignItems: "center",
       },
 
       "& .trips-header h1": {

@@ -278,6 +278,7 @@ export default function SchedulePage({
                     ).padStart(2, "0")}`}
                     onChange={changeMonth}
                     placement="bottom"
+                    modalFromTablet
                   />
                 </div>
 

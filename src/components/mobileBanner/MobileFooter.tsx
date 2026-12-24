@@ -15,6 +15,10 @@ import { useBannerHeight } from "./useBannerHeight";
 
 type LoginNotice = "trip" | "saved" | null;
 
+// 페이지마다 하단 메뉴가 새로 그려지므로, 직전에 선택돼 있던 위치를 기억해 두었다가
+// 새 메뉴가 그 위치에서 시작해 현재 메뉴로 미끄러지듯 이동하게 합니다.
+let lastActiveIndex: number | undefined;
+
 interface MobileNavContentProps {
   pathname: string;
   isLoggedIn: boolean;
@@ -26,12 +30,7 @@ export default function MobileNav() {
 
   const isLoggedIn = Boolean(user);
 
-  return (
-    <MobileNavContent
-      pathname={pathname}
-      isLoggedIn={isLoggedIn}
-    />
-  );
+  return <MobileNavContent pathname={pathname} isLoggedIn={isLoggedIn} />;
 }
 
 function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
@@ -58,7 +57,9 @@ function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
     !isAddPage &&
     (pathname === "/" ||
       pathname === "/schedule" ||
-      pathname.startsWith("/trips/"));
+      pathname.startsWith("/trips/") ||
+      // 여행 상세(일정·지도·예산·체크리스트)도 '내 여행' 메뉴에 속합니다.
+      pathname.startsWith("/trip-schedule/"));
 
   const isSearchPage =
     pathname === "/search" || pathname.startsWith("/search/");
@@ -80,6 +81,25 @@ function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
           : isProfilePage
             ? 4
             : undefined;
+
+  const [displayIndex, setDisplayIndex] = useState(
+    () => lastActiveIndex ?? activeIndex,
+  );
+
+  useEffect(() => {
+    lastActiveIndex = activeIndex;
+    if (displayIndex === activeIndex) return;
+
+    // 이전 위치가 한 번 그려진 다음 프레임에 새 위치로 바꿔 transition을 실행합니다.
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setDisplayIndex(activeIndex));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [activeIndex, displayIndex]);
 
   useEffect(() => {
     const mobile = window.matchMedia("(max-width: 767px)");
@@ -106,9 +126,7 @@ function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
         }
       }, transitionDuration);
       setMenuState((previous) =>
-        previous.scope === scope
-          ? { ...previous, compact: next }
-          : previous,
+        previous.scope === scope ? { ...previous, compact: next } : previous,
       );
     };
 
@@ -240,7 +258,7 @@ function MobileNavContent({ pathname, isLoggedIn }: MobileNavContentProps) {
       ref={navRef}
       aria-label="주 메뉴"
       data-compact={compact ? "true" : "false"}
-      data-active-index={activeIndex}
+      data-active-index={displayIndex}
       onBlur={(event) => {
         const nextTarget = event.relatedTarget;
 

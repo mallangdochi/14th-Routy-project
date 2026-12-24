@@ -78,7 +78,8 @@ export const ChecklistLayout = styled.div({
     "--checklist-body-size": "16px",
     "--checklist-small-size": "14px",
     padding: "0 var(--space-2)",
-    paddingBottom: "var(--schedule-tab-bottom-padding, calc(var(--mobile-nav-height, 88px) + 16px + env(safe-area-inset-bottom, 0px)))",
+    paddingBottom:
+      "var(--schedule-tab-bottom-padding, calc(var(--mobile-nav-height, 88px) + 16px + env(safe-area-inset-bottom, 0px)))",
     border: 0,
     backgroundColor: "transparent",
     "& .checklist-header": { display: "none" },
@@ -87,17 +88,24 @@ export const ChecklistLayout = styled.div({
       gridColumn: 2,
       gridRow: "1 / span 2",
       justifySelf: "end",
+      alignSelf: "center",
     },
+    // 다른 버튼(편집·장소 추가 등)과 같은 크기: 높이 40px, 본문 글자
     "& .add-button": {
-      minHeight: 50,
-      padding: "var(--space-2) var(--space-3)",
-      gap: "var(--space-2)",
+      minHeight: 40,
+      padding: "8px 14px",
+      gap: "var(--space-1)",
       borderRadius: "var(--radius-md)",
       borderColor: "var(--color-primary, var(--color-primary))",
       backgroundColor: "var(--color-primary, var(--color-primary))",
-      fontSize: "var(--font-size-subtitle)",
+      fontSize: "var(--font-size-body)",
+      fontWeight: 600,
+      "& svg": { width: 16, height: 16 },
     },
-    "& .checklist-body": { gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-4)" },
+    "& .checklist-body": {
+      gridTemplateColumns: "minmax(0, 1fr)",
+      gap: "var(--space-4)",
+    },
   },
 });
 
@@ -383,6 +391,8 @@ export const StatusPanel = styled.aside({
       fontSize: "var(--font-size-subtitle)",
       "& strong": { fontSize: 28 },
     },
-    "& .status-percent, & .status-progress, & .status-guide": { display: "none" },
+    "& .status-percent, & .status-progress, & .status-guide": {
+      display: "none",
+    },
   },
 });

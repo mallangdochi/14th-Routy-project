@@ -32,6 +32,15 @@ export const SchedulePageLayout = styled.div({
     paddingBottom: 15,
   },
 
+  // 태블릿: 다른 페이지(내 여행·검색·저장)와 브레드크럼 크기·간격 통일
+  "@media (min-width: 768px) and (max-width: 1199px)": {
+    "& .trips-breadcrumb": {
+      paddingBottom: 0,
+      marginBottom: "var(--space-6, 24px)",
+      font: "var(--font-nav)",
+    },
+  },
+
   "@media (max-width: 767px)": {
     "& .page-mobile": {
       display: "block",
@@ -283,14 +292,29 @@ export const SchedulePageStyle = styled(Scrollbar)({
     "& .calendar-event": { padding: "8px", margin: "0 3px" },
     "& .day-button": { padding: "7px 3px" },
   },
+  // 태블릿: 여백·제목·설명을 다른 페이지와 같은 전역 값으로 통일
+  "@media (min-width: 768px) and (max-width: 1199px)": {
+    padding: "var(--page-padding, 24px)",
+    "& .schedule-header": { alignItems: "flex-start" },
+    "& .heading-copy": { justifyContent: "flex-start" },
+    "& h1": {
+      font: "var(--font-title)",
+      letterSpacing: "var(--letter-spacing-title, 0.04em)",
+    },
+    "& .heading-copy > p": {
+      font: "var(--font-body)",
+      lineHeight: 1.7,
+    },
+  },
   "@media (max-width: 767px)": {
     "--body-size": "16px",
-    "--title-size": "28px",
-    "--subtitle-size": "18px",
+    "--title-size": "24px",
+    "--subtitle-size": "14px",
     "--button-size": "16px",
     "--caption-size": "14px",
     "--event-height": "34px",
-    padding: "12px 12px calc(24px + var(--mobile-footer-height, 0px))",
+    padding:
+      "0 var(--page-padding, 16px) calc(24px + var(--mobile-footer-height, 0px))",
     "& .schedule-header": {
       flexDirection: "column",
       gap: "20px",
@@ -306,8 +330,21 @@ export const SchedulePageStyle = styled(Scrollbar)({
       flex: "initial",
     },
     "& .heading-copy": { display: "contents" },
-    "& h1": { flex: "1 1 auto" },
-    "& .heading-copy > p": { order: 3, flexBasis: "100%", marginTop: 0 },
+    // 내 여행 페이지(.trips-header)와 같은 제목·설명 스타일
+    "& h1": {
+      flex: "1 1 auto",
+      alignSelf: "center",
+      font: "var(--font-title)",
+      letterSpacing: "var(--letter-spacing-title, 0.04em)",
+      whiteSpace: "nowrap",
+    },
+    "& .heading-copy > p": {
+      order: 3,
+      flexBasis: "100%",
+      marginTop: 0,
+      font: "var(--font-body)",
+      lineHeight: 1.7,
+    },
     "& .mobile-break": { display: "inline" },
     "& .create-trip": {
       display: "flex",

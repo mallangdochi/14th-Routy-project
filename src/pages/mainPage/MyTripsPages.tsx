@@ -147,7 +147,10 @@ export default function MyTripsPage() {
       request = {
         userId,
         attempt,
-        promise: initialTrips === undefined ? getMyTrips() : resolveMyTrips(initialTrips),
+        promise:
+          initialTrips === undefined
+            ? getMyTrips()
+            : resolveMyTrips(initialTrips),
       };
       tripRequest.current = request;
     }
@@ -329,7 +332,7 @@ export default function MyTripsPage() {
                 </div>
 
                 <p>
-                  다가올 여행을 계획하고, 진행 중인 일정을 한눈에 관리해 보세요.
+                  다가올 여행을 계획하고, 진행 중인 일정을 한눈에 관리해 보세요.{" "}
                   <br className="description-desktop-break" />
                   다녀온 여행의 기록도 이곳에서 다시 확인할 수 있어요.
                 </p>

@@ -156,6 +156,12 @@ export const Avatar = styled.div({
   color: "#527F79",
   overflow: "hidden",
   img: { width: "100%", height: "100%", objectFit: "cover" },
+  // 프로필 사진이 없어 아이콘을 보여줄 때는 채움 대신 테두리 선
+  "&:has(> svg)": {
+    boxSizing: "border-box",
+    backgroundColor: "transparent",
+    border: "1.5px solid #9CC9C0",
+  },
   "@media (max-width: 767px)": { width: 40, height: 40 },
 });
 export const Name = styled.h2({
@@ -368,8 +374,13 @@ export const DesktopDelete = styled.button({
   width: 40,
   height: 40,
   borderRadius: "50%",
+  // 채움 대신 테두리 선. 마우스를 올리면 붉은색으로 채워집니다.
   color: "#EB654B",
-  backgroundColor: "#FFF2ED",
+  backgroundColor: "#FFFFFF",
+  border: "1px solid #F2B8AA",
+  boxSizing: "border-box",
+  transition:
+    "opacity 160ms ease, background-color 160ms ease, color 160ms ease, border-color 160ms ease",
   display: "none",
   alignItems: "center",
   justifyContent: "center",
@@ -378,8 +389,11 @@ export const DesktopDelete = styled.button({
     display: "flex",
     opacity: 0,
     pointerEvents: "none",
-    transition: "opacity 160ms ease",
-    "&:hover": { backgroundColor: "#FFE4DA" },
+    "&:hover": {
+      backgroundColor: "#EB654B",
+      borderColor: "#EB654B",
+      color: "#FFFFFF",
+    },
     "&:focus-visible": { opacity: 1, pointerEvents: "auto" },
   },
 });
@@ -493,10 +507,17 @@ export const StatusOption = styled.button({
     minHeight: 38,
   },
 });
+// 알림 종류 아이콘: 채움 없이 테두리 선만 사용합니다.
 export const EventIcon = styled(Avatar)({
+  boxSizing: "border-box",
   color: "#00565B",
-  backgroundColor: "#E0F6EE",
-  '&[data-start="true"]': { color: "#EB654B", backgroundColor: "#FFE9E2" },
+  backgroundColor: "transparent",
+  border: "1.5px solid #9CC9C0",
+  '&[data-start="true"]': {
+    color: "#EB654B",
+    backgroundColor: "transparent",
+    borderColor: "#F2B8AA",
+  },
 });
 export const UnreadDot = styled.span({
   display: "inline-block",

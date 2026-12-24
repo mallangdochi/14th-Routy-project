@@ -1,5 +1,10 @@
 import { TourPhotoFrame, tourPhotoImageStyle } from "../../api/TourPhotoCredit";
-import { useDayTourPhotos, useTourPhoto, type TourPhotoInput, type TourPhotoLicense } from "../../api/useTourPhoto";
+import {
+  useDayTourPhotos,
+  useTourPhoto,
+  type TourPhotoInput,
+  type TourPhotoLicense,
+} from "../../api/useTourPhoto";
 import {
   findPlaceDetail,
   type KakaoPlaceInfo,
@@ -37,7 +42,14 @@ import {
   searchPlaceModal,
   getKnownModalPlace,
 } from "../../api/kakao/searchPlaceModal";
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import React, {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Phone,
   FileText,
@@ -546,43 +558,75 @@ function TripPhoto({
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
   const dayPhotos = useDayTourPhotos(dayPhotoInputs, photoNode, [
     ...failedUrls,
-    ...candidates.filter(url => candidateLicense?.(url) === "Type3"),
+    ...candidates.filter((url) => candidateLicense?.(url) === "Type3"),
   ]);
   const getLicense = (url: string) => {
-    const placeLicense = dayPhotos.find(photo => photo.image === url)?.licenseType ?? null;
+    const placeLicense =
+      dayPhotos.find((photo) => photo.image === url)?.licenseType ?? null;
     const regionLicense = candidateLicense?.(url) ?? null;
     return placeLicense === "Type3" || regionLicense === "Type3"
       ? "Type3"
-      : placeLicense ?? regionLicense;
+      : (placeLicense ?? regionLicense);
   };
-  const dayType1 = dayPhotos.filter(photo => getLicense(photo.image) === "Type1");
+  const dayType1 = dayPhotos.filter(
+    (photo) => getLicense(photo.image) === "Type1",
+  );
   // 날짜별 장소의 제3유형은 표시 후보에서 제외합니다.
   const allCandidates = getPhotoCandidates(
-    ...dayType1.map(photo => photo.image),
+    ...dayType1.map((photo) => photo.image),
     ...candidates,
   );
   const imageUrl =
-    allCandidates.find(url => !failedUrls.includes(url)) ?? defaultTripImage;
+    allCandidates.find((url) => !failedUrls.includes(url)) ?? defaultTripImage;
   const handleError = () => {
     if (imageUrl === defaultTripImage) return;
     // 다른 장소의 제1유형도 확인하도록 실패 URL을 조회 훅에 전달합니다.
     onImageError?.(imageUrl);
-    setFailedUrls(current =>
+    setFailedUrls((current) =>
       current.includes(imageUrl) ? current : [...current, imageUrl],
     );
   };
 
-  const selectedPhoto = dayType1.find(photo => photo.image === imageUrl);
+  const selectedPhoto = dayType1.find((photo) => photo.image === imageUrl);
   const regionLicense = candidateLicense?.(imageUrl) ?? null;
   const licenseType = getLicense(imageUrl);
-  const stricterPlacePhoto = dayPhotos.find(photo => photo.image === imageUrl && photo.licenseType === "Type3");
-  const attribution = regionLicense === "Type3"
-    ? candidateCredit?.(imageUrl) ?? null
-    : stricterPlacePhoto?.attribution ?? selectedPhoto?.attribution ?? candidateCredit?.(imageUrl) ?? null;
+  const stricterPlacePhoto = dayPhotos.find(
+    (photo) => photo.image === imageUrl && photo.licenseType === "Type3",
+  );
+  const attribution =
+    regionLicense === "Type3"
+      ? (candidateCredit?.(imageUrl) ?? null)
+      : (stricterPlacePhoto?.attribution ??
+        selectedPhoto?.attribution ??
+        candidateCredit?.(imageUrl) ??
+        null);
   if (kind === "cover") {
-    return <TourPhotoFrame attribution={attribution} licenseType={licenseType}><S.TripThumbnail src={imageUrl} alt={alt} title={attribution??undefined} style={tourPhotoImageStyle(licenseType)} loading="lazy" onError={handleError} /></TourPhotoFrame>;
+    return (
+      <TourPhotoFrame attribution={attribution} licenseType={licenseType}>
+        <S.TripThumbnail
+          src={imageUrl}
+          alt={alt}
+          title={attribution ?? undefined}
+          style={tourPhotoImageStyle(licenseType)}
+          loading="lazy"
+          onError={handleError}
+        />
+      </TourPhotoFrame>
+    );
   }
-  return <TourPhotoFrame attribution={attribution} licenseType={licenseType}><S.DayThumbnail ref={setPhotoNode} src={imageUrl} alt={alt} title={attribution??undefined} style={tourPhotoImageStyle(licenseType)} loading="lazy" onError={handleError} /></TourPhotoFrame>;
+  return (
+    <TourPhotoFrame attribution={attribution} licenseType={licenseType}>
+      <S.DayThumbnail
+        ref={setPhotoNode}
+        src={imageUrl}
+        alt={alt}
+        title={attribution ?? undefined}
+        style={tourPhotoImageStyle(licenseType)}
+        loading="lazy"
+        onError={handleError}
+      />
+    </TourPhotoFrame>
+  );
 }
 
 const moveStop = (
@@ -900,11 +944,13 @@ function MapCategoryFilters({
     const indicator = indicatorRef.current;
     if (!group || !indicator) return;
 
-    const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>(
-      "button[data-map-category]",
-    ));
+    const buttons = Array.from(
+      group.querySelectorAll<HTMLButtonElement>("button[data-map-category]"),
+    );
     const syncIndicator = () => {
-      const active = buttons.find((button) => button.dataset.mapCategory === value);
+      const active = buttons.find(
+        (button) => button.dataset.mapCategory === value,
+      );
       if (!active || !active.offsetWidth || !active.offsetHeight) {
         indicator.dataset.visible = "false";
         group.dataset.indicatorReady = "false";
@@ -920,7 +966,9 @@ function MapCategoryFilters({
 
     syncIndicator();
     const observer =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncIndicator) : null;
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(syncIndicator)
+        : null;
     observer?.observe(group);
     buttons.forEach((button) => observer?.observe(button));
     const frame = window.requestAnimationFrame(syncIndicator);
@@ -974,7 +1022,9 @@ function StopDurationQuickSelect({
     const indicator = indicatorRef.current;
     if (!group || !indicator) return;
 
-    const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>("button"));
+    const buttons = Array.from(
+      group.querySelectorAll<HTMLButtonElement>("button"),
+    );
     const syncIndicator = () => {
       const active = buttons.find(
         (button) => Number(button.dataset.durationMinutes) === value,
@@ -1070,7 +1120,9 @@ function ScheduleStopCard({
   onHandlePointerMove,
   onHandlePointerUp,
 }: StopCardProps) {
-  const [stopImageNode, setStopImageNode] = useState<HTMLImageElement | null>(null);
+  const [stopImageNode, setStopImageNode] = useState<HTMLImageElement | null>(
+    null,
+  );
   const stopPhoto = useTourPhoto(
     {
       name: stop.title,
@@ -1089,14 +1141,16 @@ function ScheduleStopCard({
     url: string;
     ratio: number;
   } | null>(null);
-  const naturalStopRatio = loadedStopPhotoShape?.url === stopImageUrl
-    ? loadedStopPhotoShape.ratio
-    : null;
+  const naturalStopRatio =
+    loadedStopPhotoShape?.url === stopImageUrl
+      ? loadedStopPhotoShape.ratio
+      : null;
   // 가로형은 이미지 폭을 채우고, 세로형은 사진 영역 높이를 채우도록
   // 거의 정사각형인 가로 사진도 잘리지 않게 제3유형의 높이만 조정합니다.
-  const stopPhotoRatio = naturalStopRatio !== null && naturalStopRatio >= 1
-    ? Math.min(108 / 82, naturalStopRatio)
-    : 108 / 82;
+  const stopPhotoRatio =
+    naturalStopRatio !== null && naturalStopRatio >= 1
+      ? Math.min(108 / 82, naturalStopRatio)
+      : 108 / 82;
   const infoId = useId();
   const expandTriggerRef = useRef<HTMLButtonElement>(null);
   const durationControlRef = useRef<HTMLDivElement>(null);
@@ -1221,6 +1275,40 @@ function ScheduleStopCard({
           : leg.error === "장소 좌표 확인 필요"
             ? leg.error
             : "경로 조회 실패";
+  // 이동 정보는 두 줄로 나눠 글자가 애매하게 잘리지 않게 합니다.
+  // 1줄: 교통수단 · 거리 (또는 상태)  /  2줄: 소요 시간 · 환승 · 예상 요금
+  const readyRoute = leg?.status === "ready" && leg.route ? leg.route : null;
+  const travelPrimaryLabel = readyRoute
+    ? formatLegDistance(readyRoute.distanceMeters!)
+    : travelTimeLabel;
+  const travelDetailLabel =
+    readyRoute && leg
+      ? [
+          `약 ${formatLegDuration(readyRoute.durationSeconds!)}`,
+          typeof readyRoute.transfers === "number" &&
+          Number.isFinite(readyRoute.transfers)
+            ? `환승 ${readyRoute.transfers}회`
+            : "",
+          leg.choice.mode === "car"
+            ? typeof readyRoute.taxiFareWon === "number" &&
+              Number.isFinite(readyRoute.taxiFareWon) &&
+              readyRoute.taxiFareWon >= 0
+              ? `예상 택시비 약 ${readyRoute.taxiFareWon.toLocaleString("ko-KR")}원`
+              : "예상 택시비 조회 정보 없음"
+            : "",
+          readyRoute.path.length < 2 ? "지도 경로 없음" : "",
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+  const renderTravelLines = (transportLabel: string) => (
+    <span className="travel-lines">
+      <span>
+        {transportLabel} · {travelPrimaryLabel}
+      </span>
+      {travelDetailLabel && <span>{travelDetailLabel}</span>}
+    </span>
+  );
   const editorFields =
     isEditMode && (expanded || editorPresent) ? (
       <>
@@ -1307,9 +1395,7 @@ function ScheduleStopCard({
                 ) : (
                   <TransportIcon size={18} aria-hidden="true" />
                 )}
-                <span>
-                  {transport || "여행 기본 교통"} · {travelTimeLabel}
-                </span>
+                {renderTravelLines(transport || "여행 기본 교통")}
               </S.StopTransportNotice>
             )}
           </S.StopTransportField>
@@ -1323,11 +1409,19 @@ function ScheduleStopCard({
       data-has-next={Boolean(leg)}
       data-walking-suggestion={showWalkingSuggestion}
       data-preview-offset={previewOffset}
-      style={{
-        transform: `translateY(${previewOffset}px)`,
-        paddingBottom: leg && !showWalkingSuggestion ? 40 : undefined,
-        ...(stopIsType3 ? { "--stop-type3-photo-ratio": stopPhotoRatio } : {}),
-      } as React.CSSProperties}
+      style={
+        {
+          transform: `translateY(${previewOffset}px)`,
+          // 간격 값은 ScheduleStyle의 --schedule-leg-space(타임라인 점선과 공유)를 따릅니다.
+          paddingBottom:
+            leg && !showWalkingSuggestion
+              ? "var(--schedule-leg-space, 40px)"
+              : undefined,
+          ...(stopIsType3
+            ? { "--stop-type3-photo-ratio": stopPhotoRatio }
+            : {}),
+        } as React.CSSProperties
+      }
       data-editor-present={isEditMode && !mobileEditMode && editorPresent}
       data-stop-id={stop.id}
       data-edit-mode={isEditMode}
@@ -1398,40 +1492,43 @@ function ScheduleStopCard({
           </S.MobileStopCategory>
         </S.StopTime>
 
-        <TourPhotoFrame attribution={stopPhoto.attribution} licenseType={stopPhoto.licenseType}>
-        <S.StopImage
-          ref={setStopImageNode}
-          data-stop-image
-          src={stopImageUrl}
-          alt={stop.title}
-          draggable={false}
-          title={stopPhoto.attribution ?? undefined}
-          style={
-            stopIsType3
-              ? {
-                  ...tourPhotoImageStyle("Type3"),
-                  // 출처 20px가 사진 자체의 높이를 줄이지 않도록 별도 확보.
-                  boxSizing: "content-box",
-                  height: "auto",
-                  aspectRatio: String(stopPhotoRatio),
-                  padding: "0 0 20px",
-                }
-              : tourPhotoImageStyle(stopPhoto.licenseType)
-          }
-          onLoad={(event) => {
-            if (!stopIsType3) return;
-            const { naturalWidth, naturalHeight } = event.currentTarget;
-            if (naturalWidth > 0 && naturalHeight > 0) {
-              const ratio = naturalWidth / naturalHeight;
-              setLoadedStopPhotoShape(current =>
-                current?.url === stopImageUrl && current.ratio === ratio
-                  ? current
-                  : { url: stopImageUrl, ratio },
-              );
+        <TourPhotoFrame
+          attribution={stopPhoto.attribution}
+          licenseType={stopPhoto.licenseType}
+        >
+          <S.StopImage
+            ref={setStopImageNode}
+            data-stop-image
+            src={stopImageUrl}
+            alt={stop.title}
+            draggable={false}
+            title={stopPhoto.attribution ?? undefined}
+            style={
+              stopIsType3
+                ? {
+                    ...tourPhotoImageStyle("Type3"),
+                    // 출처 20px가 사진 자체의 높이를 줄이지 않도록 별도 확보.
+                    boxSizing: "content-box",
+                    height: "auto",
+                    aspectRatio: String(stopPhotoRatio),
+                    padding: "0 0 20px",
+                  }
+                : tourPhotoImageStyle(stopPhoto.licenseType)
             }
-          }}
-          onError={() => stopPhoto.onError()}
-        />
+            onLoad={(event) => {
+              if (!stopIsType3) return;
+              const { naturalWidth, naturalHeight } = event.currentTarget;
+              if (naturalWidth > 0 && naturalHeight > 0) {
+                const ratio = naturalWidth / naturalHeight;
+                setLoadedStopPhotoShape((current) =>
+                  current?.url === stopImageUrl && current.ratio === ratio
+                    ? current
+                    : { url: stopImageUrl, ratio },
+                );
+              }
+            }}
+            onError={() => stopPhoto.onError()}
+          />
         </TourPhotoFrame>
 
         <S.StopDetails data-stop-details>
@@ -1598,9 +1695,7 @@ function ScheduleStopCard({
           ) : (
             <TransportIcon size={14} aria-hidden="true" />
           )}
-          <span>
-            {transport} · {travelTimeLabel}
-          </span>
+          {renderTravelLines(transport)}
         </S.StopLegInfo>
       )}
     </S.StopRow>
@@ -2462,7 +2557,9 @@ function ScheduleContent({
     const categories = new Set<Filter>(rawStops.map((stop) => stop.category));
     return FILTERS.filter(({ key }) => key === "전체" || categories.has(key));
   }, [rawStops]);
-  const activeFilter = availableMapFilters.some(({ key }) => key === requestedFilter)
+  const activeFilter = availableMapFilters.some(
+    ({ key }) => key === requestedFilter,
+  )
     ? requestedFilter
     : "전체";
   // 날짜 전환 또는 장소 삭제/수정으로 선택 항목이 사라지면 전체로 확정합니다.
@@ -3175,30 +3272,38 @@ function ScheduleContent({
             { fontSize: "16px" },
           // 제3유형 일정 카드만 사진 + 출처가 원래 행 높이보다 클 경우 확장합니다.
           // 나머지 라이선스·모바일 카드 배치에는 이 규칙을 적용하지 않습니다.
-          '@media (min-width: 768px)': {
+          "@media (min-width: 768px)": {
             '[data-stop-row][data-stop-type3="true"]': {
               "--stop-type3-photo-width": "108px",
               "--stop-type3-row-height":
                 "max(104px, calc(var(--stop-type3-photo-width) / var(--stop-type3-photo-ratio) + 20px))",
-              "--stop-type3-extra": "calc(var(--stop-type3-row-height) - 104px)",
+              "--stop-type3-extra":
+                "calc(var(--stop-type3-row-height) - 104px)",
             },
-            '[data-stop-card][data-stop-type3="true"][data-edit-mode="false"]': {
-              gridTemplateRows: "var(--stop-type3-row-height)",
-              "& > button": { height: "calc(var(--stop-type3-row-height) + 20px)" },
-            },
-            '[data-stop-row][data-stop-type3="true"][data-edit-mode="false"] > div:nth-of-type(2)': {
-              paddingTop: "calc(49px + var(--stop-type3-extra) / 2)",
-              "&::before": { height: "calc(62px + var(--stop-type3-extra) / 2)" },
-              "&::after": { top: "calc(62px + var(--stop-type3-extra) / 2)" },
-            },
+            '[data-stop-card][data-stop-type3="true"][data-edit-mode="false"]':
+              {
+                gridTemplateRows: "var(--stop-type3-row-height)",
+                "& > button": {
+                  height: "calc(var(--stop-type3-row-height) + 20px)",
+                },
+              },
+            '[data-stop-row][data-stop-type3="true"][data-edit-mode="false"] > div:nth-of-type(2)':
+              {
+                paddingTop: "calc(49px + var(--stop-type3-extra) / 2)",
+                "&::before": {
+                  height: "calc(62px + var(--stop-type3-extra) / 2)",
+                },
+                "&::after": { top: "calc(62px + var(--stop-type3-extra) / 2)" },
+              },
           },
-          '@media (min-width: 768px) and (max-width: 1199px)': {
+          "@media (min-width: 768px) and (max-width: 1199px)": {
             '[data-stop-row][data-stop-type3="true"]': {
               "--stop-type3-photo-width": "96px",
             },
-            '[data-stop-row][data-stop-type3="true"][data-edit-mode="false"] > div:nth-of-type(2)': {
-              paddingTop: "calc(49.5px + var(--stop-type3-extra) / 2)",
-            },
+            '[data-stop-row][data-stop-type3="true"][data-edit-mode="false"] > div:nth-of-type(2)':
+              {
+                paddingTop: "calc(49.5px + var(--stop-type3-extra) / 2)",
+              },
           },
         }}
       />
@@ -3362,7 +3467,14 @@ function ScheduleContent({
                     )}
                   </>
                 </S.TripTitleRow>
-                <S.TripDate>{tripDateText}</S.TripDate>
+                <S.TripDate>
+                  {tripDateText.split(" · ").map((part, index) => (
+                    <Fragment key={index}>
+                      {index > 0 && " · "}
+                      <span>{part}</span>
+                    </Fragment>
+                  ))}
+                </S.TripDate>
                 <S.MemberList>
                   <TripParticipants
                     key={`${selectedTrip.id}:${membersRevision}`}
@@ -3394,17 +3506,19 @@ function ScheduleContent({
               </S.TripDescription>
 
               <S.HeaderActions>
-                {isEditMode && (
-                  <S.PrimaryButton type="button" onClick={handleSave}>
+                {/* 편집 중에는 시간표 보기 자리에 저장하기를 보여주고,
+                    저장하면(isEditMode=false) 다시 시간표 보기가 나타납니다. */}
+                {isEditMode ? (
+                  <S.SaveScheduleButton type="button" onClick={handleSave}>
                     <Check size={16} />
                     저장하기
-                  </S.PrimaryButton>
+                  </S.SaveScheduleButton>
+                ) : (
+                  <S.ScheduleButton type="button" onClick={handleTimetable}>
+                    <CalendarDays size={17} />
+                    <span>시간표 보기</span>
+                  </S.ScheduleButton>
                 )}
-
-                <S.ScheduleButton type="button" onClick={handleTimetable}>
-                  <CalendarDays size={17} />
-                  <span>시간표 보기</span>
-                </S.ScheduleButton>
               </S.HeaderActions>
             </S.TripInfo>
 
@@ -3438,14 +3552,16 @@ function ScheduleContent({
               {days.map((day) => {
                 // 해당 날짜에 등록된 장소만 일정 순서대로 조회합니다.
                 const dayStops = stopsByDay[day.id] ?? [];
-                const dayPhotoInputs: TourPhotoInput[] = dayStops.map(stop => ({
-                  name: stop.title,
-                  kakaoId: stop.placeId || stop.sourcePlaceId,
-                  address: stop.address,
-                  category: stop.category,
-                  lat: stop.lat,
-                  lng: stop.lng,
-                }));
+                const dayPhotoInputs: TourPhotoInput[] = dayStops.map(
+                  (stop) => ({
+                    name: stop.title,
+                    kakaoId: stop.placeId || stop.sourcePlaceId,
+                    address: stop.address,
+                    category: stop.category,
+                    lat: stop.lat,
+                    lng: stop.lng,
+                  }),
+                );
                 const dayPhotos = tripPhotoCandidates;
                 return (
                   <S.DayButton
@@ -4416,11 +4532,13 @@ function ScheduleEditRouteMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapInstance | null>(null);
   const layersRef = useRef<OverlayInstance[]>([]);
-  const categoryPinsRef = useRef<Array<{
-    element: HTMLElement;
-    category: KakaoStop["category"];
-    overlay: OverlayInstance & { setZIndex?: (index: number) => void };
-  }>>([]);
+  const categoryPinsRef = useRef<
+    Array<{
+      element: HTMLElement;
+      category: KakaoStop["category"];
+      overlay: OverlayInstance & { setZIndex?: (index: number) => void };
+    }>
+  >([]);
   const [locatedPoints, setLocatedPoints] = useState<LocatedStop[]>([]);
   const initialLevelRef = useRef(9);
   const lastWholeFitKeyRef = useRef<string | null>(null);
@@ -4429,7 +4547,9 @@ function ScheduleEditRouteMap({
   const [hasMapError, setHasMapError] = useState(false);
   const [unresolved, setUnresolved] = useState(0);
   const [loading, setLoading] = useState(Boolean(KAKAO_KEY));
-  const [placePopup, setPlacePopup] = useState<PlaceRouteSelection | null>(null);
+  const [placePopup, setPlacePopup] = useState<PlaceRouteSelection | null>(
+    null,
+  );
   const isTouchMap = useTouchMap();
   const isMobileMapViewport = React.useSyncExternalStore(
     subscribeScheduleMobileViewport,
@@ -4529,91 +4649,97 @@ function ScheduleEditRouteMap({
     return Number.isFinite(south) ? { south, north, west, east } : null;
   }, [locatedPoints, showRoute, routePaths]);
 
-  const fitWholeRoute = React.useCallback((layoutChanged = false) => {
-    const map = mapRef.current;
-    const element = containerRef.current;
-    if (!sdk || !map || !element || loading || hasMapError) return;
+  const fitWholeRoute = React.useCallback(
+    (layoutChanged = false) => {
+      const map = mapRef.current;
+      const element = containerRef.current;
+      if (!sdk || !map || !element || loading || hasMapError) return;
 
-    const width = element.clientWidth;
-    const height = element.clientHeight;
-    if (width <= 0 || height <= 0) return;
+      const width = element.clientWidth;
+      const height = element.clientHeight;
+      if (width <= 0 || height <= 0) return;
 
-    // 모바일에서는 같은 일정의 경로가 표시되는 동안 지도 크기 변화만으로
-    // 전체경로 맞춤(setBounds)을 다시 실행하지 않습니다. 바텀시트가 열리고
-    // 닫혀도 기존 축척과 사용자가 직접 조정한 확대 수준을 유지합니다.
-    // 다른 화면 크기에서는 기존 지도 맞춤 동작을 그대로 사용합니다.
-    const fitKey = isMobileMapViewport
-      ? JSON.stringify(["mobile", wholeRouteExtent])
-      : JSON.stringify([width, height, wholeRouteExtent]);
-    if (lastWholeFitKeyRef.current === fitKey) {
-      if (isMobileMapViewport && layoutChanged) {
-        const currentLevel = map.getLevel();
-        map.relayout();
-        if (map.getLevel() !== currentLevel) {
-          map.setLevel(currentLevel, { animate: false });
+      // 모바일에서는 같은 일정의 경로가 표시되는 동안 지도 크기 변화만으로
+      // 전체경로 맞춤(setBounds)을 다시 실행하지 않습니다. 바텀시트가 열리고
+      // 닫혀도 기존 축척과 사용자가 직접 조정한 확대 수준을 유지합니다.
+      // 다른 화면 크기에서는 기존 지도 맞춤 동작을 그대로 사용합니다.
+      const fitKey = isMobileMapViewport
+        ? JSON.stringify(["mobile", wholeRouteExtent])
+        : JSON.stringify([width, height, wholeRouteExtent]);
+      if (lastWholeFitKeyRef.current === fitKey) {
+        if (isMobileMapViewport && layoutChanged) {
+          const currentLevel = map.getLevel();
+          map.relayout();
+          if (map.getLevel() !== currentLevel) {
+            map.setLevel(currentLevel, { animate: false });
+          }
+        }
+        return;
+      }
+
+      map.relayout();
+      if (!wholeRouteExtent) {
+        map.setCenter(
+          new sdk.LatLng(
+            DEFAULT_MAP_CENTER.latitude,
+            DEFAULT_MAP_CENTER.longitude,
+          ),
+        );
+        map.setLevel(9);
+      } else {
+        const { south, north, west, east } = wholeRouteExtent;
+        if (south === north && west === east) {
+          map.setCenter(new sdk.LatLng(south, west));
+          map.setLevel(4);
+        } else {
+          const bounds = new sdk.LatLngBounds();
+          bounds.extend(new sdk.LatLng(south, west));
+          bounds.extend(new sdk.LatLng(north, east));
+
+          // 상단 메뉴와 핀 높이(하단 앵커)를 고려하여 경로의 시각적 중심을 아래로 보정합니다.
+          // 작은 지도에서도 여백이 전체 표시 영역을 차지하지 않도록 비율과 상한을 적용합니다.
+          const paddingTop = Math.min(160, Math.round(height * 0.25));
+          const paddingBottom = Math.min(60, Math.round(height * 0.09));
+          // 모바일에서는 스크린샷처럼 양쪽 여백을 줄여 경로가 지도 폭을
+          // 충분히 사용하게 합니다. 핀 절반 너비에 해당하는 여백은 확보합니다.
+          const paddingSide = isMobileMapViewport
+            ? Math.min(36, Math.max(24, Math.round(width * 0.08)))
+            : Math.min(70, Math.round(width * 0.14));
+
+          // SDK의 4방향 padding 인자를 기존 사내 타입 선언과 호환되게 사용합니다.
+          const mapWithFitPadding = map as MapInstance & {
+            setBounds: (
+              area: Parameters<MapInstance["setBounds"]>[0],
+              top: number,
+              right: number,
+              bottom: number,
+              left: number,
+            ) => void;
+          };
+          mapWithFitPadding.setBounds(
+            bounds,
+            paddingTop,
+            paddingSide,
+            paddingBottom,
+            paddingSide,
+          );
         }
       }
-      return;
-    }
 
-    map.relayout();
-    if (!wholeRouteExtent) {
-      map.setCenter(
-        new sdk.LatLng(DEFAULT_MAP_CENTER.latitude, DEFAULT_MAP_CENTER.longitude),
+      initialLevelRef.current = map.getLevel();
+      lastWholeFitKeyRef.current = fitKey;
+      lastAppliedZoomRef.current = zoom;
+
+      const targetLevel = Math.max(
+        1,
+        Math.min(14, initialLevelRef.current - Math.round((zoom - 1) * 10)),
       );
-      map.setLevel(9);
-    } else {
-      const { south, north, west, east } = wholeRouteExtent;
-      if (south === north && west === east) {
-        map.setCenter(new sdk.LatLng(south, west));
-        map.setLevel(4);
-      } else {
-        const bounds = new sdk.LatLngBounds();
-        bounds.extend(new sdk.LatLng(south, west));
-        bounds.extend(new sdk.LatLng(north, east));
-
-        // 상단 메뉴와 핀 높이(하단 앵커)를 고려하여 경로의 시각적 중심을 아래로 보정합니다.
-        // 작은 지도에서도 여백이 전체 표시 영역을 차지하지 않도록 비율과 상한을 적용합니다.
-        const paddingTop = Math.min(160, Math.round(height * 0.25));
-        const paddingBottom = Math.min(60, Math.round(height * 0.09));
-        // 모바일에서는 스크린샷처럼 양쪽 여백을 줄여 경로가 지도 폭을
-        // 충분히 사용하게 합니다. 핀 절반 너비에 해당하는 여백은 확보합니다.
-        const paddingSide = isMobileMapViewport
-          ? Math.min(36, Math.max(24, Math.round(width * 0.08)))
-          : Math.min(70, Math.round(width * 0.14));
-
-        // SDK의 4방향 padding 인자를 기존 사내 타입 선언과 호환되게 사용합니다.
-        const mapWithFitPadding = map as MapInstance & {
-          setBounds: (
-            area: Parameters<MapInstance["setBounds"]>[0],
-            top: number,
-            right: number,
-            bottom: number,
-            left: number,
-          ) => void;
-        };
-        mapWithFitPadding.setBounds(
-          bounds,
-          paddingTop,
-          paddingSide,
-          paddingBottom,
-          paddingSide,
-        );
+      if (map.getLevel() !== targetLevel) {
+        map.setLevel(targetLevel, { animate: false });
       }
-    }
-
-    initialLevelRef.current = map.getLevel();
-    lastWholeFitKeyRef.current = fitKey;
-    lastAppliedZoomRef.current = zoom;
-
-    const targetLevel = Math.max(
-      1,
-      Math.min(14, initialLevelRef.current - Math.round((zoom - 1) * 10)),
-    );
-    if (map.getLevel() !== targetLevel) {
-      map.setLevel(targetLevel, { animate: false });
-    }
-  }, [sdk, loading, hasMapError, wholeRouteExtent, zoom, isMobileMapViewport]);
+    },
+    [sdk, loading, hasMapError, wholeRouteExtent, zoom, isMobileMapViewport],
+  );
 
   useEffect(() => {
     fitWholeRoute();
@@ -4660,10 +4786,15 @@ function ScheduleEditRouteMap({
         lng: found?.longitude,
       };
     });
-    const displayRoutes = showRoute ? buildDisplayRoutes(ordered, routePaths, routeMode) : [];
+    const displayRoutes = showRoute
+      ? buildDisplayRoutes(ordered, routePaths, routeMode)
+      : [];
     const popupPoints = [
-      ...coordinatePoints.map(({ latitude, longitude }) => ({ lat: latitude, lng: longitude })),
-      ...displayRoutes.flatMap(route => route.path),
+      ...coordinatePoints.map(({ latitude, longitude }) => ({
+        lat: latitude,
+        lng: longitude,
+      })),
+      ...displayRoutes.flatMap((route) => route.path),
     ];
 
     if (showRoute) {
@@ -4674,7 +4805,10 @@ function ScheduleEditRouteMap({
         routes: displayRoutes,
         isTouch: isTouchMap,
         pinDriven: true,
-        pinPositions: coordinatePoints.map(({ latitude, longitude }) => ({ lat: latitude, lng: longitude })),
+        pinPositions: coordinatePoints.map(({ latitude, longitude }) => ({
+          lat: latitude,
+          lng: longitude,
+        })),
         onHover: () => {},
         onSelect: () => {},
       });
@@ -4697,7 +4831,7 @@ function ScheduleEditRouteMap({
             ? stop.description
             : undefined,
       };
-      const nextRoute = displayRoutes.find(route => route.order === order);
+      const nextRoute = displayRoutes.find((route) => route.order === order);
       const pin = createMapPlacePin({
         sdk,
         map,
@@ -4709,14 +4843,26 @@ function ScheduleEditRouteMap({
         managedPopup: true,
         onActiveChange: (active) => {
           overlay?.setZIndex?.(
-            active ? 20 : pin.element.dataset.categoryMismatch === "true" ? 2 : 3,
+            active
+              ? 20
+              : pin.element.dataset.categoryMismatch === "true"
+                ? 2
+                : 3,
           );
           if (active) {
             routeLayer?.setActiveOrder(nextRoute?.order ?? null);
-            setPlacePopup({ stop: pinStop, order, total: stops.length, route: nextRoute, points: popupPoints });
+            setPlacePopup({
+              stop: pinStop,
+              order,
+              total: stops.length,
+              route: nextRoute,
+              points: popupPoints,
+            });
           } else {
             routeLayer?.setActiveOrder(null);
-            setPlacePopup(current => current?.order === order ? null : current);
+            setPlacePopup((current) =>
+              current?.order === order ? null : current,
+            );
           }
         },
       });
@@ -4769,17 +4915,38 @@ function ScheduleEditRouteMap({
   // the routes or change the positions, numbering, or camera fit of the pins.
   useEffect(() => {
     if (containerRef.current) closeMapPlacePins(containerRef.current);
-    categoryPinsRef.current.forEach(({ element, category: pinCategory, overlay }) => {
-      const mismatch = category !== "전체" && pinCategory !== category;
-      element.dataset.categoryMismatch = String(mismatch);
-      overlay.setZIndex?.(mismatch ? 2 : 3);
-    });
-  }, [sdk, stops, category, showRoute, routePaths, routeMode, loading, locatedPoints, isTouchMap]);
+    categoryPinsRef.current.forEach(
+      ({ element, category: pinCategory, overlay }) => {
+        const mismatch = category !== "전체" && pinCategory !== category;
+        element.dataset.categoryMismatch = String(mismatch);
+        overlay.setZIndex?.(mismatch ? 2 : 3);
+      },
+    );
+  }, [
+    sdk,
+    stops,
+    category,
+    showRoute,
+    routePaths,
+    routeMode,
+    loading,
+    locatedPoints,
+    isTouchMap,
+  ]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setPlacePopup(null));
     return () => window.cancelAnimationFrame(frame);
-  }, [stops, routePaths, showRoute, routeMode, category, locatedPoints, loading, isTouchMap]);
+  }, [
+    stops,
+    routePaths,
+    showRoute,
+    routeMode,
+    category,
+    locatedPoints,
+    loading,
+    isTouchMap,
+  ]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -4788,7 +4955,8 @@ function ScheduleEditRouteMap({
       loading ||
       lastWholeFitKeyRef.current === null ||
       lastAppliedZoomRef.current === zoom
-    ) return;
+    )
+      return;
     lastAppliedZoomRef.current = zoom;
     const targetLevel = Math.max(
       1,
@@ -4825,9 +4993,7 @@ function ScheduleEditRouteMap({
     locatedPoints.length >= 2 &&
     routePaths.filter((leg) => leg.path.length >= 2).length < stops.length - 1;
   const mapNotes = [
-    unresolved > 0
-      ? `위치를 확인하지 못한 장소가 ${unresolved}개 있어요.`
-      : "",
+    unresolved > 0 ? `위치를 확인하지 못한 장소가 ${unresolved}개 있어요.` : "",
     hasUnverifiedRoute ? "실제 이동 경로와 다를 수 있어요." : "",
   ].filter(Boolean);
 
@@ -4876,9 +5042,16 @@ function ScheduleEditRouteMap({
 
   return (
     <S.EditMapRoot data-route-map-root>
-      <MapViewport onPointerLeave={(event) => {
-        if (!isTouchMap && event.pointerType === "mouse" && containerRef.current) closeMapPlacePins(containerRef.current);
-      }}>
+      <MapViewport
+        onPointerLeave={(event) => {
+          if (
+            !isTouchMap &&
+            event.pointerType === "mouse" &&
+            containerRef.current
+          )
+            closeMapPlacePins(containerRef.current);
+        }}
+      >
         <div
           ref={containerRef}
           style={{ width: "100%", height: "100%" }}
