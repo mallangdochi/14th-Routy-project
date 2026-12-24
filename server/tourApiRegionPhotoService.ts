@@ -1,46 +1,22 @@
 /** Server-only: search TourAPI for an attraction photo in a selected travel region. */
-import { administrativeProvince } from "./tourApiPhotoService.js";
+import { administrativeProvince, locality, compatibleProvinces, getItems, normalizePhotoLicense, safePhotoURL, licensedContentPhoto, photoCredit, TOUR_SOURCE_URL, type TourPhotoLicense, type TourItem } from "./tourApiPhotoService.js";
 export type TourRegionPhoto = {
   image: string | null;
   title: string | null;
   source: "한국관광공사 TourAPI" | null;
   images?: string[];
+  licenseType?: TourPhotoLicense;
+  attribution?: string;
+  sourceUrl?: string;
+  photoCredits?: Record<string,string>;
+  photoLicenses?: Record<string,TourPhotoLicense>;
 };
 
-type TourItem = {
-  contentid?: string | number;
-  title?: string;
-  addr1?: string;
-  firstimage?: string;
-  firstimage2?: string;
-  mapx?: string;
-  mapy?: string;
-};
-type Response<T> = {
-  response?: {
-    header?: { resultCode?: string };
-    body?: { items?: { item?: T | T[] } | string };
-  };
-};
-
-const ROOT = "https://apis.data.go.kr/B551011/KorService2";
 const EMPTY: TourRegionPhoto = { image: null, title: null, source: null };
 const cache = new Map<string, { value: TourRegionPhoto; expires: number }>();
 const pending = new Map<string, Promise<TourRegionPhoto>>();
 
-function safePhotoUrl(value?: string): string | null {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    if (url.protocol === "https:") return url.toString();
-    if (url.protocol === "http:" &&
-      (url.hostname === "visitkorea.or.kr" || url.hostname.endsWith(".visitkorea.or.kr"))) {
-      url.protocol = "https:";
-      return url.toString();
-    }
-  } catch { /* Ignore invalid external URLs. */ }
-  return null;
-}
+const safePhotoUrl = safePhotoURL;
 
 function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number) {
   const rad = Math.PI / 180;
@@ -55,7 +31,9 @@ function keywordCandidates(regionName: string): string[] {
   const terms = parts.slice(-2).reverse().map((word) =>
     word.replace(/(특별자치도|특별자치시|특별시|광역시|도|시|군|구|읍|면|동|리)$/u, ""),
   );
-  return [...new Set(terms.filter((term) => term.length >= 2))];
+  const province = administrativeProvince(parts[0] ?? "");
+  const combined = province === "전남광주" ? ["광주", "전남"] : [];
+  return [...new Set([regionName.trim(), ...terms, ...combined].filter(term => term.length >= 2))];
 }
 
 function adminToken(value: string): string {
@@ -64,19 +42,20 @@ function adminToken(value: string): string {
 
 function regionAddressMatch(address: string, name: string): boolean {
   const target = name.trim().split(/\s+/u).filter(Boolean);
-  const actual = address.trim().split(/\s+/u).filter(Boolean);
-  if (!target.length || !actual.length) return false;
+  if (!target.length || !address.trim()) return false;
+  const actual = locality(address);
+  const expected = locality(name);
   const province = administrativeProvince(target[0]);
   if (province) {
-    if (administrativeProvince(actual[0]) !== province) return false;
+    if (!actual.province || !compatibleProvinces(expected.province, actual.province)) return false;
+    if (expected.province !== "전남광주" && actual.province === "전남광주") return false;
     target.shift();
+    if (province === "전남광주" && ["광주", "전남"].includes(administrativeProvince(target[0] ?? "") ?? "")) target.shift();
   }
-  const actualAdmin = actual.slice(administrativeProvince(actual[0]) ? 1 : 0, 4)
-    .filter(word => /^[가-힣]{2,}(?:시|군|구|읍|면|동|리)$/u.test(word))
-    .map(adminToken);
+  const tokens = actual.admin.map(adminToken);
   let position = 0;
   return target.every(word => {
-    const found = actualAdmin.indexOf(adminToken(word), position);
+    const found = tokens.indexOf(adminToken(word), position);
     if (found < 0) return false;
     position = found + 1;
     return true;
@@ -104,10 +83,11 @@ function matchesRegion(item: TourItem, regionName: string, latitude?: number, lo
 }
 
 /** Exported separately so regional image choice can be tested with mock API data. */
-export function bestRegionPhoto(items: TourItem[], regionName: string, lat?: number, lng?: number): TourRegionPhoto {
+export function bestRegionPhoto(items: TourItem[], regionName: string, lat?: number, lng?: number, type1Only = false): TourRegionPhoto {
   const eligible = items
-    .filter((item) => matchesRegion(item, regionName, lat, lng) &&
-      Boolean(safePhotoUrl(item.firstimage) || safePhotoUrl(item.firstimage2)))
+    .filter((item) => matchesRegion(item, regionName, lat, lng) && normalizePhotoLicense(item.cpyrhtDivCd) &&
+      (!type1Only || normalizePhotoLicense(item.cpyrhtDivCd) === "Type1") &&
+      Boolean(safePhotoUrl(item.firstimage) || (normalizePhotoLicense(item.cpyrhtDivCd)==="Type1" && safePhotoUrl(item.firstimage2))))
     .sort((a, b) => {
       const exactA = regionAddressMatch(a.addr1 ?? "", regionName) ? 1 : 0;
       const exactB = regionAddressMatch(b.addr1 ?? "", regionName) ? 1 : 0;
@@ -126,46 +106,29 @@ export function bestRegionPhoto(items: TourItem[], regionName: string, lat?: num
       return distance(a) - distance(b);
     });
   const selected = eligible[0];
-  if (!selected) return EMPTY;
+  const license=normalizePhotoLicense(selected?.cpyrhtDivCd);
+  if (!selected || !license) return EMPTY;
+  const images=[...new Set((license==="Type3"?[selected.firstimage]:[selected.firstimage,selected.firstimage2])
+    .map(safePhotoUrl).filter((url):url is string=>Boolean(url)))];
+  if(!images[0])return EMPTY;
+  const attribution=photoCredit(selected,license,selected.title);
   return {
-    image: safePhotoUrl(selected.firstimage) ?? safePhotoUrl(selected.firstimage2),
-    images: [...new Set([safePhotoUrl(selected.firstimage), safePhotoUrl(selected.firstimage2)]
-      .filter((url): url is string => Boolean(url)))],
+    image: images[0], images,
     title: (selected.title ?? "").replace(/<[^>]*>/g, "").trim() || null,
-    source: "한국관광공사 TourAPI",
+    source: "한국관광공사 TourAPI", licenseType:license, attribution,sourceUrl:TOUR_SOURCE_URL,
+    photoCredits:Object.fromEntries(images.map(url=>[url,attribution])),
+    photoLicenses:Object.fromEntries(images.map(url=>[url,license])),
   };
 }
 
 async function requestItems(endpoint: string, query: Record<string, string>, key: string): Promise<TourItem[]> {
-  const url = new URL(`${ROOT}/${endpoint}`);
-  url.search = new URLSearchParams({
-    serviceKey: key,
-    MobileOS: "ETC",
-    MobileApp: "Routy",
-    _type: "json",
-    numOfRows: "80",
-    pageNo: "1",
-    ...query,
-  }).toString();
-  // Never log the URL, which contains a server-only key.
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(6500),
-    headers: { Accept: "application/json" },
-  });
-  if (!response.ok) throw new Error(`TourAPI HTTP ${response.status}`);
-  const payload = (await response.json()) as Response<TourItem>;
-  if (payload.response?.header?.resultCode && payload.response.header.resultCode !== "0000") {
-    throw new Error("TourAPI returned an error");
-  }
-  const item = payload.response?.body?.items;
-  if (!item || typeof item !== "object" || !item.item) return [];
-  return Array.isArray(item.item) ? item.item : [item.item];
+  return getItems<TourItem>(endpoint, { numOfRows: "80", ...query }, key);
 }
 
-export async function lookupRegionPhoto(name: string, lat?: number, lng?: number): Promise<TourRegionPhoto> {
+export async function lookupRegionPhoto(name: string, lat?: number, lng?: number, type1Only = false): Promise<TourRegionPhoto> {
   const key = process.env.TOUR_API_SERVICE_KEY?.trim();
   if (!key) throw new Error("Missing TOUR_API_SERVICE_KEY");
-  const cacheKey = JSON.stringify([name, lat ?? null, lng ?? null]);
+  const cacheKey = JSON.stringify([name, lat ?? null, lng ?? null, type1Only]);
   const cached = cache.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.value;
   const inflight = pending.get(cacheKey);
@@ -173,16 +136,46 @@ export async function lookupRegionPhoto(name: string, lat?: number, lng?: number
 
   const task = (async () => {
     let value: TourRegionPhoto = EMPTY;
+    // 제1유형 전용 조회는 상세 이미지 추가 조회를 최대 1회로 제한합니다.
+    let checkedDetail = false;
     for (const keyword of keywordCandidates(name)) {
       const items = await requestItems("searchKeyword2", { keyword, arrange: "Q" }, key);
-      value = bestRegionPhoto(items, name, lat, lng);
+      value = bestRegionPhoto(items, name, lat, lng, type1Only);
       if (value.image) break;
+      const candidate=items.find(item=>item.contentid && matchesRegion(item,name,lat,lng));
+      if (type1Only) {
+        // 목록의 Type3 사진을 채택하지 않고 다음 지역 검색어도 검사합니다.
+        const detailCandidate = !checkedDetail && items.find(item =>
+          item.contentid && matchesRegion(item, name, lat, lng) &&
+          !normalizePhotoLicense(item.cpyrhtDivCd));
+        if (detailCandidate) {
+          checkedDetail = true;
+          const photo = await licensedContentPhoto(detailCandidate, key);
+          const images = (photo.images ?? (photo.image ? [photo.image] : []))
+            .filter(url => photo.photoLicenses?.[url] === "Type1" &&
+              !(url === photo.image && photo.licenseType === "Type3"));
+          const image = images[0];
+          if (image && photo.source === "한국관광공사 TourAPI") {
+            value = {...photo, image, images, licenseType: "Type1",
+              attribution: photo.photoCredits?.[image] ?? photoCredit(detailCandidate, "Type1", detailCandidate.title),
+              title: detailCandidate.title ?? null,
+              photoCredits: Object.fromEntries(images.map(url => [url, photo.photoCredits?.[url] ?? photoCredit(detailCandidate, "Type1", detailCandidate.title)])),
+              photoLicenses: Object.fromEntries(images.map(url => [url, "Type1" as const]))};
+            break;
+          }
+        }
+      } else if(candidate){
+        const photo=await licensedContentPhoto(candidate,key);
+        if(photo.image){value={...photo,title:candidate.title??null};break;}
+        // Avoid N queries for unknown licenses; show fallback instead.
+        break;
+      }
     }
     if (!value.image && lat !== undefined && lng !== undefined) {
       const items = await requestItems("locationBasedList2", {
         mapX: String(lng), mapY: String(lat), radius: "20000",
       }, key);
-      value = bestRegionPhoto(items, name, lat, lng);
+      value = bestRegionPhoto(items, name, lat, lng, type1Only);
     }
     if (cache.size > 350) cache.clear();
     cache.set(cacheKey, {

@@ -923,8 +923,9 @@
 //     </PlaceDetailPageStyle>
 //   );
 // }
+import { TourPhotoCredit, tourPhotoImageStyle } from "../../api/TourPhotoCredit";
 import { useTourPhoto } from "../../api/useTourPhoto";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import {
@@ -946,6 +947,8 @@ import {
 import MainSidebar from "../../components/MainSidebar/MainSidebar";
 import MobileHeader from "../../components/mobileBanner/MobileHeader";
 import MobileFooter from "../../components/mobileBanner/MobileFooter";
+import Scrollbar from "../../components/scrollbar/Scrollbar";
+import ScrollToTop from "../../components/common/scrollToTop/ScrollToTop";
 import AddPlaceModal, {
   type AddPlaceResult,
 } from "../../components/modal/addPlace/AddPlaceModal";
@@ -990,6 +993,8 @@ type TourDetails = {
   parking?: string | null;
   parkingFee?: string | null;
   partial?: boolean;
+  stale?: boolean;
+  fetchedAt?: string;
   hours: string | null;
   hoursLabel: string;
   restDays: string | null;
@@ -1104,7 +1109,7 @@ function getBookmarkIdentity(place: DetailPlace | null) {
   return { provider: "kakao", placeId };
 }
 
-function toBookmarkInput(place: DetailPlace, image: string | null) {
+function toBookmarkInput(place: DetailPlace) {
   const identity = getBookmarkIdentity(place);
   if (!identity) throw new Error("장소 정보를 확인한 뒤 다시 시도해 주세요.");
 
@@ -1116,15 +1121,13 @@ function toBookmarkInput(place: DetailPlace, image: string | null) {
     카페: "cafe",
     숙소: "accommodation",
   };
-  const candidate = image || place.image;
-
   return {
     ...identity,
     name: place.name,
     address: place.address,
     category: categoryMap[place.category] ?? "other",
     description: place.description || place.categoryName || "",
-    imageUrl: candidate && /^https?:\/\//i.test(candidate) ? candidate : null,
+    imageUrl: null,
     latitude:
       typeof place.lat === "number" && Number.isFinite(place.lat)
         ? place.lat
@@ -1137,6 +1140,7 @@ function toBookmarkInput(place: DetailPlace, image: string | null) {
 }
 
 export default function PlaceDetailPage() {
+  const pageScrollRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -1234,11 +1238,13 @@ export default function PlaceDetailPage() {
   const photoAddress = place?.address ?? "";
   const photoLat = place?.lat;
   const photoLng = place?.lng;
+  const kakaoPhotoId = place?.id?.replace(/^kakao-/u, "") ?? "";
   const photoKey = `${photoName}|${photoAddress}|${photoLat ?? ""}|${photoLng ?? ""}`;
   const photo = useTourPhoto(
     place
       ? {
           name: photoName,
+          kakaoId: kakaoPhotoId,
           address: photoAddress,
           category: normalizePlaceCategory(place.category, place.categoryName),
           lat: photoLat,
@@ -1273,6 +1279,7 @@ export default function PlaceDetailPage() {
     photoKey,
     tourCategory ?? "",
     tourCategoryName,
+    kakaoPhotoId,
   ]);
   useEffect(() => {
     if (!canLookupTour) return;
@@ -1280,8 +1287,9 @@ export default function PlaceDetailPage() {
     const search = new URLSearchParams({
       name: photoName,
       address: photoAddress,
-      v: "common-detail-2",
+      v: "licensed-detail-v1",
     });
+    if (/^\d{1,20}$/u.test(kakaoPhotoId)) search.set("kakaoId", kakaoPhotoId);
     if (tourCategory) search.set("category", tourCategory);
     if (tourCategoryName) search.set("categoryName", tourCategoryName);
     if (validTourCoords) {
@@ -1315,6 +1323,7 @@ export default function PlaceDetailPage() {
     photoLng,
     tourCategory,
     tourCategoryName,
+    kakaoPhotoId,
     validTourCoords,
     canLookupTour,
   ]);
@@ -1454,7 +1463,7 @@ export default function PlaceDetailPage() {
     setBookmarkFailure(null);
 
     try {
-      await toggleSaved(toBookmarkInput(place, picture));
+      await toggleSaved(toBookmarkInput(place));
     } catch (error: unknown) {
       setBookmarkFailure({
         key: bookmarkKey,
@@ -1474,7 +1483,7 @@ export default function PlaceDetailPage() {
       <div className="page-mobile-header">
         <MobileHeader />
       </div>
-      <main className="page-content">
+      <Scrollbar className="page-content" ref={pageScrollRef} role="main">
         <div className="detail-inner">
           {/* <nav className="breadcrumb" aria-label="현재 위치">
             <Link to="/search">검색</Link>
@@ -1492,12 +1501,13 @@ export default function PlaceDetailPage() {
           ) : (
             <>
               <section className="hero-section" aria-label="장소 기본 정보">
-                <div className="hero-image-card">
+                <div className="hero-image-card" style={{position:"relative"}}>
                   {picture ? (
                     <img
                       src={picture}
                       alt={`${place.name} 사진`}
-                      title={photo.source ?? undefined}
+                      title={photo.attribution ?? undefined}
+          style={tourPhotoImageStyle(photo.licenseType)}
                       onError={() => photo.onError()}
                     />
                   ) : (
@@ -1507,6 +1517,7 @@ export default function PlaceDetailPage() {
                       <small>등록된 관광지 사진이 없습니다</small>
                     </div>
                   )}
+                  <TourPhotoCredit attribution={photo.attribution} licenseType={photo.licenseType} />
                 </div>
                 <div className="summary-column">
                   <section className="summary-card">
@@ -1733,6 +1744,10 @@ export default function PlaceDetailPage() {
                     {hasTourInformation && (
                       <p className="tour-source">정보 제공: 한국관광공사</p>
                     )}
+                    {photo.attribution && <p className="tour-source">
+                      {photo.attribution} · <a href={photo.sourceUrl ?? "https://api.visitkorea.or.kr/"} target="_blank" rel="noopener noreferrer">출처</a>
+                    </p>}
+                    {detail?.stale && <p className="inline-warning" role="status">저장된 관광정보입니다{detail.fetchedAt ? ` (확인일: ${new Date(detail.fetchedAt).toLocaleDateString("ko-KR")})` : ""}. 방문 전 최신 정보를 확인해 주세요.</p>}
                     <h3 className="detail-subheading">
                       {hasTourIntro ? "위치 안내" : "지도에서 위치 확인"}
                     </h3>
@@ -1867,7 +1882,8 @@ export default function PlaceDetailPage() {
             </>
           )}
         </div>
-      </main>
+      </Scrollbar>
+      <ScrollToTop scrollRef={pageScrollRef} />
       <div className="page-mobile-footer">
         <MobileFooter />
       </div>

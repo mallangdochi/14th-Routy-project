@@ -442,6 +442,7 @@ export default function MyTripsPage() {
                       <TripCard
                         key={trip.id}
                         trip={trip}
+                        type1Only
                         view={view}
                         permission={getTripPermission(
                           currentResult?.trips.find(

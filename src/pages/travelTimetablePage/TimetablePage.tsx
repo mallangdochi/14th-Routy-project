@@ -27,6 +27,8 @@ import Breadcrumb from "../../components/MainSidebar/mainHeader/Breadcrumb";
 import MainSidebar from "../../components/MainSidebar/MainSidebar";
 import MobileHeader from "../../components/mobileBanner/MobileHeader";
 import MobileNav from "../../components/mobileBanner/MobileFooter";
+import Scrollbar from "../../components/scrollbar/Scrollbar";
+import ScrollToTop from "../../components/common/scrollToTop/ScrollToTop";
 import type { TripDay } from "../../data/tripDays";
 import { getTripDays } from "../../api/tripDays";
 import {
@@ -419,6 +421,7 @@ function getSeoulWeekRange() {
 }
 
 export default function TripDaysPage() {
+  const pageScrollRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { tripId } = useParams<{ tripId: string }>();
 
@@ -970,7 +973,7 @@ export default function TripDaysPage() {
         <MobileHeader />
       </div>
 
-      <main className="page-content">
+      <Scrollbar className="page-content" ref={pageScrollRef} role="main">
         <div className="trip-days-inner">
           {/* <Breadcrumb className="trip-days-breadcrumb" /> */}
 
@@ -1415,7 +1418,8 @@ export default function TripDaysPage() {
             </>
           )}
         </div>
-      </main>
+      </Scrollbar>
+      <ScrollToTop scrollRef={pageScrollRef} />
 
       <div className="page-mobile-nav">
         <MobileNav />

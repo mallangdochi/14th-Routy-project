@@ -1,3 +1,7 @@
+import {
+  TourPhotoFrame,
+  tourPhotoImageStyle,
+} from "../../../api/TourPhotoCredit";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
@@ -105,22 +109,25 @@ function TripCoverImage({ trip }: { trip: Trip }) {
   const region = trip.region.trim();
   const photo = useTourPhoto(
     region
-      ? {
-          name: region,
-          kind: "region",
-          fallback: trip.image || defaultTripImage,
-        }
+      ? { name: region, kind: "region", fallback: defaultTripImage }
       : null,
     { lazy: true, target: imageNode },
   );
   return (
-    <img
-      ref={setImageNode}
-      src={photo.image ?? defaultTripImage}
-      alt=""
-      loading="lazy"
-      onError={() => photo.onError()}
-    />
+    <TourPhotoFrame
+      attribution={photo.attribution}
+      licenseType={photo.licenseType}
+    >
+      <img
+        ref={setImageNode}
+        src={photo.image ?? defaultTripImage}
+        alt=""
+        loading="lazy"
+        title={photo.attribution ?? undefined}
+        style={tourPhotoImageStyle(photo.licenseType)}
+        onError={() => photo.onError()}
+      />
+    </TourPhotoFrame>
   );
 }
 
@@ -162,11 +169,17 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
   // 카카오 검색에서 전달된 이름·주소·좌표로 공통 장소 사진을 조회합니다.
   const placePhoto = useTourPhoto({
     name: place.name,
+    kakaoId:
+      place.provider === "kakao"
+        ? (place.placeId ?? place.sourcePlaceId ?? place.id)
+        : place.id.startsWith("kakao-")
+          ? place.id
+          : undefined,
     address: place.address,
     category: getPlacePhotoCategory(place),
     lat: place.lat,
     lng: place.lng,
-    fallback: place.image || defaultTripImage,
+    fallback: defaultTripImage,
   });
   const titleId = useId();
   const descriptionId = useId();
@@ -431,7 +444,7 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
           description: "",
           category: getScheduleCategory(place.category),
           address: place.address ?? "",
-          image: place.image || "",
+          image: "", // 사진 URL은 별도 라이선스 확인 캐시에서만 관리합니다.
           stayDurationMinutes: 60,
           transport: trip.transport || undefined,
           x: 50,
@@ -546,11 +559,18 @@ function AddPlaceModalContent({ place, onClose, onAdd }: AddPlaceModalProps) {
         </header>
 
         <section className="place-summary" aria-label="추가할 장소">
-          <img
-            src={placePhoto.image ?? defaultTripImage}
-            alt=""
-            onError={() => placePhoto.onError()}
-          />
+          <TourPhotoFrame
+            attribution={placePhoto.attribution}
+            licenseType={placePhoto.licenseType}
+          >
+            <img
+              src={placePhoto.image ?? defaultTripImage}
+              alt=""
+              title={placePhoto.attribution ?? undefined}
+              style={tourPhotoImageStyle(placePhoto.licenseType)}
+              onError={() => placePhoto.onError()}
+            />
+          </TourPhotoFrame>
 
           <div className="place-info">
             <h3>{place.name}</h3>
