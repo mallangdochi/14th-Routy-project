@@ -34,7 +34,14 @@ export function usePicker(disabled = false) {
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      // 팝업이 포털로 body에 그려져도 팝업 안쪽 클릭은 바깥으로 보지 않습니다.
+      if (
+        !rootRef.current?.contains(target) &&
+        !popupRef.current?.contains(target)
+      ) {
+        setOpen(false);
+      }
     };
     const frame = requestAnimationFrame(() => {
       const popup = popupRef.current;
@@ -54,7 +61,13 @@ export function usePicker(disabled = false) {
     };
   }, [open]);
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) close();
+    const next = event.relatedTarget as Node | null;
+    if (
+      !event.currentTarget.contains(next) &&
+      !popupRef.current?.contains(next)
+    ) {
+      close();
+    }
   };
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape" && open) {

@@ -177,6 +177,22 @@ export const AddPlaceModalStyle = styled("div")({
     lineHeight: 1.5,
   },
 
+  // 위치 아이콘과 주소를 한 줄에 나란히 표시합니다.
+  "& .place-address": {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 4,
+    minWidth: 0,
+    color: "#40545D",
+    fontSize: "var(--modal-body-size)",
+    lineHeight: 1.5,
+    overflowWrap: "anywhere",
+
+    "& svg": {
+      flexShrink: 0,
+    },
+  },
+
   "& .place-heading": {
     display: "flex",
     flexWrap: "wrap",

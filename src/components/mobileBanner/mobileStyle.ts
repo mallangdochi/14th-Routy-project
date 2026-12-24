@@ -13,7 +13,8 @@ export const HeaderStyle = styled.header({
 
   width: "100%",
   minHeight: "56px",
-  padding: "24px 24px",
+  // 로고·알림 시작점을 페이지 본문(--page-padding)과 맞춥니다.
+  padding: "24px var(--page-padding, 24px)",
   backgroundColor: "#fefefd",
 
   "& .logo-wrapper": {
@@ -27,7 +28,7 @@ export const HeaderStyle = styled.header({
 
   "@media (max-width: 767px)": {
     minHeight: 0,
-    padding: "24px 24px 16px",
+    padding: "24px var(--page-padding, 16px) 16px",
 
     "& .logo-wrapper": {
       width: 97,
@@ -68,12 +69,27 @@ export const NavStyle = styled.nav({
   },
 
   // 일정 편집 메뉴 (MobileUpdate 전용)
+  // 높이 65px · 안쪽 여백 5px: 주 메뉴와 같은 틀. 선택 표시는 칸을 꽉 채우는 알약 모양.
   '&[aria-label="일정 편집 메뉴"]': {
-    padding: "10px 12px",
+    boxSizing: "border-box",
+    height: 65,
+    padding: 5,
+    // 주 메뉴의 1px 테두리만큼 맞춰 선택 표시 높이를 동일하게(53px)
+    border: "1px solid transparent",
     "& > ul": {
+      height: "100%",
+      alignItems: "stretch",
       justifyContent: "space-between",
       columnGap: 0,
-      "& > li": { flex: "1 1 0", minWidth: 0 },
+      "& > li": {
+        flex: "1 1 0",
+        minWidth: 0,
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
+      "& > li > button:not(.new-trip-link)": { height: "100%" },
     },
     "& button": {
       appearance: "none",
@@ -97,7 +113,8 @@ export const NavStyle = styled.nav({
     },
     '& > ul button[aria-pressed="true"], & > ul button[aria-expanded="true"], & > ul button:not(.new-trip-link):not(:disabled):active':
       {
-        backgroundColor: "#E1F2EF",
+        // 주 메뉴의 선택 배경과 같은 색
+        backgroundColor: "#DBEDE7",
         color: "#0D3E41",
         borderRadius: "999px",
       },
@@ -249,10 +266,11 @@ export const NavStyle = styled.nav({
   "@media (max-width: 767px)": {
     // 일반 하단 메뉴만 플로팅 스타일을 적용합니다.
     // 일정 편집 메뉴(MobileUpdate)는 기존 디자인과 동작을 유지합니다.
+    // 크기는 일정 편집 메뉴바와 동일 (좌우 24px, 높이 65px)
     '&[aria-label="주 메뉴"]': {
-      left: 16,
-      right: 16,
-      height: 73,
+      left: 24,
+      right: 24,
+      height: 65,
       boxSizing: "border-box",
       padding: 5,
       borderRadius: "999px",

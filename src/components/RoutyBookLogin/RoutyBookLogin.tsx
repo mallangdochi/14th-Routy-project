@@ -17,6 +17,7 @@ import { useLocation, useNavigate } from "react-router";
 import {
   Check,
   CircleAlert,
+  CircleCheck,
   CircleX,
   Eye,
   EyeClosed,
@@ -88,7 +89,6 @@ import {
   MobilePhoneSuccessIcon,
   MobilePhoneDialogTitle,
   MobilePhoneDialogText,
-  MobileHelp,
   MobileStatus,
   MobileCheck,
   MobileAction,
@@ -145,6 +145,30 @@ function validateLogin(loginId: string, password: string): LoginErrors {
           : "",
     password: password ? "" : "비밀번호를 입력해주세요.",
   };
+}
+
+// 성·이름은 완성된 한글만 허용합니다. (예: 김, 민준)
+const KOREAN_NAME = /^[가-힣]+$/;
+// 입력 중인 자음·모음(ㄱ, ㅏ)은 허용하고, 그 외 글자가 있으면 바로 안내합니다.
+const hasNonKorean = (value: string) => /[^가-힣ㄱ-ㅎㅏ-ㅣ]/.test(value);
+
+// 숫자만 입력해도 화면에는 010-0000-0000 형식으로 표시합니다.
+function formatPhone(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+
+  if (digits.length <= 3) return digits;
+
+  if (digits.length <= 7) {
+    return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+  }
+
+  const middleEnd = digits.length === 11 ? 7 : 6;
+
+  return [
+    digits.slice(0, 3),
+    digits.slice(3, middleEnd),
+    digits.slice(middleEnd),
+  ].join("-");
 }
 
 function focusLoginError(form: HTMLFormElement, errors: LoginErrors) {
@@ -957,9 +981,19 @@ function MobileFlow({
       }
     }
 
-    if (step === 3 && (!values.firstName.trim() || !values.lastName.trim())) {
-      setStepError("성과 이름을 모두 입력해주세요.");
-      return;
+    if (step === 3) {
+      const lastName = values.lastName.trim();
+      const firstName = values.firstName.trim();
+
+      if (!lastName || !firstName) {
+        setStepError("성과 이름을 모두 입력해주세요.");
+        return;
+      }
+
+      if (!KOREAN_NAME.test(lastName) || !KOREAN_NAME.test(firstName)) {
+        setStepError("성과 이름은 한글로만 입력해주세요.");
+        return;
+      }
     }
 
     if (step === 4) {
@@ -1011,15 +1045,18 @@ function MobileFlow({
                 data-login="true"
               >
                 <MobileField className="email-field">
-                  <MobileLabel htmlFor="mobile-login-email">이메일</MobileLabel>
+                  <MobileLabel htmlFor="mobile-login-email">아이디</MobileLabel>
                   <MobileInput
                     id="mobile-login-email"
                     name="email"
                     aria-invalid={Boolean(fieldErrors.email)}
                     aria-describedby={"mobile-login-email-error"}
-                    type="email"
+                    type="text"
                     autoComplete="username"
-                    placeholder="이메일을 입력해주세요."
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={30}
+                    placeholder="아이디를 입력해주세요."
                     value={loginEmail}
                     onChange={(event) => {
                       setLoginEmail(event.target.value);
@@ -1194,14 +1231,20 @@ function MobileFlow({
                           aria-label="휴대전화번호"
                           type="tel"
                           inputMode="tel"
-                          placeholder="010-1234-5678"
+                          placeholder="010-0000-0000"
                           autoComplete="tel"
-                          value={signup.form.phone}
+                          maxLength={13}
+                          value={formatPhone(signup.form.phone)}
                           disabled={signup.busy}
                           onChange={(event) => {
                             setPhoneConfirmationRequested(false);
                             setPhonePreviewConfirmed(false);
-                            signup.updateField("phone", event.target.value);
+                            signup.updateField(
+                              "phone",
+                              event.target.value
+                                .replace(/\D/g, "")
+                                .slice(0, 11),
+                            );
                           }}
                         />
                       </MobileInputRow>
@@ -1261,11 +1304,20 @@ function MobileFlow({
                           type="text"
                           autoComplete="family-name"
                           placeholder="성을 입력해주세요."
+                          maxLength={5}
+                          aria-invalid={hasNonKorean(signup.form.lastName)}
                           value={signup.form.lastName}
-                          onChange={(event) =>
-                            signup.updateField("lastName", event.target.value)
-                          }
+                          onChange={(event) => {
+                            setStepError("");
+                            signup.updateField("lastName", event.target.value);
+                          }}
                         />
+                        {hasNonKorean(signup.form.lastName) && (
+                          <MobileStatus role="alert">
+                            <CircleAlert size={16} aria-hidden="true" />
+                            성은 한글로만 입력해주세요.
+                          </MobileStatus>
+                        )}
                       </MobileField>
                       <MobileField>
                         <MobileLabel htmlFor="mobile-first-name">
@@ -1276,11 +1328,20 @@ function MobileFlow({
                           type="text"
                           autoComplete="given-name"
                           placeholder="이름을 입력해주세요."
+                          maxLength={10}
+                          aria-invalid={hasNonKorean(signup.form.firstName)}
                           value={signup.form.firstName}
-                          onChange={(event) =>
-                            signup.updateField("firstName", event.target.value)
-                          }
+                          onChange={(event) => {
+                            setStepError("");
+                            signup.updateField("firstName", event.target.value);
+                          }}
                         />
+                        {hasNonKorean(signup.form.firstName) && (
+                          <MobileStatus role="alert">
+                            <CircleAlert size={16} aria-hidden="true" />
+                            이름은 한글로만 입력해주세요.
+                          </MobileStatus>
+                        )}
                       </MobileField>
                     </>
                   )}
@@ -1315,13 +1376,13 @@ function MobileFlow({
                             data-valid={signup.usernameChecked}
                             role="status"
                           >
+                            {signup.usernameChecked ? (
+                              <CircleCheck size={16} aria-hidden="true" />
+                            ) : (
+                              <CircleAlert size={16} aria-hidden="true" />
+                            )}
                             {signup.usernameMessage}
                           </MobileStatus>
-                        )}
-                        {!hasUsernameApi && (
-                          <MobileHelp>
-                            중복 확인 API가 없어 화면 진행만 가능합니다.
-                          </MobileHelp>
                         )}
                       </MobileField>
                       <MobileField>
@@ -1488,14 +1549,15 @@ function MobileFlow({
                           {signup.formMessage}
                         </MobileStatus>
                       )}
-                      <MobileHelp>
-                        실제 가입 처리는 서버 API 연결 후 가능합니다.
-                      </MobileHelp>
                     </MobileField>
                   )}
                   {stepError && (
                     <MobileGuide>
-                      <CircleX size={16} color="#FF5F5F" strokeWidth={2} />
+                      <CircleX
+                        size={16}
+                        color="var(--color-status-error)"
+                        strokeWidth={2}
+                      />
                       <MobileStatus role="alert">{stepError}</MobileStatus>
                     </MobileGuide>
                   )}

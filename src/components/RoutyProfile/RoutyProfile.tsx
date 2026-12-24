@@ -13,6 +13,7 @@ import { markCurrentProfileCompleted } from "../../utils/firstLoginProfile";
 import { useAuth } from "../../contexts/AuthContext";
 
 import routyLogo from "../../assets/루티2.svg";
+import routyLogoMobile from "../../assets/루티1.svg";
 import profileAvatar1 from "../../assets/profileAvatars/P1.webp";
 import profileAvatar2 from "../../assets/profileAvatars/P2.webp";
 import profileAvatar3 from "../../assets/profileAvatars/P3.webp";
@@ -74,7 +75,6 @@ import {
   MobileNicknameInputWrap,
   MobileNicknameInput,
   MobileClearButton,
-  MobileHelpLine,
   MobileCharCount,
   MobileActionButton,
   MobileWelcomePage,
@@ -304,7 +304,11 @@ export default function RoutyProfile({
               </WelcomeSubTitle>
               <SecondaryButton
                 type="button"
-                onClick={() => (onFinish ? onFinish() : navigate(readTripInviteReturn() ?? "/"))}
+                onClick={() =>
+                  onFinish
+                    ? onFinish()
+                    : navigate(readTripInviteReturn() ?? "/")
+                }
               >
                 여행 시작하기 <ChevronRight size={18} />
               </SecondaryButton>
@@ -317,7 +321,7 @@ export default function RoutyProfile({
         <MobileTopStripe aria-hidden="true" />
         <MobilePage>
           <MobileHeader>
-            <MobileLogo src={routyLogo} alt="Routy" draggable={false} />
+            <MobileLogo src={routyLogoMobile} alt="Routy" draggable={false} />
           </MobileHeader>
 
           {screen === "profile" ? (
@@ -365,11 +369,10 @@ export default function RoutyProfile({
                       <X size={18} />
                     </MobileClearButton>
                   )}
+                  <MobileCharCount aria-live="polite">
+                    {nickname.length}/12
+                  </MobileCharCount>
                 </MobileNicknameInputWrap>
-                <MobileHelpLine>
-                  <span>여행 중에 다른 여행자들에게 보여질 이름이에요.</span>
-                  <MobileCharCount>{nickname.length}/12</MobileCharCount>
-                </MobileHelpLine>
                 {error && (
                   <MobileStatusText role="alert">{error}</MobileStatusText>
                 )}
@@ -394,7 +397,11 @@ export default function RoutyProfile({
               </MobileTravelerPill>
               <MobileActionButton
                 type="button"
-                onClick={() => (onFinish ? onFinish() : navigate(readTripInviteReturn() ?? "/"))}
+                onClick={() =>
+                  onFinish
+                    ? onFinish()
+                    : navigate(readTripInviteReturn() ?? "/")
+                }
               >
                 확인
               </MobileActionButton>

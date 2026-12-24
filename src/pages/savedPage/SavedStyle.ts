@@ -35,7 +35,8 @@ export const SavedPageStyle = styled(SearchS.Page)({
     minWidth: 0,
     height: "100dvh",
     backgroundColor: "#FFFFFF",
-    borderRight: "1px solid #E7EBE9",
+    // 테두리 대신 안쪽 그림자: 본문 시작 위치가 다른 페이지와 같도록
+    boxShadow: "inset -1px 0 0 #E7EBE9",
   },
 
   "& .page-content": {

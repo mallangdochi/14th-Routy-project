@@ -9,7 +9,7 @@ const teal = "var( --color-primary)";
 const yellow = "#F5C71D";
 const paper = "var(--color-background)";
 const border = "#CFE6E6";
-const error = "#FF5F5F";
+const error = "var(--color-status-error)";
 
 const fontColor = "#1C1C1C";
 
@@ -613,7 +613,8 @@ export const SubmitButton = styled.button({
   border: "none",
   borderRadius: "var(--radius-md)",
 
-  background: "linear-gradient(100deg, var(--color-primary), var(--color-primary))",
+  background:
+    "linear-gradient(100deg, var(--color-primary), var(--color-primary))",
 
   color: "#FFFFFF",
 
@@ -647,11 +648,27 @@ export const Feedback = styled.p({
 // 입력 필드 안내 / 오류 메시지
 // ====================================
 
-export const FieldMessage = styled.p<{ $error?: boolean }>(({ $error }) => ({
-  margin: "6px 0 0",
-  color: $error ? "#D85A5A" : "#778D90",
-  font: "var(--font-caption)",
-}));
+// 로그인 입력칸 아래 오류 문구: 아이콘과 글을 한 줄에 나란히 표시합니다.
+// 기본은 오류 색이며, 일반 안내로 쓸 때만 $error={false}를 넘깁니다.
+export const FieldMessage = styled.p<{ $error?: boolean }>(
+  ({ $error = true }) => ({
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "6px",
+    margin: "6px 0 0",
+    color: $error ? "var(--color-status-error)" : "#778D90",
+    font: "var(--font-caption)",
+    lineHeight: 1.4,
+    wordBreak: "keep-all",
+
+    svg: {
+      flexShrink: 0,
+      width: "16px",
+      height: "16px",
+      marginTop: "1px",
+    },
+  }),
+);
 
 // ====================================
 // 로그인 아래쪽 메뉴
@@ -1191,9 +1208,30 @@ export const MobileInputRow = styled.div({
   },
 });
 
+// 입력칸 아래 안내 문구: 아이콘과 글을 한 줄에 나란히 두고,
+// 글이 길어지면 높이가 늘어나 아래 칸과 겹치지 않게 합니다.
+// 색은 global.css의 --color-status-success / --color-status-error를 사용합니다.
 export const MobileStatus = styled.div({
-  height: 16,
+  display: "flex",
+  alignItems: "flex-start",
+  gap: "6px",
   width: "100%",
+  minHeight: "16px",
+  margin: 0,
+  color: "var(--color-status-error)",
+  font: "var(--font-caption)",
+  lineHeight: 1.4,
+  wordBreak: "keep-all",
+  overflowWrap: "anywhere",
+
+  "&[data-valid='true']": { color: "var(--color-status-success)" },
+
+  svg: {
+    flexShrink: 0,
+    width: "16px",
+    height: "16px",
+    marginTop: "1px",
+  },
 });
 
 export const MobileMiniButton = styled.button({

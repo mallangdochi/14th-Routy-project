@@ -357,6 +357,8 @@ export const PermissionButton = styled.button({
 });
 
 export const ChoiceGroup = styled.div({
+  position: "relative",
+  isolation: "isolate",
   display: "flex",
   flexShrink: 0,
   width: "240px",
@@ -365,6 +367,27 @@ export const ChoiceGroup = styled.div({
   border: "1px solid #d1daea",
   borderRadius: "var(--radius-md, 8px)",
   backgroundColor: "#ffffff",
+
+  // 선택 배경: 버튼마다 색을 바꾸는 대신 하나의 배경이 좌우로 미끄러집니다.
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    width: "50%",
+    borderRadius: 8,
+    backgroundColor: green,
+    zIndex: -1,
+    transform: "translateX(0)",
+    transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+  },
+  '&:has(> button:nth-of-type(2)[aria-pressed="true"])::before': {
+    transform: "translateX(100%)",
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    "&::before": { transition: "none" },
+  },
 
   [media.compactContent]: {
     width: 190,
@@ -396,14 +419,15 @@ export const ChoiceButton = styled.button<{ $selected: boolean }>(
     flex: 1,
     minWidth: 0,
     padding: "0 8px",
-    borderRadius: $selected ? 8 : 0,
+    borderRadius: 8,
     color: $selected ? "#ffffff" : navy,
-    backgroundColor: $selected ? green : "transparent",
+    // 선택 배경은 ChoiceGroup::before가 그립니다.
+    backgroundColor: "transparent",
     font: "var(--font-button)",
-    transition: "background-color 0.2s, color 0.2s",
+    transition: "background-color 0.2s, color 0.24s ease",
 
     "&:hover": {
-      backgroundColor: $selected ? greenHover : greenSoft,
+      backgroundColor: $selected ? "transparent" : greenSoft,
     },
 
     "&:focus-visible": {
@@ -483,13 +507,19 @@ export const FloatingActionPanel = styled.div<{ $visible: boolean }>(
     gap: 20,
     width: "100%",
     maxWidth: 760,
-    minHeight: 88,
-    padding: "16px 20px 16px 28px",
+    minHeight: 72,
+    padding: "12px 14px 12px 24px",
     border: "1px solid #dbe5e9",
     borderRadius: 22,
     backgroundColor: "#ffffff",
     boxShadow: "0 8px 32px rgba(9, 24, 77, 0.18)",
     pointerEvents: $visible ? "auto" : "none",
+
+    [media.tablet]: {
+      maxWidth: 620,
+      minHeight: 64,
+      padding: "10px 12px 10px 20px",
+    },
 
     [media.dialogMobile]: {
       gap: 8,
@@ -500,17 +530,15 @@ export const FloatingActionPanel = styled.div<{ $visible: boolean }>(
   }),
 );
 
+// (이전에는 태블릿 여백이 패널이 아닌 이 글자에 잘못 들어가 위아래가 벌어졌음)
 export const FloatingActionText = styled.p({
+  margin: 0,
   font: "var(--font-body)",
+  fontWeight: 600,
   color: navy,
 
   [media.dialogMobile]: {
     display: "none",
-  },
-  [media.tablet]: {
-    minHeight: 72,
-    maxWidth: 620,
-    padding: "12px 16px 12px 22px",
   },
 });
 
@@ -530,7 +558,7 @@ export const FloatingActionButtons = styled.div({
 export const FloatingResetButton = styled.button({
   font: "var(--font-button)",
   minWidth: 110,
-  minHeight: 50,
+  minHeight: 46,
   padding: "0 18px",
   border: "1px solid #cbd7e8",
   borderRadius: 8,
@@ -554,7 +582,7 @@ export const FloatingResetButton = styled.button({
 export const FloatingSaveButton = styled.button({
   font: "var(--font-button)",
   minWidth: 150,
-  minHeight: 50,
+  minHeight: 46,
   padding: "0 20px",
   borderRadius: 8,
   color: "#ffffff",

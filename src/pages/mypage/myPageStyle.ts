@@ -929,10 +929,12 @@ export const WithdrawButton = styled.button({
   backgroundColor: "#ffffff",
   color: "#ff202c",
 
-  transition: "background-color 0.2s",
+  transition: "background-color 0.2s, color 0.2s",
 
-  "&:hover": {
-    backgroundColor: "#fff2f2",
+  // 마우스를 올리면 붉은색으로 채워져 위험한 동작임을 분명히 보여줍니다.
+  "&:hover, &:focus-visible": {
+    backgroundColor: "#ff2f37",
+    color: "#ffffff",
   },
 
   "@media (max-width: 760px)": {

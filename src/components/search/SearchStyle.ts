@@ -48,7 +48,8 @@ export const SidebarArea = styled.aside({
   minWidth: 0,
   height: "100dvh",
   backgroundColor: "#FFFFFF",
-  borderRight: "1px solid #E7EBE9",
+  // 테두리 대신 안쪽 그림자로 선을 그려 폭(1px)이 늘어나지 않게 합니다.
+  boxShadow: "inset -1px 0 0 #E7EBE9",
 
   "@media (max-width: 767px)": {
     display: "none",
@@ -544,23 +545,25 @@ export const PlaceImage = styled.img({
   },
 });
 
-export const PlaceContent = styled.div<{ $showBookmark?: boolean }>(({ $showBookmark = true }) => ({
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "flex-start",
-  gridColumn: "2",
-  gridRow: "1",
-  minWidth: 0,
-  padding: $showBookmark
-    ? "var(--space-1, 4px) 32px 0 0"
-    : "var(--space-1, 4px) 0 0",
+export const PlaceContent = styled.div<{ $showBookmark?: boolean }>(
+  ({ $showBookmark = true }) => ({
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    gridColumn: "2",
+    gridRow: "1",
+    minWidth: 0,
+    padding: $showBookmark
+      ? "var(--space-1, 4px) 32px 0 0"
+      : "var(--space-1, 4px) 0 0",
 
-  "@media (max-width: 767px)": {
-    flex: "none",
-    width: "100%",
-    padding: "var(--space-3, 12px) 0 0",
-  },
-}));
+    "@media (max-width: 767px)": {
+      flex: "none",
+      width: "100%",
+      padding: "var(--space-3, 12px) 0 0",
+    },
+  }),
+);
 
 export const PlaceHeading = styled.div({
   display: "flex",
@@ -707,7 +710,9 @@ export const AddButton = styled.button<{
   minHeight: "var(--search-button-height)",
   padding: "0 var(--space-3, 12px)",
   borderRadius: "var(--radius-md, 8px)",
-  backgroundColor: $added ? "#317C78" : "var(--color-primary, var(--color-primary))",
+  backgroundColor: $added
+    ? "#317C78"
+    : "var(--color-primary, var(--color-primary))",
   color: "#FFFFFF",
   font: "var(--font-caption)",
   fontWeight: 600,

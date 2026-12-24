@@ -54,7 +54,8 @@ export const Panel = styled.div(modalAnimation, {
   overflowY: "auto",
   overscrollBehavior: "contain",
   pointerEvents: "auto",
-  background: "#f4f6ee",
+  // 위는 흰색 → 아래로 갈수록 기존 연녹색으로 자연스럽게 이어지는 배경
+  background: "linear-gradient(180deg, #ffffff 0%, #f4f7f0 45%, #e9f0e5 100%)",
   border: "1px solid #dce5de",
   borderRadius: 22,
   boxShadow: "0 14px 36px #0d3e4114",
@@ -86,7 +87,8 @@ export const Handle = styled.div({
 });
 
 export const Main = styled.div({
-  background: "linear-gradient(165deg, #f9f8ed, #e9f0e5)",
+  // 배경은 바깥 패널의 세로 그라데이션을 그대로 보여줍니다.
+  background: "transparent",
   // padding: "16px 20px 15px",
   padding: 20,
 });
